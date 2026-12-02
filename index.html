@@ -385,6 +385,11 @@ async function retomar(){const o=document.getElementById('kret');if(o)o.remove()
   try{LV.stream.getAudioTracks().forEach(t=>t.onended=null);const velha=LV.stream;const nova=await pegarCam();trocarTrilhas(nova);velha.getTracks().forEach(t=>t.stop());LV.stream=nova;lvNoPalco();if(micOk())toast('Pronto: câmera e som de volta na live')}catch(e){toast('Libere a câmera e o microfone e toque de novo.');pedirRetomar()}}
 function pedirRetomar(){if(document.getElementById('kret'))return;const o=document.createElement('div');o.id='kret';o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff';
   o.innerHTML='<div style="font-size:20px;font-weight:700">Você saiu do app</div><div style="font-size:15px;color:#ccc;max-width:320px">O iPhone desliga a câmera e o microfone quando você vai para o WhatsApp. Toque abaixo para voltar a transmitir com som.</div><button class="btn" style="background:#6C4CF1;color:#fff;min-width:260px;font-size:17px" onclick="retomar()">Voltar a transmitir</button>';document.body.appendChild(o)}
+setInterval(()=>{if(!LV.stream||document.hidden||document.getElementById('kret'))return;const a=LV.stream.getAudioTracks()[0],v=LV.stream.getVideoTracks()[0];
+  if(!a||a.readyState!=='live'||a.muted||!v||v.readyState!=='live'){LV.ruim=(LV.ruim||0)+1;if(LV.ruim>=2){LV.ruim=0;pedirRetomar()}}else LV.ruim=0},1500);
+window.addEventListener('pageshow',()=>{if(LV.stream&&LV.saiu){LV.saiu=false;pedirRetomar()}});
+window.addEventListener('focus',()=>{if(LV.stream&&LV.saiu){LV.saiu=false;pedirRetomar()}});
+window.addEventListener('blur',()=>{if(LV.stream)LV.saiu=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LV.stream)LV.saiu=true;return}
   if(LV.voltar){LV.voltar=false;fechar();if(LV.stream&&tab!=='live')go('live')}
   if(!LV.stream)return;lvNoPalco();
