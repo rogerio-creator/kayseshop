@@ -130,7 +130,7 @@ a{color:var(--g)}
 .som-big{font-size:15px!important;padding:12px 18px!important;border-radius:22px!important;box-shadow:0 0 0 0 rgba(235,90,80,.6);animation:somPulse 1.6s infinite}@keyframes somPulse{0%{box-shadow:0 0 0 0 rgba(235,90,80,.55)}70%{box-shadow:0 0 0 12px rgba(235,90,80,0)}100%{box-shadow:0 0 0 0 rgba(235,90,80,0)}}
 
 /* tema preto e roxo (referencia Hostinger) */
-.btn{background:#fff;color:#000;font-weight:600}
+.btn{background:#6C4CF1;color:#fff;font-weight:600}
 .btn.w{background:#fff;color:#000}
 .btn.wt,.btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.85);color:#fff}
 .btn.sec{background:#1C1C21;color:#F5F5F7}
@@ -148,6 +148,10 @@ nav.tabs button{color:#9B9BA6}
 nav.tabs button.on{color:#fff;background:#2C2C33}
 .toast{background:#fff;color:#000}
 a{color:#8C85FF}
+.btn.ok{background:#22A060;color:#fff}
+.btn.red{background:#EB5A50;color:#fff}
+.btn.wa{background:#25D366;color:#04210F}
+.stats b{font-weight:700}
 .ico{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .bands{display:flex;gap:6px;margin-top:10px;align-items:center}
 .band{width:46px;height:30px;border-radius:6px;background:#fff;position:relative;display:inline-block}
@@ -327,7 +331,7 @@ function addSac(){const p=sel.p,tams=p.tamanhos.split(',').map(t=>t.trim()).filt
 function sacBar(){let b=document.getElementById('sacbar');if(!b){b=document.createElement('button');b.id='sacbar';b.onclick=verSac;
   b.style.cssText='position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;border:0;border-radius:16px;padding:14px 16px;font:700 15px inherit;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px #0006;cursor:pointer';document.body.appendChild(b)}
  if(!SAC.length||MIN<=1&&!SAC.length){b.style.display='none';return}b.style.display='flex';const f=MIN-SAC.length;
- b.style.background=f>0?'#1C1C21':'#FFFFFF';b.style.color=f>0?'#F5F5F7':'#000000';
+ b.style.background=f>0?'#1C1C21':'#6C4CF1';b.style.color=f>0?'#F5F5F7':'#FFFFFF';
  b.innerHTML=`<span>${kaIco('bag')} ${SAC.length} peça${SAC.length>1?'s':''} · ${kaMoney(sacTot())}</span><span>${f>0?'Faltam '+f:'Finalizar pedido ›'}</span>`}
 function verSac(){const f=MIN-SAC.length;
  sheet(`<div style="font-weight:700;font-size:19px">Sua sacola</div><div class="note" style="margin-bottom:10px">Pedido mínimo da ${esc(L.nome)}: <b>${MIN} peças</b>${f>0?` · faltam <b>${f}</b>`:''}</div>
