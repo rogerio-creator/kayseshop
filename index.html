@@ -345,7 +345,7 @@ async function conectar(id){const velho=LV.peers[id];if(velho){if(velho.connecti
 document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;
   if(LV.voltar){LV.voltar=false;fechar()}
   if(!LV.stream)return;
-  if(LV.stream.getTracks().some(t=>t.readyState==='ended'||t.muted)){try{const nova=await pegarCam();const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
+  if(true){try{const nova=await pegarCam();const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
     Object.values(LV.peers).forEach(pc=>pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video')s.replaceTrack(v);else if(s.track&&s.track.kind==='audio'&&a)s.replaceTrack(a)}));
     LV.stream.getTracks().forEach(t=>t.stop());LV.stream=nova}catch(e){toast('Toque em virar câmera para voltar a imagem.')}}
   lvNoPalco()});
