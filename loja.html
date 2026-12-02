@@ -248,15 +248,19 @@ async function inicio(){if(!SLUG)return erro('Loja não informada','Abra o link 
 let ultimaLive='';
 /* live dentro do app: recebe a câmera da loja direto (WebRTC) */
 const VW={canal:null,pc:null,stream:null,ok:false,id:'c'+Math.random().toString(36).slice(2,10),t0:0,tm:null};
-let AU=null;function audioEl(){if(!AU){AU=document.createElement('audio');AU.autoplay=true;AU.setAttribute('playsinline','');AU.style.display='none';document.body.appendChild(AU)}return AU}
-function somTocar(){const a=audioEl();if(VW.stream&&a.srcObject!==VW.stream)a.srcObject=VW.stream;a.muted=!VW.som;if(VW.som)a.play().catch(()=>{})}
+let AU=null;function audioEl(){if(!AU){AU=document.createElement('audio');AU.autoplay=true;AU.setAttribute('playsinline','');AU.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;bottom:0';document.body.appendChild(AU)}return AU}
+function somTocar(){const a=audioEl();const tr=VW.stream?VW.stream.getAudioTracks():[];
+ if(tr.length&&(!a._s||a._s.getAudioTracks()[0]!==tr[0])){a._s=new MediaStream(tr);a.srcObject=a._s}
+ a.muted=!VW.som;a.volume=1;if(!VW.som)return;
+ if(VW.ok&&!tr.length){toast('A loja está sem microfone agora');return}
+ const p=a.play();if(p&&p.catch)p.catch(()=>{VW.som=false;somBtn();toast('Toque de novo em Toque para ouvir')})}
 function vwVideo(){const v=document.getElementById('lv');if(v){v.muted=true;if(!v.onclick)v.onclick=()=>{if(!VW.som)somLive()}}if(v&&VW.stream){if(v.srcObject!==VW.stream)v.srcObject=VW.stream;v.play().catch(()=>{})}if(VW.som)somTocar();somBtn();const m=document.getElementById('lvmsg');if(m)m.textContent=VW.ok?'':VW.cheio?'A live está cheia agora. Tentando entrar…':'Conectando na live…'}
 function somBtn(){const b=document.getElementById('lvsom');if(b){b.innerHTML=VW.som?kaIco('mute')+' Tirar som':kaIco('vol')+' Toque para ouvir';b.className='lbtn'+(VW.som?'':' pk som-big')}}
 function somLive(){VW.som=!VW.som;somTocar();const v=document.getElementById('lv');if(v)v.play().catch(()=>{});somBtn()}
 function vwOi(){if(VW.canal&&!VW.ok&&Date.now()-VW.t0>10000){VW.t0=Date.now();VW.canal.send('oi',{id:VW.id})}}
 function vwFechar(){if(VW.pc){try{VW.pc.close()}catch(e){}VW.pc=null}VW.ok=false;VW.stream=null}
 async function vwOferta(sdp){vwFechar();VW.cheio=false;const pc=VW.pc=new RTCPeerConnection({iceServers:KA_ICE});
-  pc.ontrack=e=>{VW.stream=e.streams[0];vwVideo()};
+  pc.ontrack=e=>{VW.stream=e.streams[0]||VW.stream||new MediaStream([e.track]);if(!e.streams[0]&&VW.stream.getTracks().indexOf(e.track)<0)VW.stream.addTrack(e.track);vwVideo();if(e.track.kind==='audio'&&VW.som)somTocar()};
   pc.onicecandidate=e=>{if(e.candidate)VW.canal.send('ice',{to:'loja',id:VW.id,c:e.candidate})};
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'&&VW.pc===pc){VW.ok=true;vwVideo()}if(['failed','closed','disconnected'].includes(pc.connectionState)&&VW.pc===pc){vwFechar();VW.t0=0;vwVideo()}};
   try{await pc.setRemoteDescription(sdp);const a=await pc.createAnswer();await pc.setLocalDescription(a);VW.canal.send('resp',{to:'loja',id:VW.id,sdp:pc.localDescription})}catch(e){vwFechar()}}
