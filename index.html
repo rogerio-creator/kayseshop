@@ -241,6 +241,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
   abrir();return c}
 
 const VER='1.5',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
@@ -358,7 +359,7 @@ let DBG_B=0;setInterval(async()=>{let el=document.getElementById('kdbg');if(!LV.
  const a=LV.stream.getAudioTracks()[0];let b=0,n=0;for(const pc of Object.values(LV.peers)){if(pc.connectionState!=='connected')continue;n++;try{(await pc.getStats()).forEach(r=>{if(r.type==='outbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'))b+=r.bytesSent||0})}catch(e){}}
  const k=Math.max(0,Math.round((b-DBG_B)*8/2000));DBG_B=b;el.textContent='Mic: '+(a?(a.readyState==='live'?(a.muted?'mudo pelo iPhone':'ligado'):'parado'):'sem microfone')+' · enviando som '+k+' kbps · '+n+' cliente'+(n===1?'':'s')},2000);
 async function filmar(){if(!navigator.mediaDevices||!window.RTCPeerConnection)return toast('Este navegador não filma. Use o Safari ou o Chrome atualizado.');
-  if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!LV.avisoApp){LV.avisoApp=true;return sheet(`<div style="font-weight:700;font-size:19px">Abra a live pelo Safari</div><p class="note" style="font-size:14px">Você abriu pelo ícone separado do Safari. Nesse modo o iPhone corta o microfone quando você vai para o WhatsApp, e o cliente fica sem som.</p><p class="note" style="font-size:14px">Copie o link, abra o <b>Safari</b>, cole e faça a live por lá.</p><button class="btn full" onclick="kaCopy(KA_BASE,this,'Link copiado: cole no Safari')">Copiar link do app</button><button class="btn ghost full" style="margin-top:10px" onclick="fechar();filmar()">Filmar assim mesmo</button>`)}
+  if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!LV.avisoApp){LV.avisoApp=true;return sheet(`<div style="font-weight:700;font-size:19px">Abra a live pelo Safari</div><p class="note" style="font-size:14px">Você abriu pelo ícone separado do Safari. Nesse modo o iPhone corta o microfone quando você vai para o WhatsApp, e o cliente fica sem som.</p><p class="note" style="font-size:14px">Toque abaixo: o app abre no <b>Safari</b>, já pronto para a live com som.</p><a class="btn full" href="${'x-safari-'+KA_BASE}">Abrir no Safari</a><button class="btn sec full" style="margin-top:10px" onclick="kaCopy(KA_BASE,this,'Link copiado: cole no Safari')">Copiar link (se não abrir)</button><button class="btn ghost full" style="margin-top:10px" onclick="fechar();filmar()">Filmar assim mesmo</button>`)}
   try{LV.stream=await pegarCam()}catch(e){return toast('Libere a câmera e o microfone para filmar.')}
   micOk();
   try{if(!ME.ao_vivo||ME.live_url!=='app')await salvarLoja({ao_vivo:true,live_url:'app'})}catch(e){LV.stream.getTracks().forEach(t=>t.stop());LV.stream=null;return toast(e.message)}
