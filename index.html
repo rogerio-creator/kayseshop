@@ -343,7 +343,7 @@ async function conectar(id){const velho=LV.peers[id];if(velho){if(velho.connecti
   pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))fecharPeer(id);else contarPeers()};
   try{const of=await pc.createOffer();await pc.setLocalDescription(of);LV.canal.send('oferta',{to:id,sdp:pc.localDescription})}catch(e){fecharPeer(id)}}
 document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;
-  if(LV.voltar){LV.voltar=false;fechar()}
+  if(LV.voltar){LV.voltar=false;fechar();if(LV.stream&&tab!=='live')go('live')}
   if(!LV.stream)return;
   if(true){try{const nova=await pegarCam();const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
     Object.values(LV.peers).forEach(pc=>pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video')s.replaceTrack(v);else if(s.track&&s.track.kind==='audio'&&a)s.replaceTrack(a)}));
