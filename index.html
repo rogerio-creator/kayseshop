@@ -363,13 +363,16 @@ function tempo(d){const x=Math.max(0,Math.floor((Date.now()-d)/1000)),h=Math.flo
 setInterval(()=>{const e=document.getElementById('tmr');if(e&&ME&&ME.ao_vivo_desde)e.textContent=tempo(new Date(ME.ao_vivo_desde))},1000);
 async function contarOnline(){if(!ME||!ME.ao_vivo){ONLINE=0;return}try{const n=await kaRpc('shop_online_n',{});if(n!==ONLINE){ONLINE=n;if(tab==='live')render()}}catch(e){}}
 async function abrir(){$('gate').hidden=true;$('app').hidden=false;$('tabs').hidden=false;render();await carregar();setInterval(()=>{if(!document.hidden)carregarPedidos()},8000);contarOnline();setInterval(()=>{if(!document.hidden&&tab==='live'&&!LV.stream)contarOnline()},6000)}
-async function carregar(){try{const [p,c]=await Promise.all([kaGet('shop_produtos?loja_id=eq.'+ME.id+'&select=*&order=id.desc'),kaGet('shop_clientes?loja_id=eq.'+ME.id+'&select=*&order=nome.asc')]);P=p;CLI=c}catch(e){toast(e.message)}kaGet('shop_pag_config?loja_id=eq.'+ME.id+'&gateway=eq.infinitepay&select=ativo,conta,chave_fim,expira_min').then(r=>{PAG=r[0]||null;if(tab==='loja')render()}).catch(()=>{});await carregarPedidos();render()}
+async function carregar(){lerMin();try{const [p,c]=await Promise.all([kaGet('shop_produtos?loja_id=eq.'+ME.id+'&select=*&order=id.desc'),kaGet('shop_clientes?loja_id=eq.'+ME.id+'&select=*&order=nome.asc')]);P=p;CLI=c}catch(e){toast(e.message)}kaGet('shop_pag_config?loja_id=eq.'+ME.id+'&gateway=eq.infinitepay&select=ativo,conta,chave_fim,expira_min').then(r=>{PAG=r[0]||null;if(tab==='loja')render()}).catch(()=>{});await carregarPedidos();render()}
 async function carregarPedidos(){try{const r=await kaGet('shop_pedidos?loja_id=eq.'+ME.id+'&select=*&order=id.desc&limit=200');
   const novos=r.filter(o=>!vistos.has(o.id));r.forEach(o=>vistos.add(o.id));const pg=r.find(o=>o.status==='pago'&&pagSt[o.id]==='novo');r.forEach(o=>pagSt[o.id]=o.status);PED=r;if(pg&&!primeiraCarga){toast('Pagamento confirmado: '+pg.cliente_nome.split(' ')[0]+' · '+kaMoney(pg.valor));if(navigator.vibrate)navigator.vibrate([120,80,120])}
   if(!primeiraCarga&&novos.length){const o=novos[0];toast((o.tipo==='cond'?'Condicional: ':'Compra: ')+o.cliente_nome.split(' ')[0]+' · '+o.ref);if(navigator.vibrate)navigator.vibrate(120);
     if(P.some(p=>p.estoque))kaGet('shop_produtos?loja_id=eq.'+ME.id+'&select=*&order=id.desc').then(p=>{P=p;render()}).catch(()=>{});
     if(novos.some(n=>!CLI.find(c=>c.whatsapp===n.cliente_wpp)))kaGet('shop_clientes?loja_id=eq.'+ME.id+'&select=*&order=nome.asc').then(c=>{CLI=c;if(tab==='cli')render()}).catch(()=>{})}
   primeiraCarga=false;if(tab==='peds'||tab==='live'||novos.length)render()}catch(e){}}
+let LMIN=1;
+async function lerMin(){try{LMIN=+(await kaRpc('shop_min',{p_slug:ME.slug},{noAuth:true}))||1}catch(e){}}
+async function salvarMin(b){const v=Math.max(1,Math.min(100,parseInt($('lMin').value)||1));b.disabled=true;try{LMIN=+(await kaRpc('shop_set_min',{p_min:v}))||v;toast('Pedido mínimo: '+LMIN+' peça'+(LMIN>1?'s':''))}catch(e){toast(e.message)}b.disabled=false}
 async function salvarLoja(d){ME=await kaRpc('shop_salvar',{d});return ME}
 
 const TABS=[
@@ -418,6 +421,9 @@ const V={
   <div class="card col"><div><label class="lbl" for="prox">Aparece na vitrine quando você não está ao vivo</label>
     <div class="row"><input class="inp sp" id="prox" value="${esc(ME.proxima)}" placeholder="Toda sexta, às 20h"><button class="btn sm" onclick="salvarProx()">Salvar</button></div></div>
     <p class="note" style="margin:0">A live é feita aqui no app: toque em <b>Filmar</b>, deixe o celular em pé e com a tela ligada. Use Wi-Fi para a imagem chegar boa nos clientes.</p></div>
+  <h2>Pedido mínimo</h2>
+  <div class="card col"><div class="note">Quantas peças o cliente precisa juntar na sacola para fechar o pedido. Use <b>1</b> para varejo e, por exemplo, <b>6</b> para atacado.</div>
+   <div class="row"><input class="inp sp" id="lMin" type="number" min="1" max="100" inputmode="numeric" value="${LMIN}"><button class="btn sec" onclick="salvarMin(this)">Salvar</button></div></div>
   <h2>Link da sua vitrine</h2>
   <div class="card col"><div class="linkbox">${esc(vitrine())}</div>
    <div class="row"><button class="btn sec sp" onclick="kaCopy(vitrine(),this)">Copiar link</button><a class="btn sec sp" href="${esc(vitrine())}" target="_blank" rel="noopener">Ver como cliente</a></div>

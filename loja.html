@@ -271,7 +271,7 @@ function abrir(id){const p=P.find(x=>x.id===id);if(!p)return;sel={p,tam:''};
   sheet(`${p.foto?`<img src="${p.foto}" alt="${esc(p.nome)}" style="width:100%;max-height:46vh;object-fit:contain;border-radius:20px;background:#fff">`:''}
    <div class="note" style="margin-top:12px">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px">${esc(p.nome)}</div><div class="num" style="font-size:26px;margin-top:2px">${kaMoney(p.valor)}</div>
    ${tams.length>1?`<h2 style="margin-top:16px">Escolha o tamanho</h2><div class="row wrapf" style="gap:8px">${tams.map((t,i)=>{const q=qtd(p,t);return q===0?`<button class="chip" disabled style="opacity:.45;text-decoration:line-through">${esc(t)}</button>`:`<button class="chip" data-i="${i}">${esc(t)}${q!==null&&q<=2?' · últ. '+q:''}</button>`}).join('')}</div>`:''}
-   <div class="col" style="margin-top:18px">${esg?'<div class="card" style="text-align:center;font-weight:700;color:#E5786F">Esgotado</div>':`<button class="btn" onclick="passo('compra')">Comprar agora</button><button class="btn sec" onclick="passo('cond')">Pedir condicional</button>`}<button class="btn ghost" onclick="fechar()">Voltar para a live</button></div>`);
+   <div class="col" style="margin-top:18px">${esg?'<div class="card" style="text-align:center;font-weight:700;color:#E5786F">Esgotado</div>':`${MIN>1?`<button class="btn" onclick="addSac()">🛍 Colocar na sacola</button>`:`<button class="btn" onclick="passo('compra')">Comprar agora</button>`}<button class="btn sec" onclick="passo('cond')">Pedir condicional</button>`}<button class="btn ghost" onclick="fechar()">Voltar para a live</button></div>`);
   document.querySelectorAll('#sheet .chip[data-i]').forEach(b=>b.onclick=()=>{sel.tam=tams[+b.dataset.i];document.querySelectorAll('#sheet .chip').forEach(c=>c.classList.toggle('on',c===b))})}
 function passo(tipo){const tams=sel.p.tamanhos.split(',').filter(t=>t.trim());if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
   sheet(`<div style="font-weight:700;font-size:19px;margin-bottom:4px">${tipo==='cond'?'Pedir condicional':'Seus dados'}</div><div class="note" style="margin-bottom:12px">${esc(sel.p.ref)} · ${esc(sel.p.nome)}${sel.tam?' · tam. '+esc(sel.tam):''} · ${kaMoney(sel.p.valor)}</div>
@@ -287,6 +287,44 @@ async function confirmar(tipo){const nome=$('cNome').value.trim(),wpp=$('cWpp').
     if(tipo==='cond'){atualizar();return sheet(`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><div style="font-weight:700;font-size:19px;margin:12px 0 6px">Condicional enviada!</div><p class="note" style="font-size:14px">A ${esc(L.nome)} vai te chamar no WhatsApp para combinar a entrega.</p>
       ${zap?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`)}
     if(L.pag_online)pagarOnline(id,wpp,sel.p.valor,zap);else pagar(id,zap);atualizar()}catch(e){$('cErr').textContent=e.message;b.disabled=false;if(/esgot/i.test(e.message))atualizar()}}
+
+/* ---- sacola com pedido mínimo (atacado) ---- */
+let MIN=1,SAC=[];const SK=()=>'kshop_sac_'+SLUG;
+try{SAC=JSON.parse(localStorage.getItem(SK())||'[]')||[]}catch(e){SAC=[]}
+const sacSalvar=()=>{try{localStorage.setItem(SK(),JSON.stringify(SAC))}catch(e){}};
+const sacTot=()=>SAC.reduce((a,x)=>a+(+x.valor||0),0);
+function addSac(){const p=sel.p,tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
+ const ja=SAC.filter(x=>x.id===p.id&&x.tam===sel.tam).length,q=qtd(p,sel.tam);if(q!==null&&ja>=q)return toast('Não tem mais desse tamanho no estoque');
+ SAC.push({id:p.id,ref:p.ref,nome:p.nome,valor:p.valor,tam:sel.tam});sacSalvar();fechar();sacBar();
+ const f=MIN-SAC.length;toast(f>0?`Na sacola: ${SAC.length} · faltam ${f} para fechar`:`Na sacola: ${SAC.length} peças ✓ pode finalizar`)}
+function sacBar(){let b=document.getElementById('sacbar');if(!b){b=document.createElement('button');b.id='sacbar';b.onclick=verSac;
+  b.style.cssText='position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;border:0;border-radius:16px;padding:14px 16px;font:700 15px inherit;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px #0006;cursor:pointer';document.body.appendChild(b)}
+ if(!SAC.length||MIN<=1&&!SAC.length){b.style.display='none';return}b.style.display='flex';const f=MIN-SAC.length;
+ b.style.background=f>0?'#2D4F3A':'#E39B73';b.style.color=f>0?'#F2E9D6':'#1A2E22';
+ b.innerHTML=`<span>🛍 ${SAC.length} peça${SAC.length>1?'s':''} · ${kaMoney(sacTot())}</span><span>${f>0?'Faltam '+f:'Finalizar pedido ›'}</span>`}
+function verSac(){const f=MIN-SAC.length;
+ sheet(`<div style="font-weight:700;font-size:19px">Sua sacola</div><div class="note" style="margin-bottom:10px">Pedido mínimo da ${esc(L.nome)}: <b>${MIN} peças</b>${f>0?` · faltam <b>${f}</b>`:''}</div>
+  <div class="col" style="gap:6px">${SAC.map((x,i)=>`<div class="card row" style="padding:10px 12px;align-items:center"><div class="sp"><div style="font-weight:600">${esc(x.ref)} · ${esc(x.nome)}</div><div class="note">${x.tam?'tam. '+esc(x.tam)+' · ':''}${kaMoney(x.valor)}</div></div><button class="btn ghost sm" data-rm="${i}" aria-label="Tirar">✕</button></div>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin:12px 0;font-weight:700"><span>Total</span><span class="num">${kaMoney(sacTot())}</span></div>
+  ${f>0?`<button class="btn full" onclick="fechar()">Continuar escolhendo (faltam ${f})</button>`:`<div class="col"><div><label class="lbl" for="sNome">Seu nome / loja</label><input class="inp" id="sNome" value="${esc(EU.nome||'')}" autocomplete="name"></div>
+   <div><label class="lbl" for="sWpp">WhatsApp</label><input class="inp" id="sWpp" inputmode="tel" value="${esc(EU.wpp||'')}" autocomplete="tel" placeholder="(44) 9 9999-0000"></div>
+   <div class="err" id="sErr"></div><button class="btn" id="sOk">Enviar pedido (${SAC.length} peças)</button><button class="btn ghost" onclick="fechar()">Continuar escolhendo</button></div>`}`);
+ document.querySelectorAll('#sheet [data-rm]').forEach(b=>b.onclick=()=>{SAC.splice(+b.dataset.rm,1);sacSalvar();sacBar();SAC.length?verSac():fechar()});
+ const ok=$('sOk');if(ok)ok.onclick=enviarSac}
+async function enviarSac(){const nome=$('sNome').value.trim(),wpp=$('sWpp').value.trim(),b=$('sOk');$('sErr').textContent='';
+ if(!nome||wpp.replace(/\D/g,'').length<10)return $('sErr').textContent='Coloque seu nome e WhatsApp com DDD.';b.disabled=true;
+ const ok=[],falhou=[];for(const x of SAC.slice()){b.textContent=`Enviando… ${ok.length+falhou.length+1}/${SAC.length}`;
+  try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:x.id,p_tamanho:x.tam,p_tipo:'compra',p_nome:nome,p_wpp:wpp,p_end:''},{noAuth:true});ok.push(Object.assign({nid:id},x))}catch(e){falhou.push(Object.assign({err:e.message},x))}}
+ EU=Object.assign(EU||{},{nome,wpp});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
+ SAC=falhou.map(({err,...x})=>x);sacSalvar();sacBar();atualizar();
+ const total=ok.reduce((a,x)=>a+(+x.valor||0),0);
+ const msg=`Olá! Fiz um pedido pela live (${ok.length} peças · ${kaMoney(total)}):\n`+ok.map(x=>`• ${x.ref} · ${x.nome}${x.tam?' · tam. '+x.tam:''} · ${kaMoney(x.valor)} (nº ${x.nid})`).join('\n')+`\nNome: ${nome}`;
+ const zap=L.whatsapp?kaWa(L.whatsapp,msg):'';
+ sheet(`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div>
+  <div style="font-weight:700;font-size:19px;margin:12px 0 6px">${ok.length?'Pedido enviado!':'Não deu certo'}</div>
+  <p class="note" style="font-size:14px">${ok.length?`${ok.length} peças · ${kaMoney(total)}. A ${esc(L.nome)} vai confirmar com você o pagamento (boleto ou Pix) e a entrega.`:''}${falhou.length?`<br><b style="color:#E5786F">${falhou.length} peça${falhou.length>1?'s':''} não ${falhou.length>1?'entraram':'entrou'} (esgotou) e ${falhou.length>1?'continuam':'continua'} na sacola.</b>`:''}</p>
+  ${zap&&ok.length?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`)}
+(async()=>{try{MIN=+(await kaRpc('shop_min',{p_slug:SLUG},{noAuth:true}))||1}catch(e){}sacBar()})();
 /* pagamento online (InfinitePay): link do gateway, o pedido vira PAGO sozinho */
 const PO={t:null};
 const ok=(t,s,extra)=>`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><div style="font-weight:700;font-size:19px;margin:12px 0 6px">${t}</div><p class="note" style="font-size:14px">${s}</p>${extra||''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`;
