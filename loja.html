@@ -256,6 +256,10 @@ function somTocar(){const a=audioEl();const tr=VW.stream?VW.stream.getAudioTrack
  const p=a.play();if(p&&p.catch)p.catch(()=>{VW.som=false;somBtn();toast('Toque de novo em Toque para ouvir')})}
 function vwVideo(){const v=document.getElementById('lv');if(v){v.muted=true;if(!v.onclick)v.onclick=()=>{if(!VW.som)somLive()}}if(v&&VW.stream){if(v.srcObject!==VW.stream)v.srcObject=VW.stream;v.play().catch(()=>{})}if(VW.som)somTocar();somBtn();const m=document.getElementById('lvmsg');if(m)m.textContent=VW.ok?'':VW.cheio?'A live está cheia agora. Tentando entrar…':'Conectando na live…'}
 function somBtn(){const b=document.getElementById('lvsom');if(b){b.innerHTML=VW.som?kaIco('mute')+' Tirar som':kaIco('vol')+' Toque para ouvir';b.className='lbtn'+(VW.som?'':' pk som-big')}}
+let DBG_R=0;setInterval(async()=>{if(!VW.pc)return;let el=document.getElementById('kdbg');if(!el){el=document.createElement('div');el.id='kdbg';el.style.cssText='position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:70;background:rgba(0,0,0,.75);color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(el)}
+ let b=0,lv=null;try{(await VW.pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){b+=r.bytesReceived||0;if(r.audioLevel!=null)lv=r.audioLevel}})}catch(e){}
+ const k=Math.max(0,Math.round((b-DBG_R)*8/2000));DBG_R=b;const t=VW.stream?VW.stream.getAudioTracks().length:0;const a=AU;
+ el.textContent='Som: '+(t?'chegando '+k+' kbps':'não chegou')+(lv!=null?' · nível '+Math.round(lv*100):'')+' · '+(VW.som?(a&&!a.paused?'tocando':'parado'):'mudo (toque para ouvir)')},2000);
 function somLive(){VW.som=!VW.som;somTocar();const v=document.getElementById('lv');if(v)v.play().catch(()=>{});somBtn()}
 function vwOi(){if(VW.canal&&!VW.ok&&Date.now()-VW.t0>10000){VW.t0=Date.now();VW.canal.send('oi',{id:VW.id})}}
 function vwFechar(){if(VW.pc){try{VW.pc.close()}catch(e){}VW.pc=null}VW.ok=false;VW.stream=null}

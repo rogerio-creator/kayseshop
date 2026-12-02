@@ -353,6 +353,10 @@ function lvNoPalco(){const slot=document.getElementById('lvslot');if(!slot||!LV.
   if(LV.el.parentNode!==slot)slot.appendChild(LV.el);LV.el.play().catch(()=>{})}
 function micOk(){const a=LV.stream&&LV.stream.getAudioTracks()[0];if(!a||a.readyState==='ended'){toast('Microfone desligado: libere o microfone para o cliente ouvir');return false}a.enabled=true;a.onended=()=>toast('O microfone parou. Toque em virar câmera para religar.');return true}
 async function pegarCam(){return navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30},facingMode:LV.cam},audio:{echoCancellation:true,noiseSuppression:true}})}
+let DBG_B=0;setInterval(async()=>{let el=document.getElementById('kdbg');if(!LV.stream){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='kdbg';el.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:70;background:rgba(0,0,0,.75);color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(el)}
+ const a=LV.stream.getAudioTracks()[0];let b=0,n=0;for(const pc of Object.values(LV.peers)){if(pc.connectionState!=='connected')continue;n++;try{(await pc.getStats()).forEach(r=>{if(r.type==='outbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'))b+=r.bytesSent||0})}catch(e){}}
+ const k=Math.max(0,Math.round((b-DBG_B)*8/2000));DBG_B=b;el.textContent='Mic: '+(a?(a.readyState==='live'?(a.muted?'mudo pelo iPhone':'ligado'):'parado'):'sem microfone')+' · enviando som '+k+' kbps · '+n+' cliente'+(n===1?'':'s')},2000);
 async function filmar(){if(!navigator.mediaDevices||!window.RTCPeerConnection)return toast('Este navegador não filma. Use o Safari ou o Chrome atualizado.');
   try{LV.stream=await pegarCam()}catch(e){return toast('Libere a câmera e o microfone para filmar.')}
   micOk();
@@ -378,14 +382,14 @@ async function conectar(id){const velho=LV.peers[id];if(velho){if(velho.connecti
 document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;
   if(LV.voltar){LV.voltar=false;fechar();if(LV.stream&&tab!=='live')go('live')}
   if(!LV.stream)return;
-  if(true){try{const nova=await pegarCam();const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
+  if(true){try{LV.stream.getAudioTracks().forEach(t=>t.onended=null);const nova=await pegarCam();const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
     Object.values(LV.peers).forEach(pc=>pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video')s.replaceTrack(v);else if(s.track&&s.track.kind==='audio'&&a)s.replaceTrack(a)}));
     LV.stream.getTracks().forEach(t=>t.stop());LV.stream=nova;micOk()}catch(e){toast('Toque em virar câmera para voltar a imagem.')}}
   lvNoPalco()});
-async function virarCam(){if(!LV.stream)return;LV.cam=LV.cam==='user'?'environment':'user';let nova;try{nova=await pegarCam()}catch(e){LV.cam=LV.cam==='user'?'environment':'user';return toast('Não deu para virar a câmera.')}
+async function virarCam(){if(!LV.stream)return;LV.cam=LV.cam==='user'?'environment':'user';let nova;LV.stream.getAudioTracks().forEach(t=>t.onended=null);try{nova=await pegarCam()}catch(e){LV.cam=LV.cam==='user'?'environment':'user';return toast('Não deu para virar a câmera.')}
   const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
   Object.values(LV.peers).forEach(pc=>pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video')s.replaceTrack(v);else if(s.track&&s.track.kind==='audio'&&a)s.replaceTrack(a)}));
-  LV.stream.getTracks().forEach(t=>t.stop());LV.stream=nova;lvNoPalco()}
+  LV.stream.getTracks().forEach(t=>t.stop());LV.stream=nova;micOk();lvNoPalco()}
 async function encerrar(){if(!confirm('Encerrar a live?'))return;
   if(LV.canal){LV.canal.send('fim',{});setTimeout(c=>c.close(),300,LV.canal);LV.canal=null}
   Object.keys(LV.peers).forEach(fecharPeer);if(LV.stream){LV.stream.getTracks().forEach(t=>t.stop());LV.stream=null}
