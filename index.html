@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-title" content="KAYSE SHOP">
+<link rel="manifest" href="manifest-app.json?v=1">
 <title>KAYSE SHOP</title>
 <style>*{box-sizing:border-box}
 :root{--bg:#000000;--card:#121214;--card2:#1C1C21;--line:#2C2C33;--txt:#F5F5F7;--mut:#9B9BA6;--g:#8C85FF;--g2:#6F67F0;--gl:#1C1C21;--be:#8C85FF;--ac:#000000;--ok:#1E9E5A;--warn:#B7791F;--red:#EB5A50;--sh:0 8px 28px rgba(0,0,0,.08)}
@@ -357,6 +358,7 @@ let DBG_B=0;setInterval(async()=>{let el=document.getElementById('kdbg');if(!LV.
  const a=LV.stream.getAudioTracks()[0];let b=0,n=0;for(const pc of Object.values(LV.peers)){if(pc.connectionState!=='connected')continue;n++;try{(await pc.getStats()).forEach(r=>{if(r.type==='outbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'))b+=r.bytesSent||0})}catch(e){}}
  const k=Math.max(0,Math.round((b-DBG_B)*8/2000));DBG_B=b;el.textContent='Mic: '+(a?(a.readyState==='live'?(a.muted?'mudo pelo iPhone':'ligado'):'parado'):'sem microfone')+' · enviando som '+k+' kbps · '+n+' cliente'+(n===1?'':'s')},2000);
 async function filmar(){if(!navigator.mediaDevices||!window.RTCPeerConnection)return toast('Este navegador não filma. Use o Safari ou o Chrome atualizado.');
+  if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!LV.avisoApp){LV.avisoApp=true;return sheet(`<div style="font-weight:700;font-size:19px">Abra a live pelo Safari</div><p class="note" style="font-size:14px">Você abriu pelo ícone separado do Safari. Nesse modo o iPhone corta o microfone quando você vai para o WhatsApp, e o cliente fica sem som.</p><p class="note" style="font-size:14px">Copie o link, abra o <b>Safari</b>, cole e faça a live por lá.</p><button class="btn full" onclick="kaCopy(KA_BASE,this,'Link copiado: cole no Safari')">Copiar link do app</button><button class="btn ghost full" style="margin-top:10px" onclick="fechar();filmar()">Filmar assim mesmo</button>`)}
   try{LV.stream=await pegarCam()}catch(e){return toast('Libere a câmera e o microfone para filmar.')}
   micOk();
   try{if(!ME.ao_vivo||ME.live_url!=='app')await salvarLoja({ao_vivo:true,live_url:'app'})}catch(e){LV.stream.getTracks().forEach(t=>t.stop());LV.stream=null;return toast(e.message)}
