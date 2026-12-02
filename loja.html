@@ -308,22 +308,26 @@ function verSac(){const f=MIN-SAC.length;
   <div class="row" style="justify-content:space-between;margin:12px 0;font-weight:700"><span>Total</span><span class="num">${kaMoney(sacTot())}</span></div>
   ${f>0?`<button class="btn full" onclick="fechar()">Continuar escolhendo (faltam ${f})</button>`:`<div class="col"><div><label class="lbl" for="sNome">Seu nome / loja</label><input class="inp" id="sNome" value="${esc(EU.nome||'')}" autocomplete="name"></div>
    <div><label class="lbl" for="sWpp">WhatsApp</label><input class="inp" id="sWpp" inputmode="tel" value="${esc(EU.wpp||'')}" autocomplete="tel" placeholder="(44) 9 9999-0000"></div>
+   <div><div class="lbl">Forma de pagamento</div><div class="row wrapf" id="sPag" style="gap:8px">${[['cartao','💳 Cartão'],['boleto','📄 Boleto'],['cheque','🧾 Cheque']].map(([v,t])=>`<button class="btn ${EU.pag===v?'':'sec'} sm" data-pag="${v}">${t}</button>`).join('')}</div></div>
    <div class="err" id="sErr"></div><button class="btn" id="sOk">Enviar pedido (${SAC.length} peças)</button><button class="btn ghost" onclick="fechar()">Continuar escolhendo</button></div>`}`);
  document.querySelectorAll('#sheet [data-rm]').forEach(b=>b.onclick=()=>{SAC.splice(+b.dataset.rm,1);sacSalvar();sacBar();SAC.length?verSac():fechar()});
+ document.querySelectorAll('#sheet [data-pag]').forEach(b=>b.onclick=()=>{PAG=b.dataset.pag;document.querySelectorAll('#sheet [data-pag]').forEach(x=>x.classList.toggle('sec',x!==b))});PAG=EU.pag||'';
  const ok=$('sOk');if(ok)ok.onclick=enviarSac}
+let PAG='';const PAGN={cartao:'Cartão',boleto:'Boleto',cheque:'Cheque'};
 async function enviarSac(){const nome=$('sNome').value.trim(),wpp=$('sWpp').value.trim(),b=$('sOk');$('sErr').textContent='';
- if(!nome||wpp.replace(/\D/g,'').length<10)return $('sErr').textContent='Coloque seu nome e WhatsApp com DDD.';b.disabled=true;
+ if(!nome||wpp.replace(/\D/g,'').length<10)return $('sErr').textContent='Coloque seu nome e WhatsApp com DDD.';if(!PAG)return $('sErr').textContent='Escolha a forma de pagamento.';b.disabled=true;
  const ok=[],falhou=[];for(const x of SAC.slice()){b.textContent=`Enviando… ${ok.length+falhou.length+1}/${SAC.length}`;
   try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:x.id,p_tamanho:x.tam,p_tipo:'compra',p_nome:nome,p_wpp:wpp,p_end:''},{noAuth:true});ok.push(Object.assign({nid:id},x))}catch(e){falhou.push(Object.assign({err:e.message},x))}}
- EU=Object.assign(EU||{},{nome,wpp});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
+ if(ok.length)try{await kaRpc('shop_pedido_forma',{p_ids:ok.map(x=>x.nid),p_wpp:wpp,p_forma:PAG},{noAuth:true})}catch(e){}
+ EU=Object.assign(EU||{},{nome,wpp,pag:PAG});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
  SAC=falhou.map(({err,...x})=>x);sacSalvar();sacBar();atualizar();
  const total=ok.reduce((a,x)=>a+(+x.valor||0),0);
- const msg=`Olá! Fiz um pedido pela live (${ok.length} peças · ${kaMoney(total)}):\n`+ok.map(x=>`• ${x.ref} · ${x.nome}${x.tam?' · tam. '+x.tam:''} · ${kaMoney(x.valor)} (nº ${x.nid})`).join('\n')+`\nNome: ${nome}`;
+ const msg=`Olá! Fiz um pedido pela live (${ok.length} peças · ${kaMoney(total)}):\n`+ok.map(x=>`• ${x.ref} · ${x.nome}${x.tam?' · tam. '+x.tam:''} · ${kaMoney(x.valor)} (nº ${x.nid})`).join('\n')+`\nPagamento: ${PAGN[PAG]}\nNome: ${nome}`;
  const zap=L.whatsapp?kaWa(L.whatsapp,msg):'';
  sheet(`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div>
   <div style="font-weight:700;font-size:19px;margin:12px 0 6px">${ok.length?'Pedido enviado!':'Não deu certo'}</div>
-  <p class="note" style="font-size:14px">${ok.length?`${ok.length} peças · ${kaMoney(total)}. A ${esc(L.nome)} vai confirmar com você o pagamento (boleto ou Pix) e a entrega.`:''}${falhou.length?`<br><b style="color:#E5786F">${falhou.length} peça${falhou.length>1?'s':''} não ${falhou.length>1?'entraram':'entrou'} (esgotou) e ${falhou.length>1?'continuam':'continua'} na sacola.</b>`:''}</p>
-  ${zap&&ok.length?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`)}
+  <p class="note" style="font-size:14px">${ok.length?`${ok.length} peças · ${kaMoney(total)}. Pagamento: <b>${PAGN[PAG]}</b>. A ${esc(L.nome)} vai confirmar com você ${PAG==='cartao'?'o pagamento':'o '+PAGN[PAG].toLowerCase()} e a entrega.`:''}${falhou.length?`<br><b style="color:#E5786F">${falhou.length} peça${falhou.length>1?'s':''} não ${falhou.length>1?'entraram':'entrou'} (esgotou) e ${falhou.length>1?'continuam':'continua'} na sacola.</b>`:''}</p>
+  ${PAG==='cartao'&&ok.length&&L.link_cartao?`<a class="btn full" style="margin-bottom:10px" href="${esc(L.link_cartao)}" target="_blank" rel="noopener">💳 Pagar com cartão</a>`:''}${zap&&ok.length?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`)}
 (async()=>{try{MIN=+(await kaRpc('shop_min',{p_slug:SLUG},{noAuth:true}))||1}catch(e){}sacBar()})();
 /* pagamento online (InfinitePay): link do gateway, o pedido vira PAGO sozinho */
 const PO={t:null};
