@@ -351,7 +351,7 @@ function lvNoPalco(){const slot=document.getElementById('lvslot');if(!slot||!LV.
   if(!LV.el){LV.el=document.createElement('video');LV.el.muted=true;LV.el.playsInline=true;LV.el.autoplay=true;LV.el.setAttribute('playsinline','');LV.el.style.cssText='width:100%;height:100%;object-fit:cover'}
   if(LV.el.srcObject!==LV.stream)LV.el.srcObject=LV.stream;LV.el.style.transform=LV.cam==='user'?'scaleX(-1)':'';
   if(LV.el.parentNode!==slot)slot.appendChild(LV.el);LV.el.play().catch(()=>{})}
-function micOk(){const a=LV.stream&&LV.stream.getAudioTracks()[0];if(!a||a.readyState==='ended'){toast('Microfone desligado: libere o microfone para o cliente ouvir');return false}a.enabled=true;a.onended=()=>toast('O microfone parou. Toque em virar câmera para religar.');return true}
+function micOk(){const a=LV.stream&&LV.stream.getAudioTracks()[0];if(!a||a.readyState==='ended'){toast('Microfone desligado: libere o microfone para o cliente ouvir');return false}a.enabled=true;a.onended=()=>{if(!document.hidden)pedirRetomar()};return true}
 async function pegarCam(){return navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30},facingMode:LV.cam},audio:{echoCancellation:true,noiseSuppression:true}})}
 let DBG_B=0;setInterval(async()=>{let el=document.getElementById('kdbg');if(!LV.stream){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='kdbg';el.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:70;background:rgba(0,0,0,.75);color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(el)}
@@ -379,16 +379,20 @@ async function conectar(id){const velho=LV.peers[id];if(velho){if(velho.connecti
   pc.onicecandidate=e=>{if(e.candidate)LV.canal.send('ice',{to:id,c:e.candidate})};
   pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))fecharPeer(id);else contarPeers()};
   try{const of=await pc.createOffer();await pc.setLocalDescription(of);LV.canal.send('oferta',{to:id,sdp:pc.localDescription})}catch(e){fecharPeer(id)}}
-document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;
+function trocarTrilhas(nova){const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
+  Object.values(LV.peers).forEach(pc=>pc.getTransceivers().forEach(t=>{const k=(t.receiver&&t.receiver.track&&t.receiver.track.kind)||(t.sender.track&&t.sender.track.kind);if(k==='video'&&v)t.sender.replaceTrack(v).catch(()=>{});else if(k==='audio'&&a)t.sender.replaceTrack(a).catch(()=>{})}))}
+async function retomar(){const o=document.getElementById('kret');if(o)o.remove();if(!LV.stream)return;
+  try{LV.stream.getAudioTracks().forEach(t=>t.onended=null);const velha=LV.stream;const nova=await pegarCam();trocarTrilhas(nova);velha.getTracks().forEach(t=>t.stop());LV.stream=nova;lvNoPalco();if(micOk())toast('Pronto: câmera e som de volta na live')}catch(e){toast('Libere a câmera e o microfone e toque de novo.');pedirRetomar()}}
+function pedirRetomar(){if(document.getElementById('kret'))return;const o=document.createElement('div');o.id='kret';o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff';
+  o.innerHTML='<div style="font-size:20px;font-weight:700">Você saiu do app</div><div style="font-size:15px;color:#ccc;max-width:320px">O iPhone desliga a câmera e o microfone quando você vai para o WhatsApp. Toque abaixo para voltar a transmitir com som.</div><button class="btn" style="background:#6C4CF1;color:#fff;min-width:260px;font-size:17px" onclick="retomar()">Voltar a transmitir</button>';document.body.appendChild(o)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LV.stream)LV.saiu=true;return}
   if(LV.voltar){LV.voltar=false;fechar();if(LV.stream&&tab!=='live')go('live')}
-  if(!LV.stream)return;
-  if(true){try{LV.stream.getAudioTracks().forEach(t=>t.onended=null);const nova=await pegarCam();const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
-    Object.values(LV.peers).forEach(pc=>pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video')s.replaceTrack(v);else if(s.track&&s.track.kind==='audio'&&a)s.replaceTrack(a)}));
-    LV.stream.getTracks().forEach(t=>t.stop());LV.stream=nova;micOk()}catch(e){toast('Toque em virar câmera para voltar a imagem.')}}
-  lvNoPalco()});
+  if(!LV.stream)return;lvNoPalco();
+  const a=LV.stream.getAudioTracks()[0],v=LV.stream.getVideoTracks()[0];
+  if(LV.saiu||!a||a.readyState!=='live'||a.muted||!v||v.readyState!=='live'){LV.saiu=false;pedirRetomar()}});
 async function virarCam(){if(!LV.stream)return;LV.cam=LV.cam==='user'?'environment':'user';let nova;LV.stream.getAudioTracks().forEach(t=>t.onended=null);try{nova=await pegarCam()}catch(e){LV.cam=LV.cam==='user'?'environment':'user';return toast('Não deu para virar a câmera.')}
   const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
-  Object.values(LV.peers).forEach(pc=>pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video')s.replaceTrack(v);else if(s.track&&s.track.kind==='audio'&&a)s.replaceTrack(a)}));
+  trocarTrilhas(nova);
   LV.stream.getTracks().forEach(t=>t.stop());LV.stream=nova;micOk();lvNoPalco()}
 async function encerrar(){if(!confirm('Encerrar a live?'))return;
   if(LV.canal){LV.canal.send('fim',{});setTimeout(c=>c.close(),300,LV.canal);LV.canal=null}
@@ -598,8 +602,8 @@ function avisar(t){if(t)tipoAviso=t;const msg=tipoAviso==='live'?`🔴 Estamos A
   <button class="btn ghost full" style="margin-top:4px" onclick="fechar()">Fechar e voltar para a live</button>
   <h2 style="margin-top:14px">Enviar um por um (${CLI.length})</h2>
   ${CLI.length?`<div class="card list">${CLI.map(c=>`<div class="row"><div class="sp ell"><b>${esc(c.nome)}</b> <span class="note">${esc(c.whatsapp)}</span></div><a class="btn ${sent.has(c.id)?'sec':'wa'} sm" target="_blank" rel="noopener" data-c="${c.id}">${sent.has(c.id)?'Enviado ✓':'Enviar'}</a></div>`).join('')}</div>`:'<div class="empty">Nenhum cliente cadastrado ainda. Adicione na aba Clientes.</div>'}`);
-  const upd=()=>document.querySelectorAll('#sheet a[data-c]').forEach(a=>{const c=CLI.find(x=>x.id==a.dataset.c);a.href=kaWa(c.whatsapp,$('aMsg').value.replace(/^/,'Olá, '+c.nome.split(' ')[0]+'! '))});
-  const zap=()=>$('aZap').href='https://wa.me/?text='+encodeURIComponent($('aMsg').value);
+  const upd=()=>document.querySelectorAll('#sheet a[data-c]').forEach(a=>{const c=CLI.find(x=>x.id==a.dataset.c);const u=kaWa(c.whatsapp,$('aMsg').value.replace(/^/,'Olá, '+c.nome.split(' ')[0]+'! '));if(LV.stream){a.href=u.replace('https://wa.me/','whatsapp://send?phone=').replace('?text=','&text=');a.removeAttribute('target')}else a.href=u});
+  const zap=()=>{const z=$('aZap');if(LV.stream){z.href='whatsapp://send?text='+encodeURIComponent($('aMsg').value);z.removeAttribute('target')}else z.href='https://wa.me/?text='+encodeURIComponent($('aMsg').value)};
   upd();zap();$('aMsg').oninput=()=>{upd();zap()};
   const reg=()=>{if(tipoAviso==='live'&&ME.ao_vivo){const n=sent.size;AV=AV.filter(x=>!x.k);AV.push({k:1,t:new Date(),m:n?'Link da live enviado para '+n+' cliente'+(n>1?'s':'')+' no WhatsApp':'Link da live enviado no WhatsApp'})}};
   $('aZap').addEventListener('click',()=>{reg();LV.voltar=true});
