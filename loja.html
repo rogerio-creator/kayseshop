@@ -158,6 +158,7 @@ a{color:#8C85FF}
 .band::after{content:"";position:absolute;inset:5px 8px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 
 .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.vthumb img,.vthumb .noimg{width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;background:#fff}
 </style>
 </head>
 <body>
@@ -234,7 +235,7 @@ try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
 const KV='1.5',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<div class="grab"></div>'+h;$('sheetBg').classList.add('on')}
-function fechar(){$('sheetBg').classList.remove('on')}
+function fechar(){$('sheetBg').classList.remove('on');const v=document.querySelector('#sheet video');if(v)v.pause()}
 $('sheetBg').onclick=e=>{if(e.target.id==='sheetBg')fechar()};
 function foto(p,cls){return p&&p.foto?`<img class="${cls||''}" src="${p.foto}" alt="${esc(p.nome)}">`:`<div class="noimg ${cls||''}">${esc(p?p.ref:'')}</div>`}
 
@@ -244,7 +245,7 @@ async function inicio(){if(!SLUG)return erro('Loja não informada','Abra o link 
   try{D=await carregar(true)}catch(e){return erro('Sem conexão','Confira sua internet e abra o link de novo.')}
   if(D.erro==='nao_encontrada')return erro('Loja não encontrada','Confira o link que a loja mandou.');
   if(D.erro==='inativa')return erro(esc(D.nome||'Loja'),'Esta vitrine está indisponível no momento.');
-  L=D.loja;P=D.produtos;document.title=L.nome;let m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(!m){m=document.createElement('meta');m.name='apple-mobile-web-app-title';document.head.appendChild(m)}m.content=L.nome;render();ping();setInterval(atualizar,5000);voltaPagamento();try{const po=JSON.parse(localStorage.getItem('kshop_po')||'null');if(po&&po.slug===SLUG&&!new URLSearchParams(location.search).get('cob'))acompanhar(po.id,po.wpp,'')}catch(e){}}
+  L=D.loja;P=D.produtos;document.title=L.nome;let m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(!m){m=document.createElement('meta');m.name='apple-mobile-web-app-title';document.head.appendChild(m)}m.content=L.nome;render();ping();setInterval(atualizar,5000);carregarVids();voltaPagamento();try{const po=JSON.parse(localStorage.getItem('kshop_po')||'null');if(po&&po.slug===SLUG&&!new URLSearchParams(location.search).get('cob'))acompanhar(po.id,po.wpp,'')}catch(e){}}
 let ultimaLive='';
 /* live dentro do app: recebe a câmera da loja direto (WebRTC) */
 const VW={canal:null,pc:null,stream:null,ok:false,id:'c'+Math.random().toString(36).slice(2,10),t0:0,tm:null};
@@ -294,7 +295,7 @@ function render(video){const yt=L.ao_vivo?kaYt(L.live_url):'',d=P.find(p=>p.id==
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dica='';try{dica=standalone||localStorage.getItem('kshop_dica_'+SLUG)?'':'1'}catch(e){}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   const resto=`${dica?`<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:flex-start"><div class="sp"><div style="font-weight:600">Salve a ${esc(L.nome)} no seu celular</div><div class="note" style="margin-top:4px">${ios?'Toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador e depois em <b>Adicionar à tela inicial</b>.'} Nas próximas lives é só abrir o ícone.</div></div><button class="btn ghost sm" aria-label="Fechar aviso" onclick="try{localStorage.setItem('kshop_dica_'+SLUG,'1')}catch(e){};this.parentNode.remove()">✕</button></div>`:''}${d?`<div class="pin" onclick="abrir(${d.id})" style="cursor:pointer">${foto(d,'thumb')}<div class="sp"><div class="note">${esc(d.ref)} · mostrando agora</div><div style="font-weight:600">${esc(d.nome)}</div><div class="num" style="font-size:18px">${kaMoney(d.valor)}</div>${selo(d)}</div><button class="btn sm">${tot(d)===0?'Ver':'Quero'}</button></div>`:''}
-    <h2>Produtos da loja</h2>
+    ${vidsHtml()}<h2>Produtos da loja</h2>
     ${P.length?`<div class="grid">${P.map(p=>`<button class="it" onclick="abrir(${p.id})">${foto(p)}<div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div>${selo(p)}</button>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda.</div>'}
     ${L.whatsapp?`<a class="btn wa full" style="margin-top:18px" target="_blank" rel="noopener" href="${esc(kaWa(L.whatsapp,'Olá! Vim pela live da '+L.nome+'.'))}">Falar com a loja no WhatsApp</a>`:''}
     <p class="note" style="text-align:center;margin-top:16px">Vitrine feita com KAYSE SHOP</p>`;
@@ -414,6 +415,27 @@ setInterval(async()=>{if(document.hidden)return;try{const t=await (await fetch('
   if(!v||v===KV)return;const aberto=document.getElementById('sheetBg')&&document.getElementById('sheetBg').classList.contains('on');
   if(PRENDE()||aberto){toast('Nova versão do app: toque aqui para atualizar');const e=document.getElementById('toast');if(e)e.onclick=()=>location.reload();return}
   location.reload()}catch(e){}},60000);
+/* ---------- vídeos das peças: o cliente assiste e pede pelo vídeo ---------- */
+let VIDS=[];const mmss=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const vPecas=v=>(v.pecas||[]).map(x=>({t:+x.t||0,p:P.find(p=>p.id==x.p)})).filter(x=>x.p).sort((a,b)=>a.t-b.t);
+async function carregarVids(){try{VIDS=(await kaRpc('shop_videos_v',{p_slug:SLUG},{noAuth:true}))||[]}catch(e){VIDS=[]}VIDS=VIDS.filter(v=>vPecas(v).length);
+  if(VIDS.length)render(false);const q=+new URLSearchParams(location.search).get('v');if(q&&VIDS.find(v=>v.id===q))verVid(q)}
+function vidsHtml(){if(!VIDS.length)return '';return `<h2>Vídeos das peças</h2><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px">${VIDS.map(v=>{const ps=vPecas(v);return `<button onclick="verVid(${v.id})" style="flex-shrink:0;width:132px;text-align:left;background:var(--card2);border:0;border-radius:18px;padding:8px;color:inherit;cursor:pointer">
+  <div class="vthumb" style="position:relative">${foto(ps[0].p,'')}<span style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:16px">▶</span></span></div>
+  <div class="ell" style="font-weight:600;font-size:13px;margin-top:6px">${esc(v.titulo||ps[0].p.nome)}</div><div class="note">${ps.length} peça${ps.length===1?'':'s'}${v.dur?' · '+mmss(v.dur):''}</div></button>`}).join('')}</div>`}
+function verVid(id){const v=VIDS.find(x=>x.id===id);if(!v)return;const ps=vPecas(v);
+  sheet(`<video id="vv" src="${esc(v.url)}" playsinline controls autoplay preload="auto" style="width:100%;max-height:58vh;background:#000;border-radius:20px;display:block"></video>
+   ${v.titulo?`<div style="font-weight:700;font-size:17px;margin-top:10px">${esc(v.titulo)}</div>`:''}
+   <div id="vNow" style="margin-top:10px"></div>
+   ${ps.length>1?`<h2 style="margin-top:14px">Peças neste vídeo</h2><div class="col" style="gap:6px">${ps.map((x,i)=>`<button class="card row" data-vi="${i}" style="padding:8px 10px;align-items:center;border:0;color:inherit;text-align:left;cursor:pointer">${foto(x.p,'thumb')}<div class="sp"><div class="note">${mmss(x.t)} · ${esc(x.p.ref)}</div><div style="font-weight:600" class="ell">${esc(x.p.nome)}</div></div><b class="num">${kaMoney(x.p.valor)}</b></button>`).join('')}</div>`:''}
+   <button class="btn ghost full" style="margin-top:12px" onclick="fechar()">Fechar</button>`);
+  const vv=document.getElementById('vv');let atual=-1;
+  const mostra=()=>{let i=0;ps.forEach((x,k)=>{if(vv.currentTime+0.3>=x.t)i=k});if(i===atual)return;atual=i;const p=ps[i].p;
+    document.querySelectorAll('#sheet [data-vi]').forEach(b=>b.style.outline=+b.dataset.vi===i?'2px solid #6C4CF1':'none');
+    document.getElementById('vNow').innerHTML=`<div class="pin" style="display:flex;gap:10px;align-items:center">${foto(p,'thumb')}<div class="sp"><div class="note">${esc(p.ref)}${ps.length>1?' · falando agora':''}</div><div style="font-weight:600">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div>${selo(p)}</div><button class="btn sm" id="vQuero">Quero</button></div>`;
+    document.getElementById('vQuero').onclick=()=>{vv.pause();abrir(p.id)}};
+  vv.ontimeupdate=mostra;mostra();
+  document.querySelectorAll('#sheet [data-vi]').forEach(b=>b.onclick=()=>{vv.currentTime=ps[+b.dataset.vi].t;vv.play().catch(()=>{});mostra()})}
 </script>
 </body>
 </html>
