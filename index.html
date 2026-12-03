@@ -264,12 +264,12 @@ async function lerPlanilha(f){if(/\.(xlsx|xls)$/i.test(f.name)){if(!window.XLSX)
  return csvRows(await f.text())}
 function montarImp(rows){let hi=rows.findIndex(r=>r.some(x=>/^(ref|referencia|codigo|cod|sku)/.test(nrm(x))));if(hi<0)throw new Error('Não achei a coluna de referência. A 1ª linha precisa ter "Referência" (ou Código) e "Preço".');
  const H=rows[hi].map(nrm),ix=re=>H.findIndex(h=>re.test(h));
- const cR=ix(/^(ref|referencia|codigo|cod|sku)/),cV=ix(/^(preco|valor|venda|preco venda|vlr)/),cN=ix(/^(nome|descricao|produto|desc)/),cT=ix(/^(tamanho|tam|grade)$/),cQ=ix(/^(quantidade|qtd|qtde|estoque|saldo)$/);
+ const cR=ix(/^(ref|referencia|codigo|cod|sku)/),cV=ix(/^(preco|valor|venda|preco venda|vlr)/),cN=ix(/^(nome|descricao|produto|desc)/),cT=ix(/^(tamanho|tam|grade)$/),cQ=ix(/^(quantidade|qtd|qtde|estoque|saldo)$/),cC=ix(/^(categoria|grupo|linha|colecao)$/);
  if(cV<0)throw new Error('Não achei a coluna de preço (Preço ou Valor).');
- const cS=H.map((h,i)=>SZ.test(h)&&![cR,cV,cN,cT,cQ].includes(i)?i:-1).filter(i=>i>=0);
+ const cS=H.map((h,i)=>SZ.test(h)&&![cR,cV,cN,cT,cQ,cC].includes(i)?i:-1).filter(i=>i>=0);
  const M=new Map();
  for(const r of rows.slice(hi+1)){const ref=String(r[cR]??'').trim();if(!ref)continue;
-  let it=M.get(ref);if(!it){it={ref,nome:cN>=0?String(r[cN]).trim():'',valor:numBR(r[cV]),est:null,tams:[]};M.set(ref,it)}
+  let it=M.get(ref);if(!it){it={ref,nome:cN>=0?String(r[cN]).trim():'',valor:numBR(r[cV]),est:null,tams:[],cat:cC>=0?String(r[cC]??'').trim():''};M.set(ref,it)}
   if(!it.nome&&cN>=0)it.nome=String(r[cN]).trim();if(!(it.valor>0))it.valor=numBR(r[cV]);
   const add=(t,q)=>{t=String(t).trim().toUpperCase();if(t==='UN'||t==='UNICO'||t==='ÚNICO'||t==='TU')t='U';if(!it.tams.includes(t))it.tams.push(t);it.est=it.est||{};it.est[t]=(it.est[t]||0)+Math.max(0,Math.round(numBR(q)||0))};
   if(cT>=0&&String(r[cT]).trim())add(r[cT],cQ>=0?r[cQ]:0);
@@ -278,7 +278,7 @@ function montarImp(rows){let hi=rows.findIndex(r=>r.some(x=>/^(ref|referencia|co
  return [...M.values()].filter(x=>x.valor>0)}
 let IMP=null;
 function formImp(){IMP=null;sheet(`<div style="font-weight:700;font-size:18px;margin-bottom:6px">Importar planilha</div>
- <div class="note" style="margin-bottom:12px">Excel (.xlsx) ou CSV. Precisa ter as colunas <b>Referência</b> e <b>Preço</b>. Opcional: <b>Descrição</b>, e o estoque de um destes jeitos: colunas <b>Tamanho</b> + <b>Quantidade</b> (uma linha por tamanho) <i>ou</i> uma coluna para cada tamanho (P, M, G…). Referência que já existe é atualizada; nova é cadastrada.</div>
+ <div class="note" style="margin-bottom:12px">Excel (.xlsx) ou CSV. Precisa ter as colunas <b>Referência</b> e <b>Preço</b>. Opcional: <b>Descrição</b>, <b>Categoria</b>, e o estoque de um destes jeitos: colunas <b>Tamanho</b> + <b>Quantidade</b> (uma linha por tamanho) <i>ou</i> uma coluna para cada tamanho (P, M, G…). Referência que já existe é atualizada; nova é cadastrada.</div>
  <input type="file" id="iArq" accept=".csv,.xlsx,.xls,.txt" class="inp">
  <div id="iPrev" style="margin-top:12px"></div><div class="err" id="iErr" style="color:#E5786F;margin-top:8px"></div>
  <button class="btn" id="iOk" style="margin-top:12px;width:100%" disabled>Importar</button>`);
@@ -288,7 +288,7 @@ function formImp(){IMP=null;sheet(`<div style="font-weight:700;font-size:18px;ma
    $('iPrev').innerHTML=`<div style="font-weight:600">${IMP.length} produtos · ${nov} novos · ${IMP.length-nov} atualizados</div><div class="note" style="max-height:220px;overflow:auto;margin-top:6px">${IMP.slice(0,40).map(x=>`<div>${esc(x.ref)} · ${kaMoney(x.valor)}${x.nome?' · '+esc(x.nome):''}${x.est?' · '+x.tams.map(t=>esc(t)+': '+x.est[t]).join(' '):''}</div>`).join('')}${IMP.length>40?'<div>…</div>':''}</div>`;$('iOk').disabled=false}
   catch(er){$('iPrev').innerHTML='';$('iErr').textContent=er.message}};
  $('iOk').onclick=async ev=>{if(!IMP)return;ev.target.disabled=true;const ex=new Map(P.map(p=>[String(p.ref).trim().toLowerCase(),p]));let n=0,u=0;
-  try{const novos=[];for(const x of IMP){const b={valor:x.valor};if(x.nome)b.nome=x.nome;if(x.est){b.estoque=x.est;b.tamanhos=x.tams.join(',')}
+  try{const novos=[];for(const x of IMP){const b={valor:x.valor};if(x.nome)b.nome=x.nome;if(x.cat)b.categoria=x.cat;if(x.est){b.estoque=x.est;b.tamanhos=x.tams.join(',')}
     const p=ex.get(x.ref.toLowerCase());if(p){await kaPatch('shop_produtos?id=eq.'+p.id,b);u++;ev.target.textContent='Atualizando… '+u}else novos.push(Object.assign({loja_id:ME.id,ref:x.ref,nome:x.nome||x.ref},b))}
    for(let i=0;i<novos.length;i+=200){await kaPost('shop_produtos',novos.slice(i,i+200));n=Math.min(novos.length,i+200);ev.target.textContent='Cadastrando… '+n}
    await carregar();fechar();toast(`Pronto: ${n} novos e ${u} atualizados`)}catch(er){$('iErr').textContent=er.message;ev.target.disabled=false;ev.target.textContent='Importar'}}}
@@ -564,6 +564,9 @@ function formProd(id){const p=id?P.find(x=>x.id===id):null;let fotoNova=null;
     <label class="btn sec sp filebtn">Tirar ou escolher foto<input type="file" accept="image/*" id="fFoto"></label></div>
    <div><label class="lbl" for="fRef">Referência</label><input class="inp" id="fRef" value="${esc(p?p.ref:'')}" placeholder="JN-204" autocapitalize="characters"></div>
    <div><label class="lbl" for="fNome">Nome</label><input class="inp" id="fNome" value="${esc(p?p.nome:'')}" placeholder="Calça jeans reta"></div>
+   <div><label class="lbl" for="fCat">Categoria</label><input class="inp" id="fCat" list="fCatL" value="${esc(p?p.categoria||'':'')}" placeholder="Calças, Vestidos, Blusas…"><datalist id="fCatL">${[...new Set(P.map(x=>x.categoria).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+   <div><label class="lbl" for="fDesc">Descrição da peça</label><textarea class="inp" id="fDesc" rows="3" placeholder="Tecido, composição, cores disponíveis, modelagem…">${esc(p?p.descricao||'':'')}</textarea></div>
+   <div><div class="lbl">Mais fotos (costas, detalhe, outras cores)</div><div class="row wrapf" id="fMais" style="gap:8px"></div></div>
    <div><label class="lbl" for="fVal">Valor (R$)</label><input class="inp" id="fVal" inputmode="decimal" value="${p?String(p.valor).replace('.',','):''}" placeholder="189,90"></div>
    <div><label class="lbl" for="fTam">Tamanhos (separe por vírgula)</label><input class="inp" id="fTam" value="${esc(p?p.tamanhos:tamPadrao())}"></div>
    <div><div class="lbl">Estoque por tamanho (quantidade)</div><div id="fEst">${estGrid(p?p.tamanhos:tamPadrao(),p&&p.estoque)}</div><div class="note" style="margin-top:6px">Deixe em branco para não controlar o estoque. Pedido baixa sozinho; condicional devolvido ou pedido cancelado volta.</div></div>
@@ -574,10 +577,14 @@ function formProd(id){const p=id?P.find(x=>x.id===id):null;let fotoNova=null;
   </div>`);
   const lerEst=()=>{const o={};let tem=false;document.querySelectorAll('#fEst input').forEach(i=>{const v=i.value.trim();if(v!==''){tem=true}o[i.dataset.t]=Math.max(0,parseInt(v)||0)});return tem?o:null};
   $('fTam').oninput=()=>{const e=lerEst()||{};document.querySelectorAll('#fEst input').forEach(i=>{if(i.value.trim()==='')delete e[i.dataset.t]});$('fEst').innerHTML=estGrid($('fTam').value,e)};
+  let mais=(p&&Array.isArray(p.fotos)?p.fotos:[]).slice();const pintaMais=()=>{$('fMais').innerHTML=mais.map((u,i)=>`<div style="position:relative"><img class="thumb" style="width:64px;height:64px" src="${esc(u)}" alt=""><button type="button" data-mx="${i}" aria-label="Tirar foto" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#EB5A50;color:#fff;font-size:12px">✕</button></div>`).join('')+(mais.length<6?'<label class="thumb noimg filebtn" style="width:64px;height:64px;cursor:pointer;font-size:22px">+<input type="file" accept="image/*" multiple id="fMaisIn"></label>':'');
+    document.querySelectorAll('#fMais [data-mx]').forEach(b=>b.onclick=()=>{mais.splice(+b.dataset.mx,1);pintaMais()});
+    const fi=$('fMaisIn');if(fi)fi.onchange=async e=>{const fs=[...e.target.files].slice(0,6-mais.length);if(!fs.length)return;$('fErr').textContent='Enviando fotos…';
+      try{for(const f of fs)mais.push(await fotoUp(f));$('fErr').textContent=''}catch(er){$('fErr').textContent='Não consegui enviar a foto. Tente de novo.'}pintaMais()}};pintaMais();
   $('fFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{fotoNova=await kaFoto(f);$('fPrev').innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${fotoNova}" alt="">`}catch(_){$('fErr').textContent='Não consegui abrir essa foto.'}};
   $('fSalvar').onclick=async ev=>{const ref=$('fRef').value.trim(),val=parseFloat($('fVal').value.replace(/\./g,'').replace(',','.'));
     if(!ref||!(val>0)){$('fErr').textContent='Preencha referência e valor.';return}
-    const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerEst()};if(fotoNova)b.foto=fotoNova;if(p)b.ativo=$('fAtivo').checked;
+    const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerEst(),categoria:$('fCat').value.trim(),descricao:$('fDesc').value.trim(),fotos:mais};if(fotoNova)b.foto=fotoNova;if(p)b.ativo=$('fAtivo').checked;
     ev.target.disabled=true;try{if(p){const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0])}else{b.loja_id=ME.id;const r=await kaPost('shop_produtos',b);P.unshift(r[0])}fechar();render();toast(p?'Produto salvo':'Produto cadastrado')}catch(e){$('fErr').textContent=e.message;ev.target.disabled=false}};
   if(p)$('fDel').onclick=async()=>{if($('fDel').dataset.ok!=='1'){$('fDel').dataset.ok='1';$('fDel').textContent='Toque de novo para excluir';return}
     try{await kaDel('shop_produtos?id=eq.'+p.id);P=P.filter(x=>x.id!==p.id);if(ME.destaque==p.id)await salvarLoja({destaque:''});fechar();render()}catch(e){$('fErr').textContent=e.message}};
@@ -711,6 +718,11 @@ async function publicarVid(){const b=$('edOk');if(!VED.pecas.length){$('edErr').
   catch(e){$('edErr').textContent=e.message;b.disabled=false;b.textContent='Publicar na vitrine'}}
 async function apagarVid(id,btn){if(btn.dataset.ok!=='1'){btn.dataset.ok='1';btn.textContent='Toque de novo';return}const v=VIDS.find(x=>x.id==id);btn.disabled=true;
   try{await kaDel('shop_videos?id=eq.'+id);if(v&&v.path)kaFetch('/storage/v1/object/shop_videos/'+v.path,{method:'DELETE'}).catch(()=>{});VIDS=VIDS.filter(x=>x.id!=id);render();toast('Vídeo excluído')}catch(e){toast(e.message);btn.disabled=false}}
+/* fotos extras do produto: 1080 px, guardadas no armazenamento (não pesam a vitrine) */
+async function fotoUp(file){const url=await new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const M=1080,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('foto')),'image/jpeg',.82)};im.src=r.result};r.readAsDataURL(file)});
+  await kaRefresh();const path=ME.id+'/'+Date.now()+Math.random().toString(36).slice(2,6)+'.jpg';
+  const r=await fetch(KA_URL+'/storage/v1/object/shop_fotos/'+path,{method:'POST',headers:{Authorization:'Bearer '+KA.s.access_token,apikey:KA_KEY,'Content-Type':'image/jpeg'},body:url});if(!r.ok)throw new Error('upload '+r.status);
+  return KA_URL+'/storage/v1/object/public/shop_fotos/'+path}
 </script>
 </body>
 </html>
