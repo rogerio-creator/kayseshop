@@ -20,7 +20,7 @@ input.q{flex:1;min-width:200px;background:#121214;border:1px solid #2C2C33;color
 .c:hover{border-color:#6C4CF1}
 .c.st-fechou{border-color:#3DD68C}.c.st-interessada{border-color:#8C85FF}.c.st-nao{opacity:.55}
 .top{display:flex;gap:10px;align-items:center}
-.lg{width:60px;height:60px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.lg{width:64px;height:64px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
 .lg img{width:100%;height:100%;object-fit:contain}
 .nm{font-weight:700;font-size:15px;line-height:1.2}.sg{font-size:12px;color:#9B9BA6}
 .ex{display:inline-block;background:#1E1E27;color:#C9C5FF;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-top:3px}
@@ -35,12 +35,12 @@ a.wa{background:#25D366;color:#04210F;text-decoration:none;font-weight:700;font-
 .ic{width:56px;text-align:center;font-size:10px;color:#fff}
 .ic .sq{width:56px;height:56px;border-radius:13px;background:#2a2a2a;margin-bottom:4px}
 .ic.me .sq{background:#000;display:grid;place-items:center;position:relative;overflow:hidden}
-.ic.me .sq .in{position:absolute;inset:5px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.ic.me .sq .in{position:absolute;inset:0;border-radius:13px;background:#fff;display:grid;place-items:center;overflow:hidden}
 .ic.me .sq img{width:100%;height:100%;object-fit:contain}
-.ic.me .sq .lv{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);background:#EB5A50;color:#fff;font-size:7px;font-weight:800;border-radius:6px;padding:1px 4px}
+.ic.me .sq .lv{position:absolute;top:3px;right:3px;background:#EB5A50;color:#fff;font-size:7px;font-weight:800;border-radius:6px;padding:1px 4px}
 .ph{width:250px;height:500px;border-radius:34px;border:6px solid #1c1c22;background:#000;overflow:hidden;display:flex;flex-direction:column}
 .ph .hd{padding:14px 12px 10px;border-bottom:1px solid #1C1C21;display:flex;gap:8px;align-items:center}
-.ph .hd .lg{width:38px;height:38px;border-radius:9px}
+.ph .hd .lg{width:42px;height:42px;border-radius:10px;border:1px solid #2C2C33}
 .ph .hd b{font-size:14px;line-height:1.1}.ph .hd small{display:block;color:#9B9BA6;font-size:10px}
 .ph .tag{margin-left:auto;background:#EB5A50;color:#fff;font-size:9px;font-weight:700;border-radius:6px;padding:2px 6px}
 .ph .vd{margin:10px;border-radius:14px;background:#121214;flex:1;display:grid;place-items:center;color:#55555E;font-size:12px}
@@ -74,11 +74,11 @@ function kp(){const n=k=>D.filter(l=>S[l.n]===k).length;document.getElementById(
 function bar(){document.getElementById('segs').innerHTML=`<button class="chip ${SEG?'':'on'}" data-s="">Todos<i>${D.length}</i></button>`+segs().map(([s,c])=>`<button class="chip ${SEG===s?'on':''}" data-s="${esc(s)}">${esc(s)}<i>${c}</i></button>`).join('')+`<button class="chip ${SEG==='*ex'?'on':''}" data-s="*ex">Lojas Exclusivas<i>${D.filter(l=>l.x).length}</i></button>`;
  document.querySelectorAll('#segs .chip').forEach(b=>b.onclick=()=>{SEG=b.dataset.s;bar();lista()})}
 function lista(){const q=Q.toLowerCase();const L=D.filter(l=>(!SEG||(SEG==='*ex'?l.x:l.s.includes(SEG)))&&(!q||l.n.toLowerCase().includes(q))&&(!FS||(S[l.n]||'falar')===FS));
- document.getElementById('g').innerHTML=L.map(l=>{const i=D.indexOf(l),st=S[l.n]||'';return `<div class="c ${st?'st-'+st:''}" data-i="${i}"><div class="top"><div class="lg"><img src="${esc(l.i)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(l.n.slice(0,2))}',style:'color:#000'}))"></div><div><div class="nm">${esc(l.n)}</div><div class="sg">${esc(l.s.join(' · '))}</div>${l.x?'<span class="ex">Loja Exclusiva</span>':''}</div></div>
+ document.getElementById('g').innerHTML=L.map(l=>{const i=D.indexOf(l),st=S[l.n]||'';return `<div class="c ${st?'st-'+st:''}" data-i="${i}"><div class="top"><div class="lg"><img src="${esc(l.i)}?v=7" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(l.n.slice(0,2))}',style:'color:#000'}))"></div><div><div class="nm">${esc(l.n)}</div><div class="sg">${esc(l.s.join(' · '))}</div>${l.x?'<span class="ex">Loja Exclusiva</span>':''}</div></div>
  <div class="row" onclick="event.stopPropagation()"><select data-n="${esc(l.n)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${(st||'falar')===k?'selected':''}>${v}</option>`).join('')}</select>${l.t?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${num(l.t)}">WhatsApp</a>`:''}</div></div>`}).join('')||'<div class="empty">Nenhuma loja aqui.</div>';
  document.querySelectorAll('#g select').forEach(s=>s.onchange=()=>{S[s.dataset.n]=s.value;salvar();kp();lista()});
  document.querySelectorAll('#g .c').forEach(c=>c.onclick=()=>abrir(+c.dataset.i))}
-function abrir(i){const l=D[i];const lg=`<img src="${esc(l.i)}" alt="">`;
+function abrir(i){const l=D[i];const lg=`<img src="${esc(l.i)}?v=7" alt="">`;
  document.getElementById('box').innerHTML=`<button class="x" onclick="fechar()" aria-label="Fechar">×</button><div class="k">APP DA LOJA</div><div style="font-size:24px;font-weight:700;margin-top:4px">${esc(l.n)}</div><div class="note">${esc(l.s.join(' · '))}${l.t?' · '+esc(l.t):''}</div>
  <div class="pv"><div><div class="note" style="text-align:center;margin-bottom:6px">Ícone na tela do celular</div><div class="home">${'<div class="ic"><div class="sq"></div>&nbsp;</div>'.repeat(4)}<div class="ic me"><div class="sq"><div class="in">${lg}</div><span class="lv">LIVE</span></div>${esc(l.n.split(' ')[0])}</div>${'<div class="ic"><div class="sq"></div>&nbsp;</div>'.repeat(4)}</div></div>
  <div><div class="note" style="text-align:center;margin-bottom:6px">Vitrine ao vivo (o que o lojista vê)</div><div class="ph"><div class="hd"><div class="lg">${lg}</div><div><b>${esc(l.n)}</b><small>Pedido mínimo 6 peças</small></div><span class="tag">AO VIVO</span></div><div class="vd">vídeo da live</div><div class="it"><span>REF 0123 · tam. M</span><b>R$ 89,90</b></div><div class="bt">Adicionar à sacola</div></div></div></div>
