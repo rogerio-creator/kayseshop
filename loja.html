@@ -234,7 +234,7 @@ let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
 const KV='1.5',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
-function sheet(h){$('sheet').innerHTML='<div class="grab"></div>'+h;$('sheetBg').classList.add('on')}
+function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:14px;right:14px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on');const v=document.querySelector('#sheet video');if(v)v.pause()}
 $('sheetBg').onclick=e=>{if(e.target.id==='sheetBg')fechar()};
 function foto(p,cls){return p&&p.foto?`<img class="${cls||''}" src="${p.foto}" alt="${esc(p.nome)}">`:`<div class="noimg ${cls||''}">${esc(p?p.ref:'')}</div>`}
