@@ -717,7 +717,7 @@ async function publicarVid(){const b=$('edOk');if(!VED.pecas.length){$('edErr').
     VIDS.unshift(r[0]);URL.revokeObjectURL(VED.url);VED=null;go('prods');toast('Vídeo publicado na vitrine')}
   catch(e){$('edErr').textContent=e.message;b.disabled=false;b.textContent='Publicar na vitrine'}}
 async function apagarVid(id,btn){if(btn.dataset.ok!=='1'){btn.dataset.ok='1';btn.textContent='Toque de novo';return}const v=VIDS.find(x=>x.id==id);btn.disabled=true;
-  try{await kaDel('shop_videos?id=eq.'+id);if(v&&v.path)kaFetch('/storage/v1/object/shop_videos/'+v.path,{method:'DELETE'}).catch(()=>{});VIDS=VIDS.filter(x=>x.id!=id);render();toast('Vídeo excluído')}catch(e){toast(e.message);btn.disabled=false}}
+  try{await kaDel('shop_videos?id=eq.'+id);if(v&&v.path)kaFetch('/storage/v1/object/shop_videos',{method:'DELETE',body:JSON.stringify({prefixes:[v.path]})}).catch(()=>{});VIDS=VIDS.filter(x=>x.id!=id);render();toast('Vídeo excluído')}catch(e){toast(e.message);btn.disabled=false}}
 /* fotos extras do produto: 1080 px, guardadas no armazenamento (não pesam a vitrine) */
 async function fotoUp(file){const url=await new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const M=1080,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('foto')),'image/jpeg',.82)};im.src=r.result};r.readAsDataURL(file)});
   await kaRefresh();const path=ME.id+'/'+Date.now()+Math.random().toString(36).slice(2,6)+'.jpg';
