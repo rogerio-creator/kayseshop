@@ -74,7 +74,7 @@ nav.tabs .dot{position:absolute;top:3px;left:58%;background:var(--red);color:#ff
 .stage .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#9B9BA6;font-size:14px;text-align:center;padding:26px;line-height:1.5}
 .stage .tl{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;align-items:center;pointer-events:none}
 .pill{background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:700}
-.live-badge{background:var(--red);color:#fff;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:800;letter-spacing:.4px}
+.live-badge{background:#EA3369;color:#fff;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:800;letter-spacing:.4px}
 .pin{background:var(--card2);color:var(--txt);border-radius:22px;padding:10px;display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:var(--sh);animation:in .3s}
 .pin .thumb{width:66px;height:66px}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
@@ -113,7 +113,7 @@ a{color:var(--g)}
 .chipd{background:rgba(10,10,12,.72);color:#F5F5F7;border-radius:11px;padding:6px 8px;font-size:12px;white-space:nowrap;font-weight:700;display:inline-flex;align-items:center;gap:5px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .chipd svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .lbtn{border:0;border-radius:13px;padding:8px 10px;font-size:12.5px;white-space:nowrap;flex-shrink:0;font-weight:700;background:rgba(10,10,12,.78);color:#F5F5F7;border:1px solid rgba(255,255,255,.16)}
-.lbtn.pk{background:#EB5A50;color:#fff;border-color:#EB5A50}
+.lbtn.pk{background:#EA3369;color:#fff;border-color:#EA3369}
 .stage .feed{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
 .stage .feed div{background:rgba(10,10,12,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#F5F5F7;border-radius:12px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center;animation:sobe .35s ease-out}
 .stage .feed div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -123,7 +123,7 @@ a{color:var(--g)}
 .stats span{display:block;font-size:13px;color:var(--mut)}
 .stats b{display:block;font-size:20px;margin-top:2px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .strip.dest .it{width:136px;background:var(--card)}
-.strip.dest .it.on{border-color:#EB5A50}
+.strip.dest .it.on{border-color:#EA3369}
 .strip.dest .nm{font-weight:700;font-size:14px;margin-top:8px;line-height:1.25}
 
 .sheet{position:relative;transition:transform .15s}.sheet-x{position:sticky;top:0;float:right;margin:-8px -4px 0 8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);font-size:17px;line-height:36px;z-index:3;cursor:pointer}
@@ -142,7 +142,7 @@ a{color:var(--g)}
 .tag{border-radius:8px}
 .t-pend{background:#EB5A50;color:#fff}
 .t-cond{background:#8C85FF;color:#000}
-.live-badge{background:#EB5A50;border-radius:8px}
+.live-badge{background:#EA3369;border-radius:8px}
 nav.tabs{background:rgba(18,18,20,.96);border:1px solid #2C2C33;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 nav.tabs button{color:#9B9BA6}
 nav.tabs button.on{color:#fff;background:#2C2C33}
@@ -164,10 +164,10 @@ a{color:#8C85FF}
 .kpi b{display:block;font-size:24px}.kpi small{opacity:.75;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .lj{background:var(--card,#121214);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:170px;border:2px solid transparent;text-decoration:none;color:inherit}
-.lj{border-color:#EB5A50!important}.lj.on{border-color:#3DD68C!important}
+.lj{border-color:#EB5A50!important}.lj.on{border-color:#EA3369!important}
 .av{background:#1C1C21!important;color:#fff!important;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#000000}
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;width:max-content}
-.pill.on{background:#EB5A50;color:#fff}.pill.off{background:#ffffff1a;opacity:.8}
+.pill.on{background:#EA3369;color:#fff}.pill.off{background:#ffffff1a;opacity:.8}
 .pill.on:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pi 1.2s infinite}
 @keyframes pi{50%{opacity:.3}}
 .lj .nm{font-weight:700;font-size:15px;line-height:1.2}
@@ -262,7 +262,7 @@ async function carregar(){let reais=[];try{reais=await kaRpc('shop_lista',{},{no
  LJ.sort((a,b)=>(b.on-a.on)||a.nome.localeCompare(b.nome));render()}
 function render(){const on=LJ.filter(l=>l.on),lst=F==='ao'?on:LJ,pes=on.reduce((a,l)=>a+(l.pessoas||0),0),tp=LJ.reduce((a,l)=>a+(l.pecas||0),0),tv=LJ.reduce((a,l)=>a+(l.valor||0),0);
  $('view').innerHTML=`<div class="hero"><div class="topbar"><span class="brand">SHOPPING MASTER ATACADO · CIANORTE</span></div><div class="big">Lojas ao vivo</div><div class="sub">Veja quem está fazendo live agora e entre para assistir</div></div>
- <div class="kpis"><div class="kpi"><b style="color:#3DD68C">${on.length}</b><small>ao vivo agora</small></div><div class="kpi"><b>${LJ.length}</b><small>lojas no app</small></div><div class="kpi"><b>${pes||'—'}</b><small>pessoas assistindo</small></div></div>
+ <div class="kpis"><div class="kpi"><b style="color:#EA3369">${on.length}</b><small>ao vivo agora</small></div><div class="kpi"><b>${LJ.length}</b><small>lojas no app</small></div><div class="kpi"><b>${pes||'—'}</b><small>pessoas assistindo</small></div></div>
  <div class="tabs2"><button class="${F==='todas'?'on':''}" onclick="F='todas';render()">Todas</button><button class="${F==='ao'?'on':''}" onclick="F='ao';render()">Ao vivo agora (${on.length})</button></div>
  <div class="grid">${lst.map((l,i)=>`<a class="lj ${l.on?'on':''}" ${l.slug?`href="${esc(KA_BASE+'loja.html?l='+l.slug)}" target="_blank" rel="noopener"`:`href="#" onclick="toast('Loja de exemplo');return false"`}>
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="av" style="background:${COR[i%COR.length]}">${esc(ini(l.nome))}</div>${l.on?'<span class="pill on">AO VIVO</span>':'<span class="pill off">Fora do ar</span>'}</div>
