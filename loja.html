@@ -266,7 +266,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='3.6',PRENDE=()=>false;
+const KV='3.7',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -480,7 +480,7 @@ setInterval(async()=>{if(document.hidden)return;try{const t=await (await fetch('
 let VIDS=[];const mmss=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const vPecas=v=>(v.pecas||[]).map(x=>({t:+x.t||0,p:P.find(p=>p.id==x.p)})).filter(x=>x.p).sort((a,b)=>a.t-b.t);
 async function carregarVids(){try{VIDS=(await kaRpc('shop_videos_v',{p_slug:SLUG},{noAuth:true}))||[]}catch(e){VIDS=[]}VIDS=VIDS.filter(v=>vPecas(v).length);
-  if(VIDS.length)render(false);const q=+new URLSearchParams(location.search).get('v');if(q&&VIDS.find(v=>v.id===q))verVid(q);if(new URLSearchParams(location.search).has('reels')&&!$('reels'))reels(0)}
+  if(VIDS.length)render(false);const q=+new URLSearchParams(location.search).get('v');if(q&&VIDS.find(v=>v.id===q))verVid(q);if(new URLSearchParams(location.search).has('reels')&&!$('reels'))reels(0);const pp=+new URLSearchParams(location.search).get('p');if(pp&&!$('reels')){const k=RL().findIndex(x=>x.id===pp);if(k>=0){MODO='vid';render();reels(k)}else if(P.find(x=>x.id===pp))abrir(pp)}}
 function vidsHtml(){if(!VIDS.length)return '';return `<h2>Vídeos das peças</h2><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px">${VIDS.map(v=>{const ps=vPecas(v);return `<button onclick="verVid(${v.id})" style="flex-shrink:0;width:132px;text-align:left;background:var(--card2);border:0;border-radius:18px;padding:8px;color:inherit;cursor:pointer">
   <div class="vthumb" style="position:relative">${foto(ps[0].p,'')}<span style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:16px">▶</span></span></div>
   <div class="ell" style="font-weight:600;font-size:13px;margin-top:6px">${esc(v.titulo||ps[0].p.nome)}</div><div class="note">${ps.length} peça${ps.length===1?'':'s'}${v.dur?' · '+mmss(v.dur):''}</div></button>`}).join('')}</div>`}

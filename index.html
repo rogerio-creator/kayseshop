@@ -172,6 +172,7 @@ html.lvbody,html.lvbody body{overflow:hidden;height:100%;overscroll-behavior:non
 #gate .gtop .s{opacity:.75;font-size:14px;margin-top:6px}
 #gate .gbox{max-width:420px;margin:-46px auto 30px;padding:0 16px}
 html.lvfull .stage.live{position:fixed!important;inset:0!important;max-height:none!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;z-index:60}html.lvfull #tabs{display:none}.lvtc .a2,html.lvfull .lvtc .a1{display:none}html.lvfull .lvtc .a2{display:inline}html.lvfull .stage.live .lbar{top:calc(10px + env(safe-area-inset-top))}
+.vgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.vgal button{position:relative;aspect-ratio:9/16;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;color:#fff;text-align:left}.vgal img,.vgal .noimg{width:100%;height:100%;object-fit:cover;display:block}.vgal .vi{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:12px;line-height:1.25}.vgal .vp{position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.55);border-radius:8px;padding:1px 5px}
 </style>
 </head>
 <body>
@@ -247,7 +248,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='2.6',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='2.7',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -433,6 +434,7 @@ async function salvarLoja(d){ME=await kaRpc('shop_salvar',{d});return ME}
 const TABS=[
  ['live','Live','<circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>'],
  ['prods','Produtos','<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>'],
+ ['vids','Vídeo Shop','<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>'],
  ['peds','Pedidos','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],
  ['cli','Clientes','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5 6.5-5s5.7 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/>'],
  ['loja','Loja','<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3"/>']
@@ -484,10 +486,13 @@ const V={
    ${on?'':`<button class="btn sec" onclick="avisar('app')">Comunicado: salve o app</button>`}</div>`},
  prods(){const at=P.filter(p=>p.ativo).length,bx=P.filter(p=>p.ativo&&p.estoque&&estTot(p)<=BAIXO);
   return hero(at+' produto'+(at===1?'':'s'),'na vitrine da loja',`<button class="btn w" onclick="formProd()">+ Novo produto</button> <button class="btn wt" onclick="formImp()">${kaIco('file')} Importar planilha</button>`)+
-  (bx.length?`<div class="card" style="border:1px solid #D9A441;margin-bottom:10px"><b style="color:#D9A441">Estoque baixo</b><div class="note" style="margin-top:4px">${bx.map(p=>esc(p.ref)+' '+esc(p.nome)+(estTot(p)?' ('+estTot(p)+')':' (esgotado)')).join(' · ')}</div></div>`:'')+loteCard()+vidLoteCard()+vidsCard()+'<h2>Produtos</h2>'+
+  (bx.length?`<div class="card" style="border:1px solid #D9A441;margin-bottom:10px"><b style="color:#D9A441">Estoque baixo</b><div class="note" style="margin-top:4px">${bx.map(p=>esc(p.ref)+' '+esc(p.nome)+(estTot(p)?' ('+estTot(p)+')':' (esgotado)')).join(' · ')}</div></div>`:'')+loteCard()+'<h2>Produtos</h2>'+
   (P.length?`<div class="card list">${P.map(p=>`<div class="row">${foto(p,'thumb')}
     <div class="sp"><div class="note">${esc(p.ref)}${p.ativo?'':' · <b>escondido</b>'}</div><div style="font-weight:600" class="ell">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div><div class="note">${p.estoque?'Estoque: ':''}${estTxt(p)}${p.estoque&&estTot(p)===0?' · <b style="color:#E5786F">Esgotado</b>':p.estoque&&estTot(p)<=BAIXO?' · <b style="color:#D9A441">Estoque baixo</b>':''}</div></div>
     <button class="btn sec sm" onclick="formProd(${p.id})">Editar</button></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
+ vids(){const vs=P.filter(p=>p.video);
+  return hero(vs.length+' vídeo'+(vs.length===1?'':'s'),'no Vídeo Shop da vitrine · um vídeo por peça',`<label class="btn w filebtn">● Gravar vídeo<input type="file" accept="video/*" capture="environment" onchange="vgNovo(this)"></label><label class="btn wt filebtn">Subir da galeria<input type="file" accept="video/*" onchange="vgNovo(this)"></label>`)+
+  (vs.length?`<div class="vgal">${vs.map(p=>`<button onclick="vgVer(${p.id})">${foto(p)}<span class="vp">▶</span><div class="vi"><div style="font-weight:800">${esc(p.ref)}</div><div>${kaMoney(p.valor)}</div></div></button>`).join('')}</div>`:'<div class="empty">Nenhum vídeo ainda. Toque em <b>● Gravar vídeo</b> e mostre a peça: frente, costas e as cores.</div>')+vidLoteCard()},
  peds(){jsPdfLib().catch(()=>{});const nnL=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
   const nn=pedGrupos(nnL),todos=pedGrupos(PED),lista=pedFiltro==='novos'?nn:todos;
   return hero(kaMoney(tot).replace(/,(\d\d)$/,'<small>,$1</small>'),'vendido hoje (pedidos pagos) · '+nn.length+' pedido'+(nn.length===1?'':'s')+' novo'+(nn.length===1?'':'s'))+
@@ -585,6 +590,34 @@ function lvRes(at){const lis=LVL().map(id=>P.find(p=>p.id===id)).filter(Boolean)
 function lvAtualiza(){const b=$('lvbox');if(b)$('lvres').innerHTML=lvRes(P.filter(p=>p.ativo)),b.querySelectorAll('button')[1].textContent='Peças da live ('+LVL().filter(id=>P.find(p=>p.id===id)).length+')'}
 /* + na busca da live: abre o mesmo cadastro de Produtos; a peça nova já entra na lista da live */
 function lvNova(){const q=(LVQ||'').trim();formProd(null,{ref:/\d/.test(q)?q.toUpperCase():'',nome:/\d/.test(q)?'':q,depois:np=>{LVQ='';const a=LVL();if(!a.includes(np.id))LVS([...a,np.id]);render();toast('Peça '+np.ref+' cadastrada e na lista da live. Toque em ▶ Mostrar.')}})}
+/* Galeria Vídeo Shop: gravar/subir, escolher a peça, ver, enviar */
+const vgLink=p=>location.origin+location.pathname.replace(/[^/]*$/,'')+'loja.html?l='+encodeURIComponent(ME.slug||'')+'&p='+p.id;
+function vgNovo(inp){const f=inp.files[0];inp.value='';if(!f)return;let q='';
+  const lista=()=>{const n=nrmTxt(q),ps=P.filter(p=>!n||nrmTxt(p.ref+' '+p.nome).includes(n)).sort((a,b)=>(!!a.video)-(!!b.video)).slice(0,40);
+    return ps.map(p=>`<button class="row" data-pid="${p.id}" style="width:100%;gap:10px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 0;color:inherit;text-align:left;cursor:pointer">${foto(p,'thumb')}<div class="sp"><div style="font-weight:700">${esc(p.ref)}</div><div class="note">${esc(p.nome)} · ${kaMoney(p.valor)}${p.video?' · já tem vídeo (troca)':''}</div></div></button>`).join('')||'<div class="note" style="padding:10px 0">Nenhuma peça com essa referência. Toque em + Peça nova.</div>'};
+  sheet(`<div style="font-weight:800;font-size:19px">De qual peça é esse vídeo?</div><div class="note" style="margin:4px 0 10px">Escolha a peça ou cadastre uma nova.</div>
+   <div class="row" style="gap:8px;align-items:center"><input class="inp sp" id="vgQ" placeholder="Referência ou nome" autocomplete="off" style="margin:0"><button class="btn" id="vgNova" style="flex-shrink:0">+ Peça nova</button></div>
+   <div class="err" id="vgErr" style="margin-top:8px"></div><div id="vgL" style="margin-top:6px">${lista()}</div>`);
+  const ligar=()=>document.querySelectorAll('#vgL [data-pid]').forEach(b=>b.onclick=()=>enviar(P.find(p=>p.id==b.dataset.pid)));ligar();
+  $('vgQ').oninput=e=>{q=e.target.value;$('vgL').innerHTML=lista();ligar()};
+  const subir=async()=>{const er=$('vgErr');document.querySelectorAll('#vgL button,#vgNova').forEach(b=>b.disabled=true);
+    const url=await vidUp(f,x=>{er.style.color='var(--txt)';er.textContent='Enviando vídeo… '+Math.round(x*100)+'%'});let poster=null;try{poster=await fotoUp(await quadroVid(f))}catch(_){}return {url,poster}};
+  const falhou=e=>{const er=$('vgErr');if(er){er.style.color='';er.textContent=e.message||'Não consegui enviar o vídeo.'}document.querySelectorAll('#vgL button,#vgNova').forEach(b=>b.disabled=false)};
+  const enviar=async p=>{if(!p)return;try{const {url,poster}=await subir();const b={video:url};if(!p.foto&&poster)b.foto=poster;const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0]);fechar();render();toast('Vídeo salvo na '+p.ref+'. Já está no Vídeo Shop.')}catch(e){falhou(e)}};
+  $('vgNova').onclick=async()=>{try{const {url,poster}=await subir();const n=nrmTxt(q),ehRef=/\d/.test(q);fechar();formProd(null,{video:url,foto:poster,ref:ehRef?q.trim().toUpperCase():'',nome:ehRef?'':q.trim()})}catch(e){falhou(e)}}}
+function vgVer(id){const p=P.find(x=>x.id===id);if(!p)return;const link=vgLink(p),txt='🎥 '+p.nome+' ('+p.ref+') · '+kaMoney(p.valor)+'\nAssista e peça pelo vídeo: '+link;
+  sheet(`<video src="${esc(p.video)}" playsinline controls autoplay style="width:100%;max-height:56vh;background:#000;border-radius:18px;display:block"></video>
+   <div style="margin:10px 0 2px;font-weight:800;font-size:18px">${esc(p.ref)} · ${esc(p.nome)}</div><div class="note">${kaMoney(p.valor)}${p.tamanhos?' · '+esc(p.tamanhos):''}${p.cores?' · '+esc(p.cores):''}</div>
+   <div class="col" style="gap:8px;margin-top:12px">
+    <button class="btn wa" id="vgWa">Enviar no WhatsApp</button>
+    <div class="row" style="gap:8px"><button class="btn sec sp" onclick="kaCopy('${esc(link)}',this)">Copiar link</button><button class="btn sec sp" id="vgArq">Enviar o arquivo</button></div>
+    <div class="row" style="gap:8px"><label class="btn sec sp filebtn">Trocar vídeo<input type="file" accept="video/*" id="vgTroca"></label><button class="btn ghost sp" id="vgTira">Tirar vídeo</button></div>
+    <div class="err" id="vgE"></div></div>`);
+  $('vgWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+  $('vgArq').onclick=async e=>{const b=e.target,t0=b.textContent;b.disabled=true;b.textContent='Preparando…';try{const bl=await (await fetch(p.video)).blob();const ext=(bl.type.split('/')[1]||'mp4').replace('quicktime','mov');const f=new File([bl],p.ref+'.'+ext,{type:bl.type||'video/mp4'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:txt})}catch(_){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Vídeo baixado')}}catch(_){$('vgE').textContent='Não consegui pegar o vídeo agora.'}b.disabled=false;b.textContent=t0};
+  $('vgTroca').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{$('vgE').style.color='var(--txt)';const url=await vidUp(f,x=>{$('vgE').textContent='Enviando… '+Math.round(x*100)+'%'});const r=await kaPatch('shop_produtos?id=eq.'+p.id,{video:url});Object.assign(p,r[0]);fechar();render();toast('Vídeo trocado')}catch(er){$('vgE').style.color='';$('vgE').textContent=er.message}};
+  $('vgTira').onclick=async e=>{const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para tirar';return}try{const r=await kaPatch('shop_produtos?id=eq.'+p.id,{video:null});Object.assign(p,r[0]);fechar();render();toast('Vídeo tirado do Vídeo Shop')}catch(er){$('vgE').textContent=er.message}}}
 function lvAdd(id){const a=LVL();LVS(a.includes(id)?a.filter(x=>x!==id):[...a,id]);lvAtualiza()}
 function lvTira(id){LVS(LVL().filter(x=>x!==id));lvAtualiza()}
 async function lvMostra(id){const a=LVL();if(!a.includes(id))LVS([...a,id]);if(ME.destaque==id)return;try{await salvarLoja({destaque:String(id)});lvAtualiza();toast('No ar: os clientes já veem a peça com preço e tamanhos')}catch(e){toast(e.message)}}
@@ -634,10 +667,10 @@ async function encaminharPed(ids,btn){const g=String(ids).split(',').map(Number)
   catch(e){toast(e.message||'Não deu para gerar o PDF')}finally{if(btn){btn.disabled=false;btn.innerHTML=t0}}}
 async function statusPed(id,s){try{await kaPatch('shop_pedidos?id=eq.'+id,{status:s});const o=PED.find(x=>x.id===id);if(o)o.status=s;render();if(s==='cancelado'||s==='devolvido'||s==='entregue'){await carregar();render();if(s!=='entregue')toast('Peça voltou para o estoque')}}catch(e){toast(e.message)}}
 
-function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let fotoNova=null;
+function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let fotoNova=op.foto||null;
   sheet(`<div style="font-weight:700;font-size:18px;margin-bottom:12px">${p?'Editar produto':'Novo produto'}</div>
   <div class="col">
-   <div class="row"><div id="fPrev">${p&&p.foto?`<img class="thumb" style="width:84px;height:84px" src="${p.foto}" alt="">`:'<div class="thumb noimg" style="width:84px;height:84px">foto</div>'}</div>
+   <div class="row"><div id="fPrev">${op.foto?`<img class="thumb" style="width:84px;height:84px" src="${esc(op.foto)}" alt="">`:p&&p.foto?`<img class="thumb" style="width:84px;height:84px" src="${p.foto}" alt="">`:'<div class="thumb noimg" style="width:84px;height:84px">foto</div>'}</div>
     <label class="btn sec sp filebtn">Tirar ou escolher foto<input type="file" accept="image/*" id="fFoto"></label></div>
    <div><label class="lbl" for="fRef">Referência</label><input class="inp" id="fRef" value="${esc(p?p.ref:op.ref||'')}" placeholder="JN-204" autocapitalize="characters"></div>
    <div><label class="lbl" for="fNome">Nome</label><input class="inp" id="fNome" value="${esc(p?p.nome:op.nome||'')}" placeholder="Calça jeans reta"></div>
@@ -647,7 +680,7 @@ function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let foto
    <div><label class="lbl" for="fVal">Valor (R$)</label><input class="inp" id="fVal" inputmode="decimal" value="${p?String(p.valor).replace('.',','):''}" placeholder="189,90"></div>
    <div><label class="lbl" for="fTam">Tamanhos (separe por vírgula)</label><input class="inp" id="fTam" value="${esc(p?p.tamanhos:tamPadrao())}"></div>
    <div><label class="lbl" for="fCor">Cores (separe por vírgula)</label><input class="inp" id="fCor" value="${esc(p?p.cores||'':'')}" placeholder="Preto, Off-white, Verde"></div>
-   <div><div class="lbl">Vídeo da peça</div><div class="card row" style="align-items:center;gap:10px;background:var(--card2)"><div class="sp note" id="fVidT">${p&&p.video?'✓ Tem vídeo. O cliente assiste e compra pelo vídeo.':'Grave a peça mostrando frente, costas e as cores. Até 1 minuto é o ideal.'}</div><label class="btn sec sm filebtn" style="flex-shrink:0">${p&&p.video?'Trocar':'Gravar vídeo'}<input type="file" accept="video/*" id="fVid"></label></div></div>
+   <div><div class="lbl">Vídeo da peça</div><div class="card row" style="align-items:center;gap:10px;background:var(--card2)"><div class="sp note" id="fVidT">${op.video?'✓ Vídeo já enviado. Preencha a peça e salve.':p&&p.video?'✓ Tem vídeo. O cliente assiste e compra pelo vídeo.':'Grave a peça mostrando frente, costas e as cores. Até 1 minuto é o ideal.'}</div><label class="btn sec sm filebtn" style="flex-shrink:0">${p&&p.video?'Trocar':'Gravar vídeo'}<input type="file" accept="video/*" id="fVid"></label></div></div>
    <div><div class="lbl">Estoque por tamanho (quantidade)</div><div id="fEst">${estGrid(p?p.tamanhos:tamPadrao(),p&&p.estoque)}</div><div class="note" style="margin-top:6px">Deixe em branco para não controlar o estoque. Pedido baixa sozinho; condicional devolvido ou pedido cancelado volta.</div></div>
    ${p?`<label class="row" style="font-size:15px"><input type="checkbox" id="fAtivo" ${p.ativo?'checked':''} style="width:22px;height:22px"> Mostrar na vitrine</label>`:''}
    <div class="err" id="fErr"></div>
@@ -661,7 +694,7 @@ function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let foto
     const fi=$('fMaisIn');if(fi)fi.onchange=async e=>{const fs=[...e.target.files].slice(0,6-mais.length);if(!fs.length)return;$('fErr').textContent='Enviando fotos…';
       try{for(const f of fs)mais.push(await fotoUp(f));$('fErr').textContent=''}catch(er){$('fErr').textContent='Não consegui enviar a foto. Tente de novo.'}pintaMais()}};pintaMais();
   $('fFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('fErr').textContent='Enviando foto…';fotoNova=await fotoUp(f);$('fErr').textContent='';$('fPrev').innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${fotoNova}" alt="">`}catch(_){$('fErr').textContent='Não consegui abrir essa foto.'}};
-  let vidNovo=null;$('fVid').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const sv=$('fSalvar');sv.disabled=true;
+  let vidNovo=op.video||null;$('fVid').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const sv=$('fSalvar');sv.disabled=true;
     try{$('fVidT').textContent='Preparando o vídeo…';vidNovo=await vidUp(f,x=>{$('fVidT').textContent='Enviando vídeo… '+Math.round(x*100)+'%'});
       if(!fotoNova&&!(p&&p.foto)){try{fotoNova=await fotoUp(await quadroVid(f));$('fPrev').innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${fotoNova}" alt="">`}catch(_){}}
       $('fVidT').textContent='✓ Vídeo pronto. Toque em salvar.'}catch(er){vidNovo=null;$('fVidT').textContent=er.message||'Não consegui enviar o vídeo.'}sv.disabled=false};
