@@ -266,7 +266,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='3.4',PRENDE=()=>false;
+const KV='3.5',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -560,7 +560,7 @@ function bnav(){let n=$('bnav');if(!n){n=document.createElement('nav');n.id='bna
   const at=$('reels')?'vid':MODO,tem=RL().length;
   n.innerHTML=`<button class="${at==='live'?'on':''}" onclick="reelsFechar();modo('live')"><span style="position:relative"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg>${L.ao_vivo?'<i class="dot"></i>':''}</span>Live</button>
   <button class="${at==='loja'?'on':''}" onclick="reelsFechar();modo('loja')"><svg viewBox="0 0 24 24">${KA_ICO.bag}</svg>Loja</button>
-  ${tem?`<button class="${at==='vid'?'on':''}" onclick="reels(0)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></svg>Vídeos</button>`:''}
+  ${tem?`<button class="${at==='vid'?'on':''}" onclick="reels(0)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></svg>Vídeo Shop</button>`:''}
   <button onclick="verCarrinho()"><span style="position:relative"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.2"/></svg>${SAC.length?`<i class="dot" style="background:#6C4CF1;width:auto;height:auto;min-width:16px;padding:0 4px;font:700 10px/16px inherit;color:#fff;text-align:center;font-style:normal;margin:-6px 0 0 12px;border-radius:9px">${SAC.length}</i>`:''}</span>Carrinho</button>
   <button onclick="verConta()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Conta</button>`;
   if(typeof lvAlto==='function')lvAlto()}
