@@ -158,11 +158,12 @@ a{color:#8C85FF}
 .band{width:46px;height:30px;border-radius:6px;background:#fff;position:relative;display:inline-block}
 .band::after{content:"";position:absolute;inset:5px 8px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 
-#view.lvfix{display:flex;flex-direction:column;overflow:hidden}
+#view.lvfix{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important;margin-bottom:0!important}
 .lvfix>*{flex-shrink:0}
 .lvfix .stage.live{max-height:38vh}
 .lvfix .lvscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:16px}
-body.lvbody{overflow:hidden}
+html.lvbody,html.lvbody body{overflow:hidden;height:100%;overscroll-behavior:none}
+.lvfix .stats{position:relative;z-index:2}
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
 #gate[hidden]{display:none}
 #gate .gtop{background:#000000;color:#fff;padding:calc(env(safe-area-inset-top) + 44px) 24px 70px;border-radius:0 0 32px 32px;text-align:center}
@@ -245,7 +246,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='2.0',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='2.1',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -551,9 +552,9 @@ async function salvarYt(){const v=$('yt').value.trim();if(v&&!kaYt(v))return toa
 async function salvarProx(){try{await salvarLoja({proxima:$('prox').value.trim()});render();toast('Salvo')}catch(e){toast(e.message)}}
 
 /* aba Live: vídeo, números e botões ficam parados; só a lista de peças (e o resto) rola embaixo */
-function lvLayout(st0){const v=$('view');v.classList.remove('lvfix');v.style.height='';document.body.classList.remove('lvbody');if(tab!=='live')return;
+function lvLayout(st0){const v=$('view');v.classList.remove('lvfix');v.style.height='';document.documentElement.classList.remove('lvbody');if(tab!=='live')return;
   const h=[...v.children].find(e=>e.tagName==='H2'&&/Peças da live/.test(e.textContent));if(!h)return;const sc=document.createElement('div');sc.className='lvscroll';
-  const mv=[];for(let n=h;n;n=n.nextElementSibling)mv.push(n);mv.forEach(e=>sc.appendChild(e));v.appendChild(sc);v.classList.add('lvfix');document.body.classList.add('lvbody');window.scrollTo(0,0);
+  const bx=$('lvbox'),rs=$('lvres');const mv=[];for(let n=(bx||h).nextElementSibling;n;n=n.nextElementSibling)mv.push(n);if(rs)sc.appendChild(rs);mv.forEach(e=>sc.appendChild(e));v.appendChild(sc);v.classList.add('lvfix');document.documentElement.classList.add('lvbody');window.scrollTo(0,0);
   const t=$('tabs'),alto=()=>{v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'};alto();sc.scrollTop=st0||0}
 addEventListener('resize',()=>{const v=$('view');if(v&&v.classList.contains('lvfix')){const t=$('tabs');v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'}});
 /* live: a vendedora busca a peça pela referência, monta a lista da live e toca em Mostrar quando for falar dela */
@@ -561,7 +562,7 @@ let LVT='busca',LVQ='';
 const LVL=()=>{try{return JSON.parse(localStorage.getItem('kshop_lv_lista_'+ME.id)||'[]')}catch(e){return []}};
 const LVS=a=>{try{localStorage.setItem('kshop_lv_lista_'+ME.id,JSON.stringify(a))}catch(e){}};
 const nrmTxt=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-function lvBox(at){const lis=LVL().map(id=>P.find(p=>p.id===id)).filter(Boolean);const tab=(k,t)=>`<button onclick="LVT='${k}';$('lvbox').innerHTML=lvBox(P.filter(p=>p.ativo))" style="flex:1;background:none;border:0;border-bottom:3px solid ${LVT===k?'var(--p)':'transparent'};color:${LVT===k?'var(--txt)':'var(--mut)'};font:700 15px inherit;padding:12px 4px;cursor:pointer">${t}</button>`;
+function lvBox(at){const lis=LVL().map(id=>P.find(p=>p.id===id)).filter(Boolean);const tab=(k,t)=>`<button onclick="LVT='${k}';const s=document.querySelector('.lvscroll');if(s)s.scrollTop=0;render()" style="flex:1;background:none;border:0;border-bottom:3px solid ${LVT===k?'var(--p)':'transparent'};color:${LVT===k?'var(--txt)':'var(--mut)'};font:700 15px inherit;padding:12px 4px;cursor:pointer">${t}</button>`;
   return `<div class="row" style="gap:0;border-bottom:1px solid var(--line)">${tab('busca','Buscar peça')}${tab('lista','Peças da live ('+lis.length+')')}</div>
   ${LVT==='busca'?`<input class="inp" id="lvq" placeholder="Digite a referência ou o nome" value="${esc(LVQ)}" inputmode="search" autocomplete="off" style="margin:10px 0 4px" oninput="LVQ=this.value;$('lvres').innerHTML=lvRes(P.filter(p=>p.ativo))">`:''}
   <div id="lvres">${lvRes(at)}</div>`}
