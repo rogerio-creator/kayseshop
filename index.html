@@ -249,7 +249,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.2',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.3',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -701,7 +701,7 @@ function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let foto
   $('fFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('fErr').textContent='Enviando foto…';fotoNova=await fotoUp(f);$('fErr').textContent='';$('fPrev').innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${fotoNova}" alt="">`}catch(_){$('fErr').textContent='Não consegui abrir essa foto.'}};
   if(op.vidFile)$('fJa').onclick=()=>{if(vidPend){toast('Espere o vídeo terminar de enviar')}fechar();vgEscolher(op.vidFile)};
   let vidNovo=op.video||null,vidPend=null;
-  if(op.vidFile){const vf=op.vidFile;vidPend=(async()=>{try{const u=await vidUp(vf,x=>{const t=$('fVidT');if(t)t.textContent='Enviando vídeo… '+Math.round(x*100)+'%'});vidNovo=u;const t=$('fVidT');if(t)t.textContent='✓ Vídeo pronto.'}catch(e){const t=$('fVidT');if(t)t.textContent=(e.message||'Não consegui enviar o vídeo.')+' Toque em Gravar vídeo para tentar de novo.'}vidPend=null})();
+  if(op.vidFile){const vf=op.vidFile;vidPend=(async()=>{try{const u=await vidUp(vf,x=>{const t=$('fVidT');if(t)t.textContent='Enviando vídeo… '+Math.round(x*100)+'%'});vidNovo=u;const t=$('fVidT');if(t)t.textContent='✓ Vídeo pronto.';vidPend=null;return u}catch(e){const t=$('fVidT');if(t)t.textContent=(e.message||'Não consegui enviar o vídeo.')+' Toque em Gravar vídeo para tentar de novo.';vidPend=null;return null}})();
     if(!fotoNova)Promise.race([quadroVid(vf),new Promise((_,n)=>setTimeout(()=>n(0),6000))]).then(fotoUp).then(u=>{if(fotoNova)return;fotoNova=u;const pv=$('fPrev');if(pv)pv.innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${u}" alt="">`}).catch(()=>{})}
   $('fVid').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const sv=$('fSalvar');sv.disabled=true;
     try{$('fVidT').textContent='Preparando o vídeo…';vidNovo=await vidUp(f,x=>{$('fVidT').textContent='Enviando vídeo… '+Math.round(x*100)+'%'});
@@ -709,9 +709,8 @@ function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let foto
       $('fVidT').textContent='✓ Vídeo pronto. Toque em salvar.'}catch(er){vidNovo=null;$('fVidT').textContent=er.message||'Não consegui enviar o vídeo.'}sv.disabled=false};
   $('fSalvar').onclick=async ev=>{const ref=$('fRef').value.trim(),val=kaNum($('fVal').value);
     if(!ref||!(val>0)){$('fErr').textContent='Preencha referência e valor.';return}
-    if(vidPend){ev.target.disabled=true;const t0=ev.target.textContent;ev.target.textContent='Terminando de enviar o vídeo…';await vidPend;ev.target.textContent=t0;ev.target.disabled=false}
     const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerEst(),categoria:$('fCat').value.trim(),descricao:$('fDesc').value.trim(),fotos:mais,cores:$('fCor').value.trim()};if(fotoNova)b.foto=fotoNova;if(vidNovo)b.video=vidNovo;if(p)b.ativo=$('fAtivo').checked;
-    ev.target.disabled=true;try{if(p){const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0])}else{b.loja_id=ME.id;const r=await kaPost('shop_produtos',b);P.unshift(r[0]);if(op.depois){fechar();op.depois(r[0]);return}}fechar();render();toast(p?'Produto salvo':'Produto cadastrado')}catch(e){$('fErr').textContent=e.message;ev.target.disabled=false}};
+    ev.target.disabled=true;try{if(p){const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0])}else{b.loja_id=ME.id;const r=await kaPost('shop_produtos',b);P.unshift(r[0]);const vp=vidPend;if(vp){const np=r[0];toast('Peça '+np.ref+' cadastrada. O vídeo termina de subir sozinho, deixe o app aberto.');vp.then(async u=>{if(!u){toast('O vídeo da '+np.ref+' não subiu. Grave de novo em Editar.');return}const c={video:u};if(!np.foto&&fotoNova)c.foto=fotoNova;try{const q=await kaPatch('shop_produtos?id=eq.'+np.id,c);Object.assign(np,q[0]);render();toast('✓ Vídeo da '+np.ref+' no Vídeo Shop')}catch(_){}})}if(op.depois){fechar();op.depois(r[0]);return}}fechar();render();if(p||!vidPend)toast(p?'Produto salvo':'Produto cadastrado')}catch(e){$('fErr').textContent=e.message;ev.target.disabled=false}};
   if(p)$('fDel').onclick=async()=>{if($('fDel').dataset.ok!=='1'){$('fDel').dataset.ok='1';$('fDel').textContent='Toque de novo para excluir';return}
     try{await kaDel('shop_produtos?id=eq.'+p.id);P=P.filter(x=>x.id!==p.id);if(ME.destaque==p.id)await salvarLoja({destaque:''});fechar();render()}catch(e){$('fErr').textContent=e.message}};
 }
