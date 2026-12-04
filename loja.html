@@ -171,9 +171,17 @@ a{color:#8C85FF}
 .grid>*{min-width:0}
 html.lvb,html.lvb body{overflow:hidden;height:100%;overscroll-behavior:none}
 #view.lvfix{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important}
-.lvfix>*{flex-shrink:0}.lvfix .stage{max-height:42vh}.lvfix .hero{padding-bottom:6px!important}.lvfix .hero .sub{margin-top:2px}
+.lvfix>*{flex-shrink:0}.lvfix .hero{padding-bottom:6px!important}.lvfix .hero .sub{margin-top:2px}
 .lvfix #logoTop{height:52px!important;max-height:52px!important;margin:6px 0!important}.lvfix .hero .big{font-size:22px!important;margin-top:6px!important}
-.lvfix #resto{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:96px}
+.lvhead{position:relative;display:flex;align-items:center;justify-content:center;height:46px;margin:0 -4px;padding-top:env(safe-area-inset-top)}
+.lvks{position:absolute;left:2px;top:calc(env(safe-area-inset-top) + 4px);font-size:9px;font-weight:800;letter-spacing:.12em;opacity:.55}
+.lvbadge{position:absolute;right:2px;top:calc(env(safe-area-inset-top) + 12px);background:#EB5A50;color:#fff;font-size:11px;font-weight:800;border-radius:12px;padding:3px 8px}.lvbadge:empty{display:none}
+.lvfix .stage{flex:1 1 auto!important;aspect-ratio:auto;height:auto;min-height:200px;max-height:none;border-radius:18px}
+.lvfix .pin{margin-top:8px;padding:8px 10px}
+.lvstrip{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:4px}.lvstrip button{flex:0 0 70px;background:var(--card);border:2px solid transparent;border-radius:12px;padding:4px;color:inherit;cursor:pointer;text-align:center}.lvstrip button.on{border-color:#6C4CF1}.lvstrip img,.lvstrip .noimg{width:100%;height:70px;object-fit:cover;border-radius:8px;display:block}.lvstrip span{font-size:11px;font-weight:700}
+.lvfix #resto .seg{margin-top:8px!important}.lvfix #resto>h2{margin:12px 0 8px;font-size:16px}
+.lvfix #resto .grid{grid-template-columns:1fr 1fr 1fr;gap:8px}.lvfix #resto .grid .it{padding:6px}.lvfix #resto .grid .it .ell{font-size:12px!important}.lvfix #resto .grid .it .num{font-size:13px}.lvfix #resto .grid .it .note{font-size:11px}
+.lvfix #resto{flex:0 0 auto;height:var(--rh,190px);min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:10px}
 #kdbg{display:none!important}
 .sheet-bg.on{z-index:45}.sheet{overscroll-behavior:contain}.sheet-bg.mini{touch-action:none}.sheet-bg.mini .sheet{touch-action:pan-y}.sheet-bg.mini{background:rgba(0,0,0,.12)}.sheet-bg.mini .sheet{max-height:46vh;padding-top:14px;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
 .rmini{width:46px;height:64px;border-radius:10px;overflow:hidden;border:2px solid #1C1C21;background:#000;flex-shrink:0}.rmini img,.rmini .noimg{width:100%;height:100%;object-fit:cover;display:block}
@@ -252,7 +260,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='2.4',PRENDE=()=>false;
+const KV='2.6',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -314,16 +322,20 @@ function render(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';const lojaM=M
     <div class="tl">${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div></div>`;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dica='';try{dica=standalone||localStorage.getItem('kshop_dica_'+SLUG)?'':'1'}catch(e){}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-  const resto=lojaM?lojaHtml(dica):`${dica?`<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:flex-start"><div class="sp"><div style="font-weight:600">Salve a ${esc(L.nome)} no seu celular</div><div class="note" style="margin-top:4px">${ios?'Toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador e depois em <b>Adicionar à tela inicial</b>.'} Nas próximas lives é só abrir o ícone.</div></div><button class="btn ghost sm" aria-label="Fechar aviso" onclick="try{localStorage.setItem('kshop_dica_'+SLUG,'1')}catch(e){};this.parentNode.remove()">✕</button></div>`:''}${d?`<div class="pin" onclick="abrir(${d.id})" style="cursor:pointer">${foto(d,'thumb')}<div class="sp"><div class="note">${esc(d.ref)} · mostrando agora</div><div style="font-weight:600">${esc(d.nome)}</div><div class="num" style="font-size:18px">${kaMoney(d.valor)}</div>${lista(d.cores).length||lista(d.tamanhos).length?`<div class="note" style="font-size:13px">${[lista(d.tamanhos).join(' · '),lista(d.cores).join(', ')].filter(Boolean).map(esc).join('<br>')}</div>`:''}${selo(d)}</div><button class="btn sm">${tot(d)===0?'Ver':'Quero'}</button></div>`:''}
-    ${reelsCard()}${vidsHtml()}<h2>Produtos da loja</h2>
+  const LIS=String(L.lista_live||'').split(',').map(Number).filter(Boolean).map(id=>P.find(p=>p.id===id)).filter(Boolean),cur=d||LIS[0];
+  const resto=lojaM?lojaHtml(dica):`${cur?`<div class="pin" onclick="abrir(${cur.id})" style="cursor:pointer">${foto(cur,'thumb')}<div class="sp"><div class="note">${esc(cur.ref)} · ${d?'mostrando agora':'primeira peça da live'}</div><div style="font-weight:600">${esc(cur.nome)}</div><div class="num" style="font-size:18px">${kaMoney(cur.valor)}</div>${lista(cur.cores).length||lista(cur.tamanhos).length?`<div class="note" style="font-size:13px">${[lista(cur.tamanhos).join(' · '),lista(cur.cores).join(', ')].filter(Boolean).map(esc).join('<br>')}</div>`:''}${selo(cur)}</div><button class="btn sm">${tot(cur)===0?'Ver':'Quero'}</button></div>`:''}
+    ${LIS.length>1?`<div class="lvstrip" aria-label="Peças desta live">${LIS.map(p=>`<button class="${cur&&p.id===cur.id?'on':''}" onclick="abrir(${p.id})">${foto(p)}<span>${esc(p.ref)}</span></button>`).join('')}</div>`:''}${modoBar()}${dica?`<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:flex-start"><div class="sp"><div style="font-weight:600">Salve a ${esc(L.nome)} no seu celular</div><div class="note" style="margin-top:4px">${ios?'Toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador e depois em <b>Adicionar à tela inicial</b>.'} Nas próximas lives é só abrir o ícone.</div></div><button class="btn ghost sm" aria-label="Fechar aviso" onclick="try{localStorage.setItem('kshop_dica_'+SLUG,'1')}catch(e){};this.parentNode.remove()">✕</button></div>`:''}${reelsCard()}${vidsHtml()}<h2>Produtos da loja</h2>
     ${P.length?`<div class="grid">${P.slice(0,LIM).map(p=>`<button class="it" onclick="abrir(${p.id})">${foto(p)}<div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div>${selo(p)}</button>`).join('')}</div>${verMais(P.length)}`:'<div class="empty">Nenhum produto ainda.</div>'}
     ${L.whatsapp?`<a class="btn wa full" style="margin-top:18px" target="_blank" rel="noopener" href="${esc(kaWa(L.whatsapp,'Olá! Vim pela live da '+L.nome+'.'))}">Falar com a loja no WhatsApp</a>`:''}
     <p class="note" style="text-align:center;margin-top:16px">Vitrine feita com KAYSE SHOP</p>`;
   assistir(app&&!lojaM);
-  if($('resto')&&!video&&RMODO===MODO){$('resto').innerHTML=resto;return}RMODO=MODO;aplicaMarca();
+  if($('resto')&&!video&&RMODO===MODO){$('resto').innerHTML=resto;lvAlto();return}RMODO=MODO;aplicaMarca();
+  const logoC=L.marca?`<img src="${esc(L.marca)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain;filter:brightness(0) invert(1)">`:L.logo&&LOGOB?`<img src="${esc(LOGOB)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain">`:`<b style="font-size:17px">${esc(L.nome)}</b>`;
+  if(!lojaM){$('view').innerHTML=`<div class="lvhead"><span class="lvks">KAYSE SHOP</span>${logoC}<span class="lvbadge">${L.ao_vivo?'● AO VIVO':''}</span></div>${stage}<div id="resto">${resto}</div>`;lvFixo(true);vwVideo();return}
   $('view').innerHTML=`<div class="hero" style="padding-bottom:18px"><div class="topbar"><span class="brand">KAYSE SHOP</span><span class="sp"></span>${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div>${L.marca?`<img id="logoTop" src="${esc(L.marca)}" alt="${esc(L.nome)}" style="display:block;height:120px;max-width:85%;object-fit:contain;object-position:left;margin:14px 0 14px;filter:brightness(0) invert(1)">`:L.logo?`<img id="logoTop" src="${esc(LOGOB||'')}" alt="${esc(L.nome)}" style="display:block;max-height:120px;max-width:85%;margin:14px 0 14px;${LOGOB?'':'visibility:hidden;height:120px'}">`:`<div class="big" style="font-size:28px;margin-top:16px">${esc(L.nome)}</div>`}<div class="sub">${lojaM?'Escolha as peças, monte sua sacola e finalize o pedido':L.ao_vivo?'Ao vivo agora: toque em Quero na peça que gostar':(MIN>1?'Compra no atacado direto pelo app · mínimo '+MIN+' peças':'Peça condicional ou compre direto pelo app')}</div></div>${modoBar()}${lojaM?`<input class="inp" id="busca" type="search" placeholder="Buscar por nome ou referência" value="${esc(BUSCA)}" oninput="BUSCA=this.value;LIM=24;render(false)" style="margin-top:12px">`:stage}<div id="resto">${resto}</div>`;lvFixo(!lojaM);if(!lojaM)vwVideo()}
-function lvFixo(on){const v=$('view');v.classList.toggle('lvfix',on);document.documentElement.classList.toggle('lvb',on);if(on){window.scrollTo(0,0);v.style.height=Math.max(320,innerHeight-v.getBoundingClientRect().top)+'px'}else v.style.height=''}
-addEventListener('resize',()=>{const v=$('view');if(v&&v.classList.contains('lvfix'))v.style.height=Math.max(320,innerHeight-v.getBoundingClientRect().top)+'px'});
+function lvFixo(on){const v=$('view');v.classList.toggle('lvfix',on);document.documentElement.classList.toggle('lvb',on);if(on){window.scrollTo(0,0);lvAlto()}else v.style.height=''}
+function lvAlto(){const v=$('view');if(!v||!v.classList.contains('lvfix'))return;const sb=$('sacbar'),sh=sb&&sb.style.display!=='none'?sb.offsetHeight+18:0;v.style.height=Math.max(320,innerHeight-v.getBoundingClientRect().top-sh)+'px';const r=$('resto');if(r){const pin=r.querySelector('.pin'),st=r.querySelector('.lvstrip');r.style.setProperty('--rh',Math.min(innerHeight*.42,Math.max(150,(pin?pin.offsetHeight+16:0)+(st?st.offsetHeight+10:0)+30))+'px')}}
+addEventListener('resize',lvAlto);
 
 function qtd(p,t){return p.estoque?(+p.estoque[t]||0):null}
 function tot(p){return p.estoque?Object.values(p.estoque).reduce((a,b)=>a+(+b||0),0):null}
@@ -382,9 +394,9 @@ function addSac(){const p=sel.p;if(lista(p.cores).length>1&&!sel.cor)return toas
  const f=MIN-SAC.length;toast(f>0?`Na sacola: ${SAC.length} · faltam ${f} para fechar`:`Na sacola: ${SAC.length} peças ✓ pode finalizar`)}
 function sacBar(){let b=document.getElementById('sacbar');if(!b){b=document.createElement('button');b.id='sacbar';b.onclick=verSac;
   b.style.cssText='position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;border:0;border-radius:16px;padding:14px 16px;font:700 15px inherit;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px #0006;cursor:pointer';document.body.appendChild(b)}
- if(!SAC.length||MIN<=1&&!SAC.length){b.style.display='none';return}b.style.display='flex';const f=MIN-SAC.length;
+ if(!SAC.length||MIN<=1&&!SAC.length){b.style.display='none';lvAlto();return}b.style.display='flex';const f=MIN-SAC.length;
  b.style.background=f>0?'#1C1C21':'#6C4CF1';b.style.color=f>0?'#F5F5F7':'#FFFFFF';
- b.innerHTML=`<span>${kaIco('bag')} ${SAC.length} peça${SAC.length>1?'s':''} · ${kaMoney(sacTot())}</span><span>${f>0?'Faltam '+f:'Finalizar pedido ›'}</span>`}
+ b.innerHTML=`<span>${kaIco('bag')} ${SAC.length} peça${SAC.length>1?'s':''} · ${kaMoney(sacTot())}</span><span>${f>0?'Faltam '+f:'Finalizar pedido ›'}</span>`;lvAlto()}
 function sacGrupos(){const m=new Map();SAC.forEach((x,i)=>{const k=x.id+'|'+x.tam;if(!m.has(k))m.set(k,{x,n:0,i:[]});const g=m.get(k);g.n++;g.i.push(i)});return [...m.values()]}
 function verSac(){const f=MIN-SAC.length;
  sheet(`<div style="font-weight:700;font-size:19px">Sua sacola</div><div class="note" style="margin-bottom:10px">Pedido mínimo da ${esc(L.nome)}: <b>${MIN} peças</b>${f>0?` · faltam <b>${f}</b>`:''}</div>

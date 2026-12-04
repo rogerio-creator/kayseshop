@@ -246,7 +246,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='2.1',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='2.2',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -559,8 +559,8 @@ function lvLayout(st0){const v=$('view');v.classList.remove('lvfix');v.style.hei
 addEventListener('resize',()=>{const v=$('view');if(v&&v.classList.contains('lvfix')){const t=$('tabs');v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'}});
 /* live: a vendedora busca a peça pela referência, monta a lista da live e toca em Mostrar quando for falar dela */
 let LVT='busca',LVQ='';
-const LVL=()=>{try{return JSON.parse(localStorage.getItem('kshop_lv_lista_'+ME.id)||'[]')}catch(e){return []}};
-const LVS=a=>{try{localStorage.setItem('kshop_lv_lista_'+ME.id,JSON.stringify(a))}catch(e){}};
+const LVL=()=>{if(ME&&ME.lista_live)return String(ME.lista_live).split(',').map(Number).filter(Boolean);try{return JSON.parse(localStorage.getItem('kshop_lv_lista_'+ME.id)||'[]')}catch(e){return []}};
+const LVS=a=>{try{localStorage.setItem('kshop_lv_lista_'+ME.id,JSON.stringify(a))}catch(e){}ME.lista_live=a.join(',');kaRpc('shop_salvar',{d:{lista_live:a.join(',')}}).catch(()=>{})};
 const nrmTxt=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function lvBox(at){const lis=LVL().map(id=>P.find(p=>p.id===id)).filter(Boolean);const tab=(k,t)=>`<button onclick="LVT='${k}';const s=document.querySelector('.lvscroll');if(s)s.scrollTop=0;render()" style="flex:1;background:none;border:0;border-bottom:3px solid ${LVT===k?'var(--p)':'transparent'};color:${LVT===k?'var(--txt)':'var(--mut)'};font:700 15px inherit;padding:12px 4px;cursor:pointer">${t}</button>`;
   return `<div class="row" style="gap:0;border-bottom:1px solid var(--line)">${tab('busca','Buscar peça')}${tab('lista','Peças da live ('+lis.length+')')}</div>
