@@ -171,6 +171,7 @@ html.lvbody,html.lvbody body{overflow:hidden;height:100%;overscroll-behavior:non
 #gate .gtop .t{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
 #gate .gtop .s{opacity:.75;font-size:14px;margin-top:6px}
 #gate .gbox{max-width:420px;margin:-46px auto 30px;padding:0 16px}
+html.lvfull .stage.live{position:fixed!important;inset:0!important;max-height:none!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;z-index:60}html.lvfull #tabs{display:none}.lvtc .a2,html.lvfull .lvtc .a1{display:none}html.lvfull .lvtc .a2{display:inline}html.lvfull .stage.live .lbar{top:calc(10px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -246,7 +247,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='2.3',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='2.4',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -463,7 +464,7 @@ const V={
   <div class="stage live">${LV.stream?'<div id="lvslot" style="position:absolute;inset:0"></div>':yt?`<iframe src="${yt}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Live"></iframe>`
      :`<div class="ph">${on?'Toque em <b>Filmar</b> para a câmera aparecer aqui e os clientes verem você ao vivo.':'Sua live está fora do ar.<br>Toque em <b>Filmar</b> para entrar ao vivo.'}</div>`}
     <div class="lbar">${on?`<span class="live-badge">AO VIVO</span><span class="chipd" id="tmr">${tempo(ini)}</span><span class="chipd"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${ONLINE}</span>`:'<span class="chipd">Fora do ar</span>'}
-      <span class="sp"></span>${LV.stream?`<button class="lbtn" onclick="virarCam()" aria-label="Virar câmera">↺</button><button class="lbtn" onclick="encerrar()">Encerrar</button>`:`<button class="lbtn pk" onclick="filmar()">Filmar</button>${on?'<button class="lbtn" onclick="encerrar()">Encerrar</button>':''}`}</div>
+      <span class="sp"></span><button class="lbtn lvtc" onclick="document.documentElement.classList.toggle('lvfull')" aria-label="Tela cheia"><span class="a1">⛶</span><span class="a2">✕</span></button>${LV.stream?`<button class="lbtn" onclick="virarCam()" aria-label="Virar câmera">↺</button><button class="lbtn" onclick="encerrar()">Encerrar</button>`:`<button class="lbtn pk" onclick="filmar()">Filmar</button>${on?'<button class="lbtn" onclick="encerrar()">Encerrar</button>':''}`}</div>
     ${ev.length?`<div class="feed">${ev.map(e=>`<div><i style="background:${e.c}"></i><span>${e.h}</span></div>`).join('')}</div>`:''}
   </div>
   <div class="stats"><div><span>Reservas</span><b>${cond.length}</b></div><div><span>Pago na live</span><b style="color:#3DBE7A">${kaMoney(pago)}</b></div><div><span>Condicional</span><b style="color:#E785A8">${kaMoney(condV)}</b></div></div>
@@ -495,11 +496,11 @@ const V={
     vivos=g.filter(x=>!['cancelado','devolvido','expirado'].includes(x.status)),total=vivos.reduce((s,x)=>s+(+x.valor),0),
     sts=[...new Set(g.map(x=>x.status))],st=sts.length===1?sts[0]:sts.includes('novo')?'novo':sts.includes('pago')?'pago':sts[0];
     const tg=st==='expirado'?'<span class="tag t-off">Não pagou no prazo</span>':st==='devolvido'?'<span class="tag t-off">Devolvido</span>':st==='cancelado'?'<span class="tag t-off">Cancelado</span>':st==='entregue'?'<span class="tag t-pago">Entregue</span>':st==='pago'?'<span class="tag t-pago">Pago</span>':o.tipo==='cond'?'<span class="tag t-cond">Condicional</span>':'<span class="tag t-pend">Aguardando pagamento</span>';
-    const fotos=[...new Set(g.map(x=>x.produto_id))].slice(0,3).map((pid,i)=>{const p=P.find(x=>x.id==pid);return `<div style="margin-left:${i?-18:0}px;border:2px solid var(--card,#1C1C21);border-radius:12px;overflow:hidden;flex-shrink:0">${foto(p||{ref:g.find(x=>x.produto_id==pid).ref},'thumb')}</div>`}).join('');
+    const fotos=(()=>{const p=P.find(x=>x.id==o.produto_id);return `<div style="flex-shrink:0">${foto(p||{ref:o.ref},'thumb')}</div>`})();
     const its=new Map();for(const x of g){const kk=x.ref+'|'+x.tamanho+'|'+x.status;if(!its.has(kk))its.set(kk,{x,n:0});its.get(kk).n++}
     const det=ab?`<div style="background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px">${[...its.values()].map(({x,n})=>{const t=String(x.tamanho||'único').split(' · ');const off=['cancelado','devolvido','expirado'].includes(x.status);return `<div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);${off?'opacity:.45;text-decoration:line-through':''}"><div class="sp"><div style="font-weight:600">${esc(x.ref)} · ${esc(x.produto)}</div><div class="note">Tamanho <b>${esc(t[0])}</b>${t[1]?' · Cor <b>'+esc(t.slice(1).join(' · '))+'</b>':''} · ${kaMoney(x.valor)} cada</div></div><div style="font-weight:800;font-size:18px;white-space:nowrap">${n}×</div></div>`}).join('')}</div>
     ${o.endereco?`<div class="note">Cliente: ${esc(o.endereco)}</div>`:''}<div class="note">WhatsApp: ${esc(o.cliente_wpp)}</div>`:'';
-    return `<div class="col" style="gap:10px"><div class="row" style="cursor:pointer" onclick="pedAbre('${esc(k)}')"><div style="display:flex">${fotos}</div><div class="sp"><div style="font-weight:700;font-size:17px">${esc(o.cliente_nome)}</div><div class="note"><b>${vivos.length||g.length} peça${(vivos.length||g.length)===1?'':'s'}</b> · ${new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div><div class="num">${kaMoney(total)}</div></div><div class="col" style="gap:6px;align-items:flex-end">${tg}<span class="note">${ab?'Fechar ▴':'Ver peças ▾'}</span></div></div>
+    return `<div class="col" style="gap:10px"><div class="row" style="cursor:pointer" onclick="pedAbre('${esc(k)}')"><div style="display:flex">${fotos}</div><div class="sp"><div style="font-weight:700;font-size:17px">${esc(o.cliente_nome)}</div><div class="note" style="white-space:nowrap"><b>${vivos.length||g.length} peça${(vivos.length||g.length)===1?'':'s'}</b> · ${new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div><div class="num" style="white-space:nowrap">${kaMoney(total)}</div></div><div class="col" style="gap:6px;align-items:flex-end;flex-shrink:0">${tg}<span class="note">${ab?'Fechar ▴':'Ver peças ▾'}</span></div></div>
     ${o.forma_pag?`<div class="note">Pagamento: <b>${({cartao:kaIco('card')+' Cartão',boleto:kaIco('file')+' Boleto',cheque:kaIco('cheque')+' Cheque'})[o.forma_pag]||esc(o.forma_pag)}</b></div>`:''}
     ${det}
     <div class="row wrapf"><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(kaWa(o.cliente_wpp,'Olá, '+o.cliente_nome.split(' ')[0]+'! Aqui é da '+ME.nome+', sobre o seu pedido de '+g.length+' peça'+(g.length===1?'':'s')+' ('+kaMoney(total)+').'))}">WhatsApp</a>
@@ -596,8 +597,10 @@ async function salvarPag(chave){const b=$('pOk');if(b)b.disabled=true;if($('pErr
     render();toast(PAG.ativo?'Pagamento online ligado':'Pagamento online salvo')}
   catch(e){if($('pErr'))$('pErr').textContent=e.message;else toast(e.message)}finally{const b2=$('pOk');if(b2)b2.disabled=false}}
 function apagarChave(){if(confirm('Apagar a chave da API do InfinitePay?'))salvarPag('-')}
-const PEDAB=new Set();function pedChave(o){return (o.cliente_wpp||o.cliente_nome)+'|'+String(o.criado).slice(0,19)}
-function pedGrupos(l){const m=new Map();for(const o of l){const k=pedChave(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)}return [...m.values()]}
+const PEDAB=new Set();function pedChave(o){return 'p'+o.id}
+/* um pedido = mesma cliente, peças enviadas juntas (menos de 2 min entre uma e outra) */
+function pedGrupos(l){const v=[...l].sort((a,b)=>new Date(b.criado)-new Date(a.criado)),G=[];let g=null,ant=null;
+  for(const o of v){const w=o.cliente_wpp||o.cliente_nome;if(g&&ant&&w===(ant.cliente_wpp||ant.cliente_nome)&&o.tipo===ant.tipo&&Math.abs(new Date(ant.criado)-new Date(o.criado))<120000)g.push(o);else{g=[o];G.push(g)}ant=o}return G}
 function pedAbre(k){PEDAB.has(k)?PEDAB.delete(k):PEDAB.add(k);render()}
 async function statusGrupo(ids,s){if(s==='cancelado'&&!confirm('Cancelar o pedido inteiro? As peças voltam para o estoque.'))return;const ok={pago:['novo'],entregue:['novo','pago'],devolvido:['novo','entregue'],cancelado:['novo','pago','cond']}[s]||[];
   const alvo=String(ids).split(',').map(Number).filter(id=>{const o=PED.find(x=>x.id===id);return o&&(ok.includes(o.status)||(s==='cancelado'&&!['cancelado','entregue','devolvido','expirado'].includes(o.status)))});if(!alvo.length)return;
