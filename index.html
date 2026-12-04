@@ -246,7 +246,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='2.2',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='2.3',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -436,7 +436,7 @@ const TABS=[
  ['cli','Clientes','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5 6.5-5s5.7 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/>'],
  ['loja','Loja','<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3"/>']
 ];
-function nav(){const nn=PED.filter(o=>o.status==='novo').length;
+function nav(){const nn=pedGrupos(PED.filter(o=>o.status==='novo')).length;
   $('tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}${t[0]==='peds'&&nn?'<span class="dot">'+nn+'</span>':''}</button>`).join('')}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 function hero(big,sub,acts){return `<div class="hero"><div class="topbar"><span class="brand">KAYSE SHOP</span><span class="sp"></span><button class="pillw" onclick="go('loja')">${ME.logo?`<img src="${esc(ME.logo)}" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:7px;background:#fff;object-fit:contain">`:''}${esc(ME.nome||'Minha loja')}</button></div>
@@ -487,20 +487,26 @@ const V={
   (P.length?`<div class="card list">${P.map(p=>`<div class="row">${foto(p,'thumb')}
     <div class="sp"><div class="note">${esc(p.ref)}${p.ativo?'':' · <b>escondido</b>'}</div><div style="font-weight:600" class="ell">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div><div class="note">${p.estoque?'Estoque: ':''}${estTxt(p)}${p.estoque&&estTot(p)===0?' · <b style="color:#E5786F">Esgotado</b>':p.estoque&&estTot(p)<=BAIXO?' · <b style="color:#D9A441">Estoque baixo</b>':''}</div></div>
     <button class="btn sec sm" onclick="formProd(${p.id})">Editar</button></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
- peds(){const nn=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
-  const lista=pedFiltro==='novos'?nn:PED;
-  return hero(kaMoney(tot).replace(/,(\d\d)$/,'<small>,$1</small>'),'vendido hoje (pedidos pagos) · '+nn.length+' novo'+(nn.length===1?'':'s'))+
-  `<div class="seg"><button class="${pedFiltro==='novos'?'on':''}" onclick="pedFiltro='novos';render()">Novos (${nn.length})</button><button class="${pedFiltro==='todos'?'on':''}" onclick="pedFiltro='todos';render()">Todos (${PED.length})</button></div>
-  ${lista.length?`<div class="card list" style="margin-top:10px">${lista.map(o=>{const p=P.find(x=>x.id==o.produto_id);
-    const tg=o.status==='expirado'?'<span class="tag t-off">Não pagou no prazo</span>':o.status==='devolvido'?'<span class="tag t-off">Devolvido</span>':o.status==='cancelado'?'<span class="tag t-off">Cancelado</span>':o.status==='entregue'?'<span class="tag t-pago">Entregue</span>':o.status==='pago'?'<span class="tag t-pago">Pago</span>':o.tipo==='cond'?'<span class="tag t-cond">Condicional</span>':'<span class="tag t-pend">Aguardando pagamento</span>';
-    return `<div class="col" style="gap:10px"><div class="row">${foto(p||{ref:o.ref},'thumb')}<div class="sp"><div style="font-weight:600">${esc(o.cliente_nome)}</div><div class="note">${esc(o.ref)} · ${esc(o.produto)} · tam. ${esc(o.tamanho||'único')}</div><div class="num">${kaMoney(o.valor)} <span class="note">· ${new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div></div>${tg}</div>
+ peds(){const nnL=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
+  const nn=pedGrupos(nnL),todos=pedGrupos(PED),lista=pedFiltro==='novos'?nn:todos;
+  return hero(kaMoney(tot).replace(/,(\d\d)$/,'<small>,$1</small>'),'vendido hoje (pedidos pagos) · '+nn.length+' pedido'+(nn.length===1?'':'s')+' novo'+(nn.length===1?'':'s'))+
+  `<div class="seg"><button class="${pedFiltro==='novos'?'on':''}" onclick="pedFiltro='novos';render()">Novos (${nn.length})</button><button class="${pedFiltro==='todos'?'on':''}" onclick="pedFiltro='todos';render()">Todos (${todos.length})</button></div>
+  ${lista.length?`<div class="card list" style="margin-top:10px">${lista.map(g=>{const o=g[0],k=pedChave(o),ab=PEDAB.has(k),ids=g.map(x=>x.id).join(','),
+    vivos=g.filter(x=>!['cancelado','devolvido','expirado'].includes(x.status)),total=vivos.reduce((s,x)=>s+(+x.valor),0),
+    sts=[...new Set(g.map(x=>x.status))],st=sts.length===1?sts[0]:sts.includes('novo')?'novo':sts.includes('pago')?'pago':sts[0];
+    const tg=st==='expirado'?'<span class="tag t-off">Não pagou no prazo</span>':st==='devolvido'?'<span class="tag t-off">Devolvido</span>':st==='cancelado'?'<span class="tag t-off">Cancelado</span>':st==='entregue'?'<span class="tag t-pago">Entregue</span>':st==='pago'?'<span class="tag t-pago">Pago</span>':o.tipo==='cond'?'<span class="tag t-cond">Condicional</span>':'<span class="tag t-pend">Aguardando pagamento</span>';
+    const fotos=[...new Set(g.map(x=>x.produto_id))].slice(0,3).map((pid,i)=>{const p=P.find(x=>x.id==pid);return `<div style="margin-left:${i?-18:0}px;border:2px solid var(--card,#1C1C21);border-radius:12px;overflow:hidden;flex-shrink:0">${foto(p||{ref:g.find(x=>x.produto_id==pid).ref},'thumb')}</div>`}).join('');
+    const its=new Map();for(const x of g){const kk=x.ref+'|'+x.tamanho+'|'+x.status;if(!its.has(kk))its.set(kk,{x,n:0});its.get(kk).n++}
+    const det=ab?`<div style="background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px">${[...its.values()].map(({x,n})=>{const t=String(x.tamanho||'único').split(' · ');const off=['cancelado','devolvido','expirado'].includes(x.status);return `<div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);${off?'opacity:.45;text-decoration:line-through':''}"><div class="sp"><div style="font-weight:600">${esc(x.ref)} · ${esc(x.produto)}</div><div class="note">Tamanho <b>${esc(t[0])}</b>${t[1]?' · Cor <b>'+esc(t.slice(1).join(' · '))+'</b>':''} · ${kaMoney(x.valor)} cada</div></div><div style="font-weight:800;font-size:18px;white-space:nowrap">${n}×</div></div>`}).join('')}</div>
+    ${o.endereco?`<div class="note">Cliente: ${esc(o.endereco)}</div>`:''}<div class="note">WhatsApp: ${esc(o.cliente_wpp)}</div>`:'';
+    return `<div class="col" style="gap:10px"><div class="row" style="cursor:pointer" onclick="pedAbre('${esc(k)}')"><div style="display:flex">${fotos}</div><div class="sp"><div style="font-weight:700;font-size:17px">${esc(o.cliente_nome)}</div><div class="note"><b>${vivos.length||g.length} peça${(vivos.length||g.length)===1?'':'s'}</b> · ${new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div><div class="num">${kaMoney(total)}</div></div><div class="col" style="gap:6px;align-items:flex-end">${tg}<span class="note">${ab?'Fechar ▴':'Ver peças ▾'}</span></div></div>
     ${o.forma_pag?`<div class="note">Pagamento: <b>${({cartao:kaIco('card')+' Cartão',boleto:kaIco('file')+' Boleto',cheque:kaIco('cheque')+' Cheque'})[o.forma_pag]||esc(o.forma_pag)}</b></div>`:''}
-    ${o.endereco?`<div class="note">Endereço: ${esc(o.endereco)}</div>`:''}
-    <div class="row wrapf"><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(kaWa(o.cliente_wpp,'Olá, '+o.cliente_nome.split(' ')[0]+'! Aqui é da '+ME.nome+', sobre o seu pedido '+o.ref+' (tam. '+(o.tamanho||'único')+').'))}">WhatsApp</a>
-    ${o.status==='novo'&&o.tipo==='compra'?`<button class="btn ok sm" onclick="statusPed(${o.id},'pago')">Recebi o pagamento</button>`:''}
-    ${o.status==='novo'||o.status==='pago'?`<button class="btn sec sm" onclick="statusPed(${o.id},'entregue')">Entregue</button>`:''}
-    ${o.tipo==='cond'&&(o.status==='novo'||o.status==='entregue')?`<button class="btn sec sm" onclick="statusPed(${o.id},'devolvido')">Devolveu</button>`:''}
-    ${o.status!=='cancelado'&&o.status!=='entregue'&&o.status!=='devolvido'&&o.status!=='expirado'?`<button class="btn ghost sm" onclick="statusPed(${o.id},'cancelado')">Cancelar</button>`:''}</div></div>`}).join('')}</div>`
+    ${det}
+    <div class="row wrapf"><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(kaWa(o.cliente_wpp,'Olá, '+o.cliente_nome.split(' ')[0]+'! Aqui é da '+ME.nome+', sobre o seu pedido de '+g.length+' peça'+(g.length===1?'':'s')+' ('+kaMoney(total)+').'))}">WhatsApp</a>
+    ${st==='novo'&&o.tipo==='compra'?`<button class="btn ok sm" onclick="statusGrupo('${ids}','pago')">Recebi o pagamento</button>`:''}
+    ${st==='novo'||st==='pago'?`<button class="btn sec sm" onclick="statusGrupo('${ids}','entregue')">Entregue</button>`:''}
+    ${o.tipo==='cond'&&(st==='novo'||st==='entregue')?`<button class="btn sec sm" onclick="statusGrupo('${ids}','devolvido')">Devolveu</button>`:''}
+    ${!['cancelado','entregue','devolvido','expirado'].includes(st)?`<button class="btn ghost sm" onclick="statusGrupo('${ids}','cancelado')">Cancelar pedido</button>`:''}</div></div>`}).join('')}</div>`
   :`<div class="empty">${pedFiltro==='novos'?'Nenhum pedido novo.':'Nenhum pedido ainda.'} Quando um cliente pedir pela vitrine, aparece aqui.</div>`}`},
  cli(){return hero(CLI.length+' cliente'+(CLI.length===1?'':'s'),'quem pede na vitrine entra aqui sozinho',`<button class="btn w" onclick="avisar()">Avisar clientes</button><button class="btn wt" onclick="formCli()">+ Adicionar</button>`)+
   (CLI.length?`<div class="card list">${CLI.map(c=>`<div class="row"><div class="sp"><div style="font-weight:600" class="ell">${esc(c.nome)}</div><div class="note">${esc(c.whatsapp)}${c.endereco?' · '+esc(c.endereco):''}</div></div>
@@ -590,6 +596,12 @@ async function salvarPag(chave){const b=$('pOk');if(b)b.disabled=true;if($('pErr
     render();toast(PAG.ativo?'Pagamento online ligado':'Pagamento online salvo')}
   catch(e){if($('pErr'))$('pErr').textContent=e.message;else toast(e.message)}finally{const b2=$('pOk');if(b2)b2.disabled=false}}
 function apagarChave(){if(confirm('Apagar a chave da API do InfinitePay?'))salvarPag('-')}
+const PEDAB=new Set();function pedChave(o){return (o.cliente_wpp||o.cliente_nome)+'|'+String(o.criado).slice(0,19)}
+function pedGrupos(l){const m=new Map();for(const o of l){const k=pedChave(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)}return [...m.values()]}
+function pedAbre(k){PEDAB.has(k)?PEDAB.delete(k):PEDAB.add(k);render()}
+async function statusGrupo(ids,s){if(s==='cancelado'&&!confirm('Cancelar o pedido inteiro? As peças voltam para o estoque.'))return;const ok={pago:['novo'],entregue:['novo','pago'],devolvido:['novo','entregue'],cancelado:['novo','pago','cond']}[s]||[];
+  const alvo=String(ids).split(',').map(Number).filter(id=>{const o=PED.find(x=>x.id===id);return o&&(ok.includes(o.status)||(s==='cancelado'&&!['cancelado','entregue','devolvido','expirado'].includes(o.status)))});if(!alvo.length)return;
+  try{await kaPatch('shop_pedidos?id=in.('+alvo.join(',')+')',{status:s});alvo.forEach(id=>{const o=PED.find(x=>x.id===id);if(o)o.status=s});render();if(s==='cancelado'||s==='devolvido'||s==='entregue'){await carregar();render();if(s!=='entregue')toast('Peças voltaram para o estoque')}}catch(e){toast(e.message)}}
 async function statusPed(id,s){try{await kaPatch('shop_pedidos?id=eq.'+id,{status:s});const o=PED.find(x=>x.id===id);if(o)o.status=s;render();if(s==='cancelado'||s==='devolvido'||s==='entregue'){await carregar();render();if(s!=='entregue')toast('Peça voltou para o estoque')}}catch(e){toast(e.message)}}
 
 function formProd(id){const p=id?P.find(x=>x.id===id):null;let fotoNova=null;
