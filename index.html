@@ -249,7 +249,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.3',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.4',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -447,7 +447,7 @@ function hero(big,sub,acts){return `<div class="hero"><div class="topbar"><span 
   <div class="big">${big}</div><div class="sub">${sub}</div>${acts?'<div class="acts">'+acts+'</div>':''}</div>`}
 function tamsDe(t){const a=String(t||'').split(',').map(x=>x.trim()).filter(Boolean);return a.length?a:['']}
 function estTot(p){return p&&p.estoque?Object.values(p.estoque).reduce((a,b)=>a+(+b||0),0):null}
-function estTxt(p){if(!p.estoque)return esc(p.tamanhos);return tamsDe(p.tamanhos).map(t=>{const q=+p.estoque[t]||0;return `<span style="${q?'':'color:#E5786F'}">${esc(t||'Único')}: ${q}</span>`}).join(' · ')}
+function estTxt(p){if(!p.estoque)return esc(p.tamanhos);return tamsDe(p.tamanhos).map(t=>{const q=Object.entries(p.estoque).filter(([k])=>k===t||k.split(' · ')[0]===(t||'Único')).reduce((a,[,v])=>a+(+v||0),0);return `<span style="${q?'':'color:#E5786F'}">${esc(t||'Único')}: ${q}</span>`}).join(' · ')}
 const BAIXO=2;
 function estGrid(tam,est){const k=tamsDe(tam);return `<div class="row wrapf" style="gap:8px">${k.map(t=>`<label style="display:flex;flex-direction:column;gap:4px;width:64px;font-size:13px;text-align:center">${esc(t||'Único')}<input class="inp" data-t="${esc(t)}" inputmode="numeric" style="text-align:center;padding:10px 4px" value="${est&&est[t]!=null?est[t]:''}" placeholder="–"></label>`).join('')}</div>`}
 function foto(p,cls){return p&&p.foto?`<img class="${cls||''}" src="${p.foto}" alt="">`:`<div class="noimg ${cls||''}">${esc(p?p.ref:'')}</div>`}
@@ -684,14 +684,34 @@ function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let foto
    <div><div class="lbl">Mais fotos (costas, detalhe, outras cores)</div><div class="row wrapf" id="fMais" style="gap:8px"></div></div>
    <div><label class="lbl" for="fVal">Valor (R$)</label><input class="inp" id="fVal" inputmode="decimal" value="${p?String(p.valor).replace('.',','):''}" placeholder="189,90"></div>
    <div><label class="lbl" for="fTam">Tamanhos (separe por vírgula)</label><input class="inp" id="fTam" value="${esc(p?p.tamanhos:tamPadrao())}"></div>
-   <div><label class="lbl" for="fCor">Cores (separe por vírgula)</label><input class="inp" id="fCor" value="${esc(p?p.cores||'':'')}" placeholder="Preto, Off-white, Verde"></div>
+   <div><div class="lbl">Cores e quantidade de cada tamanho</div><div class="row wrapf" id="fCores" style="gap:8px"></div><div id="fCorPan"></div><input type="hidden" id="fCor" value="${esc(p?p.cores||'':'')}"></div>
    <div><div class="lbl">Vídeo da peça</div><div class="card row" style="align-items:center;gap:10px;background:var(--card2)"><div class="sp note" id="fVidT">${op.vidFile?'Preparando o vídeo… preencha a peça enquanto isso.':op.video?'✓ Vídeo já enviado. Preencha a peça e salve.':p&&p.video?'✓ Tem vídeo. O cliente assiste e compra pelo vídeo.':'Grave a peça mostrando frente, costas e as cores. Até 1 minuto é o ideal.'}</div><label class="btn sec sm filebtn" style="flex-shrink:0">${p&&p.video?'Trocar':'Gravar vídeo'}<input type="file" accept="video/*" id="fVid"></label></div></div>
-   <div><div class="lbl">Estoque por tamanho (quantidade)</div><div id="fEst">${estGrid(p?p.tamanhos:tamPadrao(),p&&p.estoque)}</div><div class="note" style="margin-top:6px">Deixe em branco para não controlar o estoque. Pedido baixa sozinho; condicional devolvido ou pedido cancelado volta.</div></div>
+   <div id="fEstBox"><div class="lbl">Estoque por tamanho (quantidade)</div><div id="fEst">${estGrid(p?p.tamanhos:tamPadrao(),p&&p.estoque)}</div><div class="note" style="margin-top:6px">Deixe em branco para não controlar o estoque. Pedido baixa sozinho; condicional devolvido ou pedido cancelado volta.</div></div>
    ${p?`<label class="row" style="font-size:15px"><input type="checkbox" id="fAtivo" ${p.ativo?'checked':''} style="width:22px;height:22px"> Mostrar na vitrine</label>`:''}
    <div class="err" id="fErr"></div>
    <button class="btn" id="fSalvar">${p?'Salvar':'Cadastrar produto'}</button>
    ${p?'<button class="btn red" id="fDel">Excluir produto</button>':''}
   </div>`);
+  /* cores: toca na cor, marca a quantidade de cada tamanho, OK; a próxima cor começa zerada */
+  let CO=String(p?p.cores||'':'').split(',').map(x=>x.trim()).filter(Boolean);const CE={};
+  if(p&&p.estoque)Object.entries(p.estoque).forEach(([k,v])=>{const i=k.indexOf(' · ');if(i<0)return;const t=k.slice(0,i),c=k.slice(i+3);(CE[c]=CE[c]||{})[t]=v;if(!CO.includes(c))CO.push(c)});
+  const coresConhec=[...new Set(P.flatMap(x=>String(x.cores||'').split(',').map(y=>y.trim()).filter(Boolean)))];
+  const somaCor=c=>CE[c]?Object.values(CE[c]).reduce((a,b)=>a+(+b||0),0):null;
+  const pintaCores=()=>{$('fCor').value=CO.join(', ');$('fCores').innerHTML=CO.map((c,i)=>{const n=somaCor(c);return `<button type="button" class="btn sec sm" data-ci="${i}" style="border-radius:99px">${esc(c)}${n!==null?` · <b>${n}</b>`:''} ✎</button>`}).join('')+`<button type="button" class="btn sm" id="fCorAdd" style="border-radius:99px">+ Cor</button>`;
+    document.querySelectorAll('#fCores [data-ci]').forEach(b=>b.onclick=()=>abreCor(CO[+b.dataset.ci]));$('fCorAdd').onclick=()=>abreCor(null);
+    const box=$('fEstBox');if(box)box.style.display=Object.keys(CE).length?'none':''};
+  const abreCor=c=>{const ts=tamsDe($('fTam').value),q=c&&CE[c]?CE[c]:{};
+    $('fCorPan').innerHTML=`<div class="card col" style="margin-top:10px;gap:10px;background:var(--card2);border:1.5px solid var(--p)">
+      <div><label class="lbl" for="fCorN">Cor</label><input class="inp" id="fCorN" list="fCorL" value="${esc(c||'')}" placeholder="Ex.: Preto"><datalist id="fCorL">${coresConhec.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div><div class="lbl">Quantidade de cada tamanho nessa cor</div><div class="row wrapf" style="gap:8px">${ts.map(t=>`<label style="display:flex;flex-direction:column;gap:4px;width:64px;font-size:13px;text-align:center">${esc(t||'Único')}<input class="inp" data-ct="${esc(t)}" inputmode="numeric" style="text-align:center;padding:10px 4px" value="${q[t]!=null?q[t]:''}" placeholder="0"></label>`).join('')}</div></div>
+      <div class="row" style="gap:8px"><button type="button" class="btn sp" id="fCorOk">OK</button>${c?'<button type="button" class="btn ghost sp" id="fCorDel">Tirar cor</button>':'<button type="button" class="btn ghost sp" id="fCorX">Cancelar</button>'}</div></div>`;
+    $('fCorPan').scrollIntoView({block:'nearest',behavior:'smooth'});if(!c)setTimeout(()=>$('fCorN').focus(),200);
+    $('fCorOk').onclick=()=>{const n=$('fCorN').value.trim().replace(/[,·]/g,' ').replace(/\s+/g,' ');if(!n){$('fCorN').focus();return}
+      const o={};let tem=false;document.querySelectorAll('#fCorPan [data-ct]').forEach(i=>{const v=i.value.trim();if(v!==''){tem=true;o[i.dataset.ct]=Math.max(0,parseInt(v)||0)}});
+      if(c&&c!==n){delete CE[c];CO=CO.map(x=>x===c?n:x)}else if(!CO.includes(n))CO.push(n);if(tem)CE[n]=o;else delete CE[n];$('fCorPan').innerHTML='';pintaCores()};
+    const d=$('fCorDel');if(d)d.onclick=()=>{CO=CO.filter(x=>x!==c);delete CE[c];$('fCorPan').innerHTML='';pintaCores()};const x=$('fCorX');if(x)x.onclick=()=>{$('fCorPan').innerHTML=''}};
+  pintaCores();
+  const lerCorEst=()=>{if(!Object.keys(CE).length)return null;const ts=tamsDe($('fTam').value),o={};CO.forEach(c=>{if(!CE[c])return;ts.forEach(t=>{o[(t||'Único')+' · '+c]=+CE[c][t]||0})});return o};
   const lerEst=()=>{const o={};let tem=false;document.querySelectorAll('#fEst input').forEach(i=>{const v=i.value.trim();if(v!==''){tem=true}o[i.dataset.t]=Math.max(0,parseInt(v)||0)});return tem?o:null};
   $('fTam').oninput=()=>{const e=lerEst()||{};document.querySelectorAll('#fEst input').forEach(i=>{if(i.value.trim()==='')delete e[i.dataset.t]});$('fEst').innerHTML=estGrid($('fTam').value,e)};
   let mais=(p&&Array.isArray(p.fotos)?p.fotos:[]).slice();const pintaMais=()=>{$('fMais').innerHTML=mais.map((u,i)=>`<div style="position:relative"><img class="thumb" style="width:64px;height:64px" src="${esc(u)}" alt=""><button type="button" data-mx="${i}" aria-label="Tirar foto" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#EB5A50;color:#fff;font-size:12px">✕</button></div>`).join('')+(mais.length<6?'<label class="thumb noimg filebtn" style="width:64px;height:64px;cursor:pointer;font-size:22px">+<input type="file" accept="image/*" multiple id="fMaisIn"></label>':'');
@@ -709,7 +729,7 @@ function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let foto
       $('fVidT').textContent='✓ Vídeo pronto. Toque em salvar.'}catch(er){vidNovo=null;$('fVidT').textContent=er.message||'Não consegui enviar o vídeo.'}sv.disabled=false};
   $('fSalvar').onclick=async ev=>{const ref=$('fRef').value.trim(),val=kaNum($('fVal').value);
     if(!ref||!(val>0)){$('fErr').textContent='Preencha referência e valor.';return}
-    const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerEst(),categoria:$('fCat').value.trim(),descricao:$('fDesc').value.trim(),fotos:mais,cores:$('fCor').value.trim()};if(fotoNova)b.foto=fotoNova;if(vidNovo)b.video=vidNovo;if(p)b.ativo=$('fAtivo').checked;
+    const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerCorEst()||lerEst(),categoria:$('fCat').value.trim(),descricao:$('fDesc').value.trim(),fotos:mais,cores:$('fCor').value.trim()};if(fotoNova)b.foto=fotoNova;if(vidNovo)b.video=vidNovo;if(p)b.ativo=$('fAtivo').checked;
     ev.target.disabled=true;try{if(p){const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0])}else{b.loja_id=ME.id;const r=await kaPost('shop_produtos',b);P.unshift(r[0]);const vp=vidPend;if(vp){const np=r[0];toast('Peça '+np.ref+' cadastrada. O vídeo termina de subir sozinho, deixe o app aberto.');vp.then(async u=>{if(!u){toast('O vídeo da '+np.ref+' não subiu. Grave de novo em Editar.');return}const c={video:u};if(!np.foto&&fotoNova)c.foto=fotoNova;try{const q=await kaPatch('shop_produtos?id=eq.'+np.id,c);Object.assign(np,q[0]);render();toast('✓ Vídeo da '+np.ref+' no Vídeo Shop')}catch(_){}})}if(op.depois){fechar();op.depois(r[0]);return}}fechar();render();if(p||!vidPend)toast(p?'Produto salvo':'Produto cadastrado')}catch(e){$('fErr').textContent=e.message;ev.target.disabled=false}};
   if(p)$('fDel').onclick=async()=>{if($('fDel').dataset.ok!=='1'){$('fDel').dataset.ok='1';$('fDel').textContent='Toque de novo para excluir';return}
     try{await kaDel('shop_produtos?id=eq.'+p.id);P=P.filter(x=>x.id!==p.id);if(ME.destaque==p.id)await salvarLoja({destaque:''});fechar();render()}catch(e){$('fErr').textContent=e.message}};
