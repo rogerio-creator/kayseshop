@@ -158,8 +158,11 @@ a{color:#8C85FF}
 .band{width:46px;height:30px;border-radius:6px;background:#fff;position:relative;display:inline-block}
 .band::after{content:"";position:absolute;inset:5px 8px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 
-.stage.live{position:sticky;top:env(safe-area-inset-top);z-index:6;max-height:42vh;box-shadow:0 10px 24px rgba(0,0,0,.55)}
-#lvres{scroll-margin-top:45vh}
+#view.lvfix{display:flex;flex-direction:column;overflow:hidden}
+.lvfix>*{flex-shrink:0}
+.lvfix .stage.live{max-height:38vh}
+.lvfix .lvscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+body.lvbody{overflow:hidden}
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
 #gate[hidden]{display:none}
 #gate .gtop{background:#000000;color:#fff;padding:calc(env(safe-area-inset-top) + 44px) 24px 70px;border-radius:0 0 32px 32px;text-align:center}
@@ -242,7 +245,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='1.9',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='2.0',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -540,13 +543,19 @@ const V={
   ${!ADMIN&&CFG&&CFG.whatsapp?`<a class="btn ghost full" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(kaWa(CFG.whatsapp,'Olá! Preciso de ajuda com o KAYSE SHOP da loja '+ME.nome+'.'))}">Suporte no WhatsApp</a>`:''}
   <p class="note">A loja é responsável pelos pagamentos, entregas e trocas. O KAYSE SHOP é a vitrine da live e não recebe nem repassa valores. Versão ${VER}.</p>`}
 };
-function render(){if(!ME)return;const fo=document.activeElement&&document.activeElement.id==='lvq';$('view').innerHTML=V[tab]();nav();lvNoPalco();if(tab==='vid')vedLigar();if(fo){const e=$('lvq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+function render(){if(!ME)return;const fo=document.activeElement&&document.activeElement.id==='lvq';const scr=document.querySelector('.lvscroll'),st0=scr?scr.scrollTop:0;$('view').innerHTML=V[tab]();lvLayout(st0);nav();lvNoPalco();if(tab==='vid')vedLigar();if(fo){const e=$('lvq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
 
 /* ---------- ações ---------- */
 async function toggleLive(){try{const on=!ME.ao_vivo;await salvarLoja({ao_vivo:on});render();if(on){if(!kaYt(ME.live_url))toast('Cole o link da live do YouTube para o vídeo aparecer.');avisar('live')}else toast('Live encerrada')}catch(e){toast(e.message)}}
 async function salvarYt(){const v=$('yt').value.trim();if(v&&!kaYt(v))return toast('Esse link não parece de uma live do YouTube.');try{await salvarLoja({live_url:v});render();toast('Link salvo')}catch(e){toast(e.message)}}
 async function salvarProx(){try{await salvarLoja({proxima:$('prox').value.trim()});render();toast('Salvo')}catch(e){toast(e.message)}}
 
+/* aba Live: vídeo, números e botões ficam parados; só a lista de peças (e o resto) rola embaixo */
+function lvLayout(st0){const v=$('view');v.classList.remove('lvfix');v.style.height='';document.body.classList.remove('lvbody');if(tab!=='live')return;
+  const h=[...v.children].find(e=>e.tagName==='H2'&&/Peças da live/.test(e.textContent));if(!h)return;const sc=document.createElement('div');sc.className='lvscroll';
+  const mv=[];for(let n=h;n;n=n.nextElementSibling)mv.push(n);mv.forEach(e=>sc.appendChild(e));v.appendChild(sc);v.classList.add('lvfix');document.body.classList.add('lvbody');window.scrollTo(0,0);
+  const t=$('tabs'),alto=()=>{v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'};alto();sc.scrollTop=st0||0}
+addEventListener('resize',()=>{const v=$('view');if(v&&v.classList.contains('lvfix')){const t=$('tabs');v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'}});
 /* live: a vendedora busca a peça pela referência, monta a lista da live e toca em Mostrar quando for falar dela */
 let LVT='busca',LVQ='';
 const LVL=()=>{try{return JSON.parse(localStorage.getItem('kshop_lv_lista_'+ME.id)||'[]')}catch(e){return []}};
