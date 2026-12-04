@@ -260,7 +260,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='2.7',PRENDE=()=>false;
+const KV='2.8',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -340,7 +340,7 @@ addEventListener('resize',lvAlto);
 function qtd(p,t){return p.estoque?(+p.estoque[t]||0):null}
 function tot(p){return p.estoque?Object.values(p.estoque).reduce((a,b)=>a+(+b||0),0):null}
 function selo(p){const n=tot(p);return n===null?'':n===0?'<div class="note" style="color:#E5786F;font-weight:700">Esgotado</div>':n<=2?`<div class="note" style="color:#D9A441;font-weight:700">Últimas ${n}</div>`:''}
-function abrir(id,mini){const p=P.find(x=>x.id===id);if(!p)return;sel={p,tam:''};
+function abrir(id,mini){const p=P.find(x=>x.id===id);if(!p)return;if($('view').classList.contains('lvfix'))mini=1;sel={p,tam:''};
   const tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length===1)sel.tam=tams[0];const esg=tot(p)===0;
   sheet(`${mini?`<div style="padding-right:44px;font-size:15px;line-height:1.3"><span class="note">${esc(p.ref)}</span> · <b>${esc(p.nome)}</b> · <b class="num">${kaMoney(p.valor)}</b></div>`:`${galeria(p)}
    <div class="note" style="margin-top:12px">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px">${esc(p.nome)}</div><div class="num" style="font-size:26px;margin-top:2px">${kaMoney(p.valor)}</div>`}${!mini&&p.descricao?`<div class="note" style="white-space:pre-line;font-size:14px;margin-top:8px;line-height:1.45">${esc(p.descricao)}</div>`:''}
