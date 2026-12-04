@@ -240,7 +240,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='1.6',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='1.8',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -461,9 +461,8 @@ const V={
     ${ev.length?`<div class="feed">${ev.map(e=>`<div><i style="background:${e.c}"></i><span>${e.h}</span></div>`).join('')}</div>`:''}
   </div>
   <div class="stats"><div><span>Reservas</span><b>${cond.length}</b></div><div><span>Pago na live</span><b style="color:#3DBE7A">${kaMoney(pago)}</b></div><div><span>Condicional</span><b style="color:#E785A8">${kaMoney(condV)}</b></div></div>
-  <h2>Peça em destaque</h2>
-  ${at.length?`<div class="strip dest">${at.map(p=>`<div class="it ${ME.destaque==p.id?'on':''}" onclick="destacar(${p.id})">${foto(p)}<div class="nm">${esc(p.nome)}</div><div class="note">${esc(p.ref)} · ${kaMoney(p.valor)}</div>${p.estoque?`<div class="note" style="color:${estTot(p)?estTot(p)<=BAIXO?'#D9A441':'inherit':'#E5786F'}">${estTot(p)?estTot(p)<=BAIXO?'Últimas '+estTot(p):estTot(p)+' em estoque':'Esgotado'}</div>`:''}</div>`).join('')}</div>
-   <p class="note" style="margin:0 2px">Toque na peça para ela aparecer em destaque para os clientes. Toque de novo para tirar.</p>`:'<div class="empty">Cadastre produtos na aba Produtos.</div>'}
+  <h2>Peças da live</h2>
+  ${at.length?`<div id="lvbox">${lvBox(at)}</div>`:'<div class="empty">Cadastre produtos na aba Produtos.</div>'}
   ${on?`<button class="btn wa full" style="margin-top:12px" onclick="avisar('live')">Avisar clientes no WhatsApp</button>`:''}
   <h2>Próxima live</h2>
   <div class="card col"><div><label class="lbl" for="prox">Aparece na vitrine quando você não está ao vivo</label>
@@ -539,12 +538,34 @@ const V={
   ${!ADMIN&&CFG&&CFG.whatsapp?`<a class="btn ghost full" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(kaWa(CFG.whatsapp,'Olá! Preciso de ajuda com o KAYSE SHOP da loja '+ME.nome+'.'))}">Suporte no WhatsApp</a>`:''}
   <p class="note">A loja é responsável pelos pagamentos, entregas e trocas. O KAYSE SHOP é a vitrine da live e não recebe nem repassa valores. Versão ${VER}.</p>`}
 };
-function render(){if(!ME)return;$('view').innerHTML=V[tab]();nav();lvNoPalco();if(tab==='vid')vedLigar()}
+function render(){if(!ME)return;const fo=document.activeElement&&document.activeElement.id==='lvq';$('view').innerHTML=V[tab]();nav();lvNoPalco();if(tab==='vid')vedLigar();if(fo){const e=$('lvq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
 
 /* ---------- ações ---------- */
 async function toggleLive(){try{const on=!ME.ao_vivo;await salvarLoja({ao_vivo:on});render();if(on){if(!kaYt(ME.live_url))toast('Cole o link da live do YouTube para o vídeo aparecer.');avisar('live')}else toast('Live encerrada')}catch(e){toast(e.message)}}
 async function salvarYt(){const v=$('yt').value.trim();if(v&&!kaYt(v))return toast('Esse link não parece de uma live do YouTube.');try{await salvarLoja({live_url:v});render();toast('Link salvo')}catch(e){toast(e.message)}}
 async function salvarProx(){try{await salvarLoja({proxima:$('prox').value.trim()});render();toast('Salvo')}catch(e){toast(e.message)}}
+
+/* live: a vendedora busca a peça pela referência, monta a lista da live e toca em Mostrar quando for falar dela */
+let LVT='busca',LVQ='';
+const LVL=()=>{try{return JSON.parse(localStorage.getItem('kshop_lv_lista_'+ME.id)||'[]')}catch(e){return []}};
+const LVS=a=>{try{localStorage.setItem('kshop_lv_lista_'+ME.id,JSON.stringify(a))}catch(e){}};
+const nrmTxt=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function lvBox(at){const lis=LVL().map(id=>P.find(p=>p.id===id)).filter(Boolean);const tab=(k,t)=>`<button onclick="LVT='${k}';$('lvbox').innerHTML=lvBox(P.filter(p=>p.ativo))" style="flex:1;background:none;border:0;border-bottom:3px solid ${LVT===k?'var(--p)':'transparent'};color:${LVT===k?'var(--txt)':'var(--mut)'};font:700 15px inherit;padding:12px 4px;cursor:pointer">${t}</button>`;
+  return `<div class="row" style="gap:0;border-bottom:1px solid var(--line)">${tab('busca','Buscar peça')}${tab('lista','Peças da live ('+lis.length+')')}</div>
+  ${LVT==='busca'?`<input class="inp" id="lvq" placeholder="Digite a referência ou o nome" value="${esc(LVQ)}" inputmode="search" autocomplete="off" style="margin:10px 0 4px" oninput="LVQ=this.value;$('lvres').innerHTML=lvRes(P.filter(p=>p.ativo))">`:''}
+  <div id="lvres">${lvRes(at)}</div>`}
+function lvRes(at){const lis=LVL().map(id=>P.find(p=>p.id===id)).filter(Boolean);const q=nrmTxt(LVQ);
+  const res=LVT==='busca'?(q?at.filter(p=>nrmTxt(p.ref).includes(q)||nrmTxt(p.nome).includes(q)):at).slice(0,40):lis;
+  if(!res.length)return `<div class="empty">${LVT==='busca'?'Nenhuma peça com essa referência.':'Antes da live, busque cada peça pela referência e toque em <b>+</b>. Ela entra aqui, na ordem que você for mostrar.'}</div>`;
+  return res.map(p=>{const no=ME.destaque==p.id,na=lis.some(x=>x.id===p.id),et=p.estoque?estTot(p):null;
+   return `<div class="row" style="align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="width:50px;height:62px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--card)">${foto(p)}</div>
+    <div class="sp" style="min-width:0"><div style="font-weight:800;font-size:18px">${esc(p.ref)}</div><div class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.nome)} · ${kaMoney(p.valor)}${et!==null?` · ${et?et+' em estoque':'esgotado'}`:''}</div></div>
+    ${LVT==='busca'?`<button class="btn sec sm" onclick="lvAdd(${p.id})" aria-label="${na?'Tirar da lista':'Pôr na lista da live'}" style="width:40px;padding:0;font-size:18px">${na?'✓':'+'}</button>`:`<button class="btn ghost sm" onclick="lvTira(${p.id})" aria-label="Tirar da lista" style="width:34px;padding:0">✕</button>`}
+    <button class="btn sm ${no?'':'sec'}" onclick="lvMostra(${p.id})" style="flex-shrink:0;min-width:96px">${no?'● No ar':'▶ Mostrar'}</button></div>`}).join('')}
+function lvAtualiza(){const b=$('lvbox');if(b)$('lvres').innerHTML=lvRes(P.filter(p=>p.ativo)),b.querySelectorAll('button')[1].textContent='Peças da live ('+LVL().filter(id=>P.find(p=>p.id===id)).length+')'}
+function lvAdd(id){const a=LVL();LVS(a.includes(id)?a.filter(x=>x!==id):[...a,id]);lvAtualiza()}
+function lvTira(id){LVS(LVL().filter(x=>x!==id));lvAtualiza()}
+async function lvMostra(id){const a=LVL();if(!a.includes(id))LVS([...a,id]);if(ME.destaque==id)return;try{await salvarLoja({destaque:String(id)});lvAtualiza();toast('No ar: os clientes já veem a peça com preço e tamanhos')}catch(e){toast(e.message)}}
 async function destacar(id){try{await salvarLoja({destaque:ME.destaque==id?'':String(id)});render()}catch(e){toast(e.message)}}
 async function salvarCfg(){const t=document.querySelector('#lTipo button.on');
   try{await salvarLoja({nome:$('lNome').value.trim(),slug:$('lSlug').value.trim()||$('lNome').value.trim(),whatsapp:$('lWa').value.trim(),tipo:t?t.dataset.v:ME.tipo,
