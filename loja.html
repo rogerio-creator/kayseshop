@@ -172,7 +172,7 @@ a{color:#8C85FF}
 html.lvfull .stage{position:fixed!important;inset:0!important;height:100%!important;max-height:none!important;border-radius:0!important;z-index:44}.lvcheia .a2,html.lvfull .lvcheia .a1{display:none}html.lvfull .lvcheia .a2{display:inline}html.lvfull .lvcheia{top:calc(env(safe-area-inset-top) + 10px)!important}html.lvfull #bnav{display:none}
 #bnav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:41;display:flex;gap:4px;max-width:496px;margin:0 auto;background:rgba(18,18,20,.97);border:1px solid #2C2C33;border-radius:22px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #bnav button{flex:1;background:none;border:0;color:#8E8E96;font:700 12px inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:17px;cursor:pointer}
-#bnav button.on{color:#fff;background:#2A2A31}#bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#bnav .dot{width:8px;height:8px;border-radius:50%;background:#EB5A50;position:absolute;margin:-2px 0 0 14px}
+#bnav button>span{display:block;height:22px}#bnav button.on{color:#fff;background:#2A2A31}#bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#bnav .dot{width:8px;height:8px;border-radius:50%;background:#EB5A50;position:absolute;margin:-2px 0 0 14px}
 #sacbar{bottom:calc(76px + env(safe-area-inset-bottom))!important}html.lvb #sacbar{display:none!important}#view{padding-bottom:150px}
 #reels .rinfo{bottom:calc(env(safe-area-inset-bottom) + 150px)}#reels .rq{bottom:calc(env(safe-area-inset-bottom) + 156px)}
 html.lvb,html.lvb body{overflow:hidden;height:100%;overscroll-behavior:none}
@@ -266,7 +266,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='3.2',PRENDE=()=>false;
+const KV='3.3',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -323,7 +323,7 @@ async function atualizar(){if(document.hidden)return;try{const r=await carregar(
   const mudouVideo=r.loja.live_url!==L.live_url||r.loja.ao_vivo!==L.ao_vivo;L=r.loja;render(mudouVideo);ping()}catch(e){}}
 function render(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';const lojaM=MODO==='loja';const yt=L.ao_vivo?kaYt(L.live_url):'',d=P.find(p=>p.id==L.destaque);
   const st=document.querySelector('.stage');
-  const app=L.ao_vivo&&L.live_url==='app';
+  const app=L.ao_vivo&&L.live_url==='app';if(!app)document.documentElement.classList.remove('lvfull');
   const stage=`<div class="stage">${app?`<video id="lv" playsinline autoplay muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000000"></video><div class="ph" id="lvmsg" style="pointer-events:none">${VW.ok?'':'Conectando na live…'}</div><button class="lbtn lvcheia" onclick="telaCheia()" aria-label="Tela cheia" style="position:absolute;right:10px;top:10px;z-index:3;width:40px;padding:0"><span class="a1">⛶</span><span class="a2">✕</span></button><button class="lbtn${VW.som?'':' pk som-big'}" id="lvsom" onclick="somLive()" style="position:absolute;right:10px;bottom:10px;z-index:3">${VW.som?kaIco('mute')+' Tirar som':kaIco('vol')+' Toque para ouvir'}</button>`:yt?`<iframe src="${yt}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Live da loja"></iframe>`:`<div class="ph">${L.ao_vivo?'A live já vai começar.':'A loja não está ao vivo agora.'+(L.proxima?'<br><b style="color:#fff">Próxima live: '+esc(L.proxima)+'</b>':'')+'<br>Veja os produtos abaixo e peça o seu.'}</div>`}
     <div class="tl">${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div></div>`;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dica='';try{dica=standalone||localStorage.getItem('kshop_dica_'+SLUG)?'':'1'}catch(e){}
