@@ -173,6 +173,7 @@ html.lvbody,html.lvbody body{overflow:hidden;height:100%;overscroll-behavior:non
 #gate .gbox{max-width:420px;margin:-46px auto 30px;padding:0 16px}
 html.lvfull .stage.live{position:fixed!important;inset:0!important;max-height:none!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;z-index:60}html.lvfull #tabs{display:none}.lvtc .a2,html.lvfull .lvtc .a1{display:none}html.lvfull .lvtc .a2{display:inline}html.lvfull .stage.live .lbar{top:calc(10px + env(safe-area-inset-top))}
 .vgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.vgal button{position:relative;aspect-ratio:9/16;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;color:#fff;text-align:left}.vgal img,.vgal .noimg{width:100%;height:100%;object-fit:cover;display:block}.vgal .vi{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:12px;line-height:1.25}.vgal .vp{position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.55);border-radius:8px;padding:1px 5px}
+.vgal .vlap{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;background:#6C4CF1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}.vgal .vlap svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -248,7 +249,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.0',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.1',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -492,7 +493,7 @@ const V={
     <button class="btn sec sm" onclick="formProd(${p.id})">Editar</button></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
  vids(){const vs=P.filter(p=>p.video);
   return hero(vs.length+' vídeo'+(vs.length===1?'':'s'),'no Vídeo Shop da vitrine · um vídeo por peça',`<button class="btn w" onclick="vgPick(1)">● Gravar vídeo</button><button class="btn wt" onclick="vgPick(0)">Subir da galeria</button>`)+
-  (vs.length?`<div class="vgal">${vs.map(p=>`<button onclick="vgVer(${p.id})">${foto(p)}<span class="vp">▶</span><div class="vi" onclick="event.stopPropagation();formProd(${p.id})"><div style="font-weight:800">${esc(p.ref)} ✎</div><div>${kaMoney(p.valor)}</div></div></button>`).join('')}</div>`:'<div class="empty">Nenhum vídeo ainda. Toque em <b>● Gravar vídeo</b> e mostre a peça: frente, costas e as cores.</div>')+vidLoteCard()},
+  (vs.length?`<div class="vgal">${vs.map(p=>`<button onclick="vgVer(${p.id})">${foto(p)}<span class="vp">▶</span><div class="vi" onclick="event.stopPropagation();formProd(${p.id})"><div style="font-weight:800">${esc(p.ref)}</div><div>${kaMoney(p.valor)}</div><span class="vlap" aria-label="Editar ${esc(p.ref)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></div></button>`).join('')}</div>`:'<div class="empty">Nenhum vídeo ainda. Toque em <b>● Gravar vídeo</b> e mostre a peça: frente, costas e as cores.</div>')+vidLoteCard()},
  peds(){jsPdfLib().catch(()=>{});const nnL=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
   const nn=pedGrupos(nnL),todos=pedGrupos(PED),lista=pedFiltro==='novos'?nn:todos;
   return hero(kaMoney(tot).replace(/,(\d\d)$/,'<small>,$1</small>'),'vendido hoje (pedidos pagos) · '+nn.length+' pedido'+(nn.length===1?'':'s')+' novo'+(nn.length===1?'':'s'))+
