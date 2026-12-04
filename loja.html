@@ -174,7 +174,7 @@ html.lvb,html.lvb body{overflow:hidden;height:100%;overscroll-behavior:none}
 .lvfix>*{flex-shrink:0}.lvfix .stage{max-height:42vh}.lvfix .hero{padding-bottom:6px!important}.lvfix .hero .sub{margin-top:2px}
 .lvfix #logoTop{height:52px!important;max-height:52px!important;margin:6px 0!important}.lvfix .hero .big{font-size:22px!important;margin-top:6px!important}
 .lvfix #resto{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:96px}
-body:has(#reels) #kdbg{display:none}
+#kdbg{display:none!important}
 .sheet-bg.on{z-index:45}.sheet{overscroll-behavior:contain}.sheet-bg.mini{touch-action:none}.sheet-bg.mini .sheet{touch-action:pan-y}.sheet-bg.mini{background:rgba(0,0,0,.12)}.sheet-bg.mini .sheet{max-height:46vh;padding-top:14px;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
 .rmini{width:46px;height:64px;border-radius:10px;overflow:hidden;border:2px solid #1C1C21;background:#000;flex-shrink:0}.rmini img,.rmini .noimg{width:100%;height:100%;object-fit:cover;display:block}
 .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
@@ -252,7 +252,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='2.3',PRENDE=()=>false;
+const KV='2.4',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
