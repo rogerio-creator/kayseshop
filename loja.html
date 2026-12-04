@@ -168,6 +168,7 @@ a{color:#8C85FF}
 .rb{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center}
 .rn{color:#fff;font-weight:700;font-size:14px;background:rgba(0,0,0,.5);padding:7px 12px;border-radius:20px}
 .rch{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.rch span{background:rgba(255,255,255,.2);border-radius:14px;padding:4px 10px;font-size:13px;font-weight:600;text-shadow:none}
+.grid>*{min-width:0}
 .rmini{width:46px;height:64px;border-radius:10px;overflow:hidden;border:2px solid #1C1C21;background:#000;flex-shrink:0}.rmini img,.rmini .noimg{width:100%;height:100%;object-fit:cover;display:block}
 .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .vthumb img,.vthumb .noimg{width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;background:#fff}
@@ -451,7 +452,7 @@ function verVid(id){const v=VIDS.find(x=>x.id===id);if(!v)return;const ps=vPecas
   vv.ontimeupdate=mostra;mostra();
   document.querySelectorAll('#sheet [data-vi]').forEach(b=>b.onclick=()=>{vv.currentTime=ps[+b.dataset.vi].t;vv.play().catch(()=>{});mostra()})}
 /* ---------- vídeos das peças (estilo Reels): um vídeo por peça, um embaixo do outro ---------- */
-const RL=()=>P.filter(p=>p.video);const RS={som:false,io:null,k:0};
+const RL=()=>P.filter(p=>p.video).reverse();const RS={som:false,io:null,k:0};
 function reelsCard(){const r=RL();if(!r.length)return '';return `<button class="card row" onclick="reels(0)" style="width:100%;margin-top:12px;align-items:center;gap:12px;border:0;color:inherit;text-align:left;cursor:pointer;background:linear-gradient(135deg,#2A1F5C,#1C1C21)"><div style="display:flex">${r.slice(0,3).map((p,i)=>`<div class="rmini" style="margin-left:${i?-16:0}px">${foto(p,'')}</div>`).join('')}</div><div class="sp"><div style="font-weight:700">Vídeos das peças</div><div class="note">${r.length} peça${r.length>1?'s':''} · assista e compre deslizando</div></div><span class="btn sm">▶ Assistir</span></button>`}
 const lista=t=>String(t||'').split(',').map(x=>x.trim()).filter(Boolean);
 function reels(i){const r=RL();if(!r.length)return;reelsFechar();const el=document.createElement('div');el.id='reels';
