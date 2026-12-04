@@ -157,6 +157,18 @@ a{color:#8C85FF}
 .band{width:46px;height:30px;border-radius:6px;background:#fff;position:relative;display:inline-block}
 .band::after{content:"";position:absolute;inset:5px 8px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 
+#reels{position:fixed;inset:0;z-index:30;background:#000}
+.rlist{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rs{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.rs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.rs .rgr{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.rinfo{position:absolute;left:16px;right:112px;bottom:calc(env(safe-area-inset-bottom) + 86px);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.rq{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);min-width:88px;box-shadow:0 6px 20px rgba(108,76,241,.55)}
+.rtop{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.rb{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center}
+.rn{color:#fff;font-weight:700;font-size:14px;background:rgba(0,0,0,.5);padding:7px 12px;border-radius:20px}
+.rch{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.rch span{background:rgba(255,255,255,.2);border-radius:14px;padding:4px 10px;font-size:13px;font-weight:600;text-shadow:none}
+.rmini{width:46px;height:64px;border-radius:10px;overflow:hidden;border:2px solid #1C1C21;background:#000;flex-shrink:0}.rmini img,.rmini .noimg{width:100%;height:100%;object-fit:cover;display:block}
 .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .vthumb img,.vthumb .noimg{width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;background:#fff}
 </style>
@@ -232,7 +244,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='1.5',PRENDE=()=>false;
+const KV='1.6',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on');const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -295,7 +307,7 @@ function render(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';const lojaM=M
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dica='';try{dica=standalone||localStorage.getItem('kshop_dica_'+SLUG)?'':'1'}catch(e){}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   const resto=lojaM?lojaHtml(dica):`${dica?`<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:flex-start"><div class="sp"><div style="font-weight:600">Salve a ${esc(L.nome)} no seu celular</div><div class="note" style="margin-top:4px">${ios?'Toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador e depois em <b>Adicionar à tela inicial</b>.'} Nas próximas lives é só abrir o ícone.</div></div><button class="btn ghost sm" aria-label="Fechar aviso" onclick="try{localStorage.setItem('kshop_dica_'+SLUG,'1')}catch(e){};this.parentNode.remove()">✕</button></div>`:''}${d?`<div class="pin" onclick="abrir(${d.id})" style="cursor:pointer">${foto(d,'thumb')}<div class="sp"><div class="note">${esc(d.ref)} · mostrando agora</div><div style="font-weight:600">${esc(d.nome)}</div><div class="num" style="font-size:18px">${kaMoney(d.valor)}</div>${selo(d)}</div><button class="btn sm">${tot(d)===0?'Ver':'Quero'}</button></div>`:''}
-    ${vidsHtml()}<h2>Produtos da loja</h2>
+    ${reelsCard()}${vidsHtml()}<h2>Produtos da loja</h2>
     ${P.length?`<div class="grid">${P.slice(0,LIM).map(p=>`<button class="it" onclick="abrir(${p.id})">${foto(p)}<div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div>${selo(p)}</button>`).join('')}</div>${verMais(P.length)}`:'<div class="empty">Nenhum produto ainda.</div>'}
     ${L.whatsapp?`<a class="btn wa full" style="margin-top:18px" target="_blank" rel="noopener" href="${esc(kaWa(L.whatsapp,'Olá! Vim pela live da '+L.nome+'.'))}">Falar com a loja no WhatsApp</a>`:''}
     <p class="note" style="text-align:center;margin-top:16px">Vitrine feita com KAYSE SHOP</p>`;
@@ -311,8 +323,10 @@ function abrir(id){const p=P.find(x=>x.id===id);if(!p)return;sel={p,tam:''};
   sheet(`${galeria(p)}
    <div class="note" style="margin-top:12px">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px">${esc(p.nome)}</div><div class="num" style="font-size:26px;margin-top:2px">${kaMoney(p.valor)}</div>${p.descricao?`<div class="note" style="white-space:pre-line;font-size:14px;margin-top:8px;line-height:1.45">${esc(p.descricao)}</div>`:''}
    ${tams.length>1?`<h2 style="margin-top:16px">Escolha o tamanho</h2><div class="row wrapf" style="gap:8px">${tams.map((t,i)=>{const q=qtd(p,t);return q===0?`<button class="chip" disabled style="opacity:.45;text-decoration:line-through">${esc(t)}</button>`:`<button class="chip" data-i="${i}">${esc(t)}${q!==null&&q<=2?' · últ. '+q:''}</button>`}).join('')}</div>`:''}
+   ${lista(p.cores).length>1?`<h2 style="margin-top:16px">Escolha a cor</h2><div class="row wrapf" style="gap:8px">${lista(p.cores).map((c,i)=>`<button class="chip" data-c="${i}">${esc(c)}</button>`).join('')}</div>`:''}
    <div class="col" style="margin-top:18px">${esg?'<div class="card" style="text-align:center;font-weight:700;color:#E5786F">Esgotado</div>':`${MIN>1?`<button class="btn" onclick="addSac()">${kaIco('bag')} Adicionar à sacola</button>`:`<button class="btn" onclick="passo('compra')">Comprar agora</button>`}${MIN>1?'':`<button class="btn sec" onclick="passo('cond')">Pedir condicional</button>`}`}<button class="btn ghost" onclick="fechar()">${MODO==='loja'?'Continuar comprando':'Voltar para a live'}</button></div>`);galeriaLigar();
-  document.querySelectorAll('#sheet .chip[data-i]').forEach(b=>b.onclick=()=>{sel.tam=tams[+b.dataset.i];document.querySelectorAll('#sheet .chip').forEach(c=>c.classList.toggle('on',c===b))})}
+  document.querySelectorAll('#sheet .chip[data-i]').forEach(b=>b.onclick=()=>{sel.tam=tams[+b.dataset.i];document.querySelectorAll('#sheet .chip[data-i]').forEach(c=>c.classList.toggle('on',c===b))});
+  const cs=lista(p.cores);if(cs.length===1)sel.cor=cs[0];document.querySelectorAll('#sheet .chip[data-c]').forEach(b=>b.onclick=()=>{sel.cor=cs[+b.dataset.c];document.querySelectorAll('#sheet .chip[data-c]').forEach(c=>c.classList.toggle('on',c===b))})}
 function passo(tipo){const tams=sel.p.tamanhos.split(',').filter(t=>t.trim());if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
   sheet(`<div style="font-weight:700;font-size:19px;margin-bottom:4px">${tipo==='cond'?'Pedir condicional':'Seus dados'}</div><div class="note" style="margin-bottom:12px">${esc(sel.p.ref)} · ${esc(sel.p.nome)}${sel.tam?' · tam. '+esc(sel.tam):''} · ${kaMoney(sel.p.valor)}</div>
    <div class="col"><div><label class="lbl" for="cNome">Seu nome</label><input class="inp" id="cNome" value="${esc(EU.nome||'')}" autocomplete="name"></div>
@@ -333,9 +347,9 @@ let MIN=1,SAC=[];const SK=()=>'kshop_sac_'+SLUG;
 try{SAC=JSON.parse(localStorage.getItem(SK())||'[]')||[]}catch(e){SAC=[]}
 const sacSalvar=()=>{try{localStorage.setItem(SK(),JSON.stringify(SAC))}catch(e){}};
 const sacTot=()=>SAC.reduce((a,x)=>a+(+x.valor||0),0);
-function addSac(){const p=sel.p,tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
- const ja=SAC.filter(x=>x.id===p.id&&x.tam===sel.tam).length,q=qtd(p,sel.tam);if(q!==null&&ja>=q)return toast('Não tem mais desse tamanho no estoque');
- SAC.push({id:p.id,ref:p.ref,nome:p.nome,valor:p.valor,tam:sel.tam});sacSalvar();fechar();sacBar();
+function addSac(){const p=sel.p,tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');if(lista(p.cores).length>1&&!sel.cor)return toast('Escolha a cor');
+ const ja=SAC.filter(x=>x.id===p.id&&String(x.tam).split(' · ')[0]===sel.tam).length,q=qtd(p,sel.tam);if(q!==null&&ja>=q)return toast('Não tem mais desse tamanho no estoque');
+ SAC.push({id:p.id,ref:p.ref,nome:p.nome,valor:p.valor,tam:sel.tam+(sel.cor?' · '+sel.cor:'')});sacSalvar();fechar();sacBar();
  const f=MIN-SAC.length;toast(f>0?`Na sacola: ${SAC.length} · faltam ${f} para fechar`:`Na sacola: ${SAC.length} peças ✓ pode finalizar`)}
 function sacBar(){let b=document.getElementById('sacbar');if(!b){b=document.createElement('button');b.id='sacbar';b.onclick=verSac;
   b.style.cssText='position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;border:0;border-radius:16px;padding:14px 16px;font:700 15px inherit;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px #0006;cursor:pointer';document.body.appendChild(b)}
@@ -419,7 +433,7 @@ setInterval(async()=>{if(document.hidden)return;try{const t=await (await fetch('
 let VIDS=[];const mmss=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const vPecas=v=>(v.pecas||[]).map(x=>({t:+x.t||0,p:P.find(p=>p.id==x.p)})).filter(x=>x.p).sort((a,b)=>a.t-b.t);
 async function carregarVids(){try{VIDS=(await kaRpc('shop_videos_v',{p_slug:SLUG},{noAuth:true}))||[]}catch(e){VIDS=[]}VIDS=VIDS.filter(v=>vPecas(v).length);
-  if(VIDS.length)render(false);const q=+new URLSearchParams(location.search).get('v');if(q&&VIDS.find(v=>v.id===q))verVid(q)}
+  if(VIDS.length)render(false);const q=+new URLSearchParams(location.search).get('v');if(q&&VIDS.find(v=>v.id===q))verVid(q);if(new URLSearchParams(location.search).has('reels')&&!$('reels'))reels(0)}
 function vidsHtml(){if(!VIDS.length)return '';return `<h2>Vídeos das peças</h2><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px">${VIDS.map(v=>{const ps=vPecas(v);return `<button onclick="verVid(${v.id})" style="flex-shrink:0;width:132px;text-align:left;background:var(--card2);border:0;border-radius:18px;padding:8px;color:inherit;cursor:pointer">
   <div class="vthumb" style="position:relative">${foto(ps[0].p,'')}<span style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:16px">▶</span></span></div>
   <div class="ell" style="font-weight:600;font-size:13px;margin-top:6px">${esc(v.titulo||ps[0].p.nome)}</div><div class="note">${ps.length} peça${ps.length===1?'':'s'}${v.dur?' · '+mmss(v.dur):''}</div></button>`}).join('')}</div>`}
@@ -436,6 +450,29 @@ function verVid(id){const v=VIDS.find(x=>x.id===id);if(!v)return;const ps=vPecas
     document.getElementById('vQuero').onclick=()=>{vv.pause();abrir(p.id)}};
   vv.ontimeupdate=mostra;mostra();
   document.querySelectorAll('#sheet [data-vi]').forEach(b=>b.onclick=()=>{vv.currentTime=ps[+b.dataset.vi].t;vv.play().catch(()=>{});mostra()})}
+/* ---------- vídeos das peças (estilo Reels): um vídeo por peça, um embaixo do outro ---------- */
+const RL=()=>P.filter(p=>p.video);const RS={som:false,io:null,k:0};
+function reelsCard(){const r=RL();if(!r.length)return '';return `<button class="card row" onclick="reels(0)" style="width:100%;margin-top:12px;align-items:center;gap:12px;border:0;color:inherit;text-align:left;cursor:pointer;background:linear-gradient(135deg,#2A1F5C,#1C1C21)"><div style="display:flex">${r.slice(0,3).map((p,i)=>`<div class="rmini" style="margin-left:${i?-16:0}px">${foto(p,'')}</div>`).join('')}</div><div class="sp"><div style="font-weight:700">Vídeos das peças</div><div class="note">${r.length} peça${r.length>1?'s':''} · assista e compre deslizando</div></div><span class="btn sm">▶ Assistir</span></button>`}
+const lista=t=>String(t||'').split(',').map(x=>x.trim()).filter(Boolean);
+function reels(i){const r=RL();if(!r.length)return;reelsFechar();const el=document.createElement('div');el.id='reels';
+  el.innerHTML=`<div class="rtop"><button class="rb" onclick="reelsFechar()" aria-label="Fechar">✕</button><span class="rn" id="rN">1/${r.length}</span><span class="sp"></span><button class="rb" id="rSom" onclick="reelsSom()" aria-label="Som">${RS.som?kaIco('vol'):kaIco('mute')}</button><button class="rb" onclick="reelsGrade()" aria-label="Ver todas as peças">▦</button></div>
+  <div class="rlist" id="rList">${r.map((p,k)=>`<section class="rs" data-k="${k}"><video playsinline muted preload="none" data-src="${esc(p.video)}"${p.foto?` poster="${esc(p.foto)}"`:''}></video><div class="rgr"></div>
+   <div class="rinfo"><div style="font-size:13px;opacity:.85">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px;line-height:1.2">${esc(p.nome)}</div><div class="num" style="font-size:24px">${kaMoney(p.valor)}</div>
+    ${lista(p.cores).length?`<div class="rch">${lista(p.cores).map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}
+    ${lista(p.tamanhos).length?`<div class="rch">${lista(p.tamanhos).map(t=>{const q=qtd(p,t);return `<span${q===0?' style="opacity:.4;text-decoration:line-through"':''}>${esc(t)}</span>`}).join('')}</div>`:''}</div>
+   <button class="btn rq" onclick="abrir(${p.id})">${tot(p)===0?'Ver':'Quero'}</button></section>`).join('')}</div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';const vids=[...el.querySelectorAll('video')];
+  const carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')){v.src=v.dataset.src;v.preload='auto'}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();v.removeAttribute('src');v.load()}};
+  vids.forEach((v,j)=>{v.onended=()=>{const n=el.querySelector(`.rs[data-k="${j+1}"]`);if(n)n.scrollIntoView({behavior:'smooth'});else{v.currentTime=0;v.play().catch(()=>{})}};v.onclick=reelsSom});
+  RS.io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=+e.target.dataset.k;RS.k=k;$('rN').textContent=(k+1)+'/'+r.length;
+    vids.forEach((v,j)=>{if(j===k){carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,j>k&&j<=k+2)}})}),{root:$('rList'),threshold:.6});
+  el.querySelectorAll('.rs').forEach(x=>RS.io.observe(x));RS.k=i;const s0=el.querySelector(`.rs[data-k="${i}"]`);if(s0)s0.scrollIntoView();sacBar();
+  try{history.pushState({reels:1},'')}catch(e){}}
+function reelsFechar(){const el=$('reels');if(!el)return;el.querySelectorAll('video').forEach(v=>v.pause());if(RS.io)RS.io.disconnect();el.remove();document.body.style.overflow=''}
+window.addEventListener('popstate',()=>{if($('reels')){fechar();reelsFechar()}});
+function reelsSom(){RS.som=!RS.som;const el=$('reels');if(!el)return;const v=el.querySelectorAll('video')[RS.k];if(v){v.muted=!RS.som;v.play().catch(()=>{})}$('rSom').innerHTML=RS.som?kaIco('vol'):kaIco('mute')}
+function reelsIr(k){fechar();const s=document.querySelector(`#reels .rs[data-k="${k}"]`);if(s)s.scrollIntoView()}
+function reelsGrade(){const r=RL();sheet(`<div style="font-weight:700;font-size:18px;margin-bottom:12px">Peças em vídeo (${r.length})</div><div class="grid">${r.map((p,k)=>`<button class="it" onclick="reelsIr(${k})">${foto(p)}<div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div>${selo(p)}</button>`).join('')}</div>`)}
 /* ---------- modo loja: a vitrine como loja online (categorias, busca, várias fotos) ---------- */
 let MODO=null,RMODO=null,BUSCA='',CAT='',LIM=24;
 const verMais=n=>n>LIM?`<button class="btn sec full" style="margin-top:14px" onclick="LIM+=24;render(false)">Ver mais ${Math.min(24,n-LIM)} de ${n-LIM}</button>`:'';
@@ -455,7 +492,7 @@ function modoBar(){return `<div class="seg" style="margin-top:12px"><button clas
 function lojaHtml(dica){const cats=[...new Set(P.map(p=>(p.categoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));if(CAT&&!cats.includes(CAT))CAT='';
   const q=nrmB(BUSCA).trim();const L2=P.filter(p=>(!CAT||p.categoria===CAT)&&(!q||nrmB(p.nome+' '+p.ref+' '+(p.descricao||'')+' '+(p.categoria||'')).includes(q)));
   return `${cats.length?`<div class="seg" style="margin-top:10px"><button class="${CAT?'':'on'}" onclick="CAT='';LIM=24;render(false)">Todas</button>${cats.map(c=>`<button class="${CAT===c?'on':''}" onclick="CAT=${esc(JSON.stringify(c))};LIM=24;render(false)">${esc(c)}</button>`).join('')}</div>`:''}
-   ${!q&&!CAT?vidsHtml():''}
+   ${!q&&!CAT?reelsCard()+vidsHtml():''}
    <h2>${CAT?esc(CAT):q?'Resultado da busca':'Todos os produtos'} <span class="note" style="font-weight:500">· ${L2.length}</span></h2>
    ${L2.length?`<div class="grid">${L2.slice(0,LIM).map(p=>{const n=1+((p.fotos||[]).length);return `<button class="it" onclick="abrir(${p.id})"><div style="position:relative">${foto(p)}${n>1?`<span style="position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 6px">${n} fotos</span>`:''}</div><div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div>${selo(p)}</button>`}).join('')}</div>${verMais(L2.length)}`:`<div class="empty">${q?'Nenhuma peça com "'+esc(BUSCA)+'".':'Nenhum produto ainda.'}</div>`}
    ${MIN>1?`<p class="note" style="text-align:center;margin-top:14px">Pedido mínimo: <b>${MIN} peças</b> · pague no cartão, boleto ou cheque</p>`:''}

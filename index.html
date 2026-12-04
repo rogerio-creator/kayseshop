@@ -240,7 +240,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='1.5',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='1.6',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -478,7 +478,7 @@ const V={
    ${on?'':`<button class="btn sec" onclick="avisar('app')">Comunicado: salve o app</button>`}</div>`},
  prods(){const at=P.filter(p=>p.ativo).length,bx=P.filter(p=>p.ativo&&p.estoque&&estTot(p)<=BAIXO);
   return hero(at+' produto'+(at===1?'':'s'),'na vitrine da loja',`<button class="btn w" onclick="formProd()">+ Novo produto</button> <button class="btn wt" onclick="formImp()">${kaIco('file')} Importar planilha</button>`)+
-  (bx.length?`<div class="card" style="border:1px solid #D9A441;margin-bottom:10px"><b style="color:#D9A441">Estoque baixo</b><div class="note" style="margin-top:4px">${bx.map(p=>esc(p.ref)+' '+esc(p.nome)+(estTot(p)?' ('+estTot(p)+')':' (esgotado)')).join(' · ')}</div></div>`:'')+loteCard()+vidsCard()+'<h2>Produtos</h2>'+
+  (bx.length?`<div class="card" style="border:1px solid #D9A441;margin-bottom:10px"><b style="color:#D9A441">Estoque baixo</b><div class="note" style="margin-top:4px">${bx.map(p=>esc(p.ref)+' '+esc(p.nome)+(estTot(p)?' ('+estTot(p)+')':' (esgotado)')).join(' · ')}</div></div>`:'')+loteCard()+vidLoteCard()+vidsCard()+'<h2>Produtos</h2>'+
   (P.length?`<div class="card list">${P.map(p=>`<div class="row">${foto(p,'thumb')}
     <div class="sp"><div class="note">${esc(p.ref)}${p.ativo?'':' · <b>escondido</b>'}</div><div style="font-weight:600" class="ell">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div><div class="note">${p.estoque?'Estoque: ':''}${estTxt(p)}${p.estoque&&estTot(p)===0?' · <b style="color:#E5786F">Esgotado</b>':p.estoque&&estTot(p)<=BAIXO?' · <b style="color:#D9A441">Estoque baixo</b>':''}</div></div>
     <button class="btn sec sm" onclick="formProd(${p.id})">Editar</button></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
@@ -571,6 +571,8 @@ function formProd(id){const p=id?P.find(x=>x.id===id):null;let fotoNova=null;
    <div><div class="lbl">Mais fotos (costas, detalhe, outras cores)</div><div class="row wrapf" id="fMais" style="gap:8px"></div></div>
    <div><label class="lbl" for="fVal">Valor (R$)</label><input class="inp" id="fVal" inputmode="decimal" value="${p?String(p.valor).replace('.',','):''}" placeholder="189,90"></div>
    <div><label class="lbl" for="fTam">Tamanhos (separe por vírgula)</label><input class="inp" id="fTam" value="${esc(p?p.tamanhos:tamPadrao())}"></div>
+   <div><label class="lbl" for="fCor">Cores (separe por vírgula)</label><input class="inp" id="fCor" value="${esc(p?p.cores||'':'')}" placeholder="Preto, Off-white, Verde"></div>
+   <div><div class="lbl">Vídeo da peça</div><div class="card row" style="align-items:center;gap:10px;background:var(--card2)"><div class="sp note" id="fVidT">${p&&p.video?'✓ Tem vídeo. O cliente assiste e compra pelo vídeo.':'Grave a peça mostrando frente, costas e as cores. Até 1 minuto é o ideal.'}</div><label class="btn sec sm filebtn" style="flex-shrink:0">${p&&p.video?'Trocar':'Gravar vídeo'}<input type="file" accept="video/*" id="fVid"></label></div></div>
    <div><div class="lbl">Estoque por tamanho (quantidade)</div><div id="fEst">${estGrid(p?p.tamanhos:tamPadrao(),p&&p.estoque)}</div><div class="note" style="margin-top:6px">Deixe em branco para não controlar o estoque. Pedido baixa sozinho; condicional devolvido ou pedido cancelado volta.</div></div>
    ${p?`<label class="row" style="font-size:15px"><input type="checkbox" id="fAtivo" ${p.ativo?'checked':''} style="width:22px;height:22px"> Mostrar na vitrine</label>`:''}
    <div class="err" id="fErr"></div>
@@ -584,9 +586,13 @@ function formProd(id){const p=id?P.find(x=>x.id===id):null;let fotoNova=null;
     const fi=$('fMaisIn');if(fi)fi.onchange=async e=>{const fs=[...e.target.files].slice(0,6-mais.length);if(!fs.length)return;$('fErr').textContent='Enviando fotos…';
       try{for(const f of fs)mais.push(await fotoUp(f));$('fErr').textContent=''}catch(er){$('fErr').textContent='Não consegui enviar a foto. Tente de novo.'}pintaMais()}};pintaMais();
   $('fFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('fErr').textContent='Enviando foto…';fotoNova=await fotoUp(f);$('fErr').textContent='';$('fPrev').innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${fotoNova}" alt="">`}catch(_){$('fErr').textContent='Não consegui abrir essa foto.'}};
+  let vidNovo=null;$('fVid').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const sv=$('fSalvar');sv.disabled=true;
+    try{$('fVidT').textContent='Preparando o vídeo…';vidNovo=await vidUp(f,x=>{$('fVidT').textContent='Enviando vídeo… '+Math.round(x*100)+'%'});
+      if(!fotoNova&&!(p&&p.foto)){try{fotoNova=await fotoUp(await quadroVid(f));$('fPrev').innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${fotoNova}" alt="">`}catch(_){}}
+      $('fVidT').textContent='✓ Vídeo pronto. Toque em salvar.'}catch(er){vidNovo=null;$('fVidT').textContent=er.message||'Não consegui enviar o vídeo.'}sv.disabled=false};
   $('fSalvar').onclick=async ev=>{const ref=$('fRef').value.trim(),val=parseFloat($('fVal').value.replace(/\./g,'').replace(',','.'));
     if(!ref||!(val>0)){$('fErr').textContent='Preencha referência e valor.';return}
-    const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerEst(),categoria:$('fCat').value.trim(),descricao:$('fDesc').value.trim(),fotos:mais};if(fotoNova)b.foto=fotoNova;if(p)b.ativo=$('fAtivo').checked;
+    const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerEst(),categoria:$('fCat').value.trim(),descricao:$('fDesc').value.trim(),fotos:mais,cores:$('fCor').value.trim()};if(fotoNova)b.foto=fotoNova;if(vidNovo)b.video=vidNovo;if(p)b.ativo=$('fAtivo').checked;
     ev.target.disabled=true;try{if(p){const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0])}else{b.loja_id=ME.id;const r=await kaPost('shop_produtos',b);P.unshift(r[0])}fechar();render();toast(p?'Produto salvo':'Produto cadastrado')}catch(e){$('fErr').textContent=e.message;ev.target.disabled=false}};
   if(p)$('fDel').onclick=async()=>{if($('fDel').dataset.ok!=='1'){$('fDel').dataset.ok='1';$('fDel').textContent='Toque de novo para excluir';return}
     try{await kaDel('shop_produtos?id=eq.'+p.id);P=P.filter(x=>x.id!==p.id);if(ME.destaque==p.id)await salvarLoja({destaque:''});fechar();render()}catch(e){$('fErr').textContent=e.message}};
@@ -747,6 +753,30 @@ async function logoUp(file){let fonte=file,marca='';
   const logo=await subirArq(await new Promise(r=>c.toBlob(r,'image/png')),'png','image/png');return {logo,marca}}
 async function trocarLogo(inp){const f=inp.files[0];inp.value='';if(!f)return;toast('Enviando logo…');try{const u=await logoUp(f);await salvarLoja(u);render();toast(u.marca?'Logo salva (vetor, qualidade máxima)':'Logo salva')}catch(e){toast('Não consegui enviar a logo. Tente de novo.')}}
 async function tirarLogo(){try{await salvarLoja({logo:'',marca:''});render();toast('Logo tirada')}catch(e){toast(e.message)}}
+
+/* vídeo da peça: um vídeo por peça (o cliente assiste em sequência, estilo Reels, e compra pelo vídeo) */
+function duracao(f){return new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(isFinite(v.duration)?v.duration:60);v.onerror=()=>r(60);v.src=URL.createObjectURL(f)})}
+async function vidUp(f,onp){let b=f;
+  if(f.size>VMAX-512*1024){if(!window.MediaRecorder)throw new Error('Vídeo grande demais (máx. 50 MB).');b=await comprimir(f,await duracao(f),()=>{});if(b.size>VMAX)throw new Error('Vídeo grande demais. Grave até 2 minutos.')}
+  await kaRefresh();const tipo=(b.type||'video/mp4').split(';')[0];const ext=/webm/.test(tipo)?'webm':/quicktime/.test(tipo)?'mov':'mp4';const path=ME.id+'/p'+Date.now()+Math.random().toString(36).slice(2,5)+'.'+ext;
+  await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',KA_URL+'/storage/v1/object/shop_videos/'+path);x.setRequestHeader('Authorization','Bearer '+KA.s.access_token);x.setRequestHeader('apikey',KA_KEY);x.setRequestHeader('Content-Type',tipo);
+    x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};x.onload=()=>x.status<300?res():rej(new Error('Falha no envio ('+x.status+')'));x.onerror=()=>rej(new Error('Sem conexão. Tente de novo.'));x.send(b)});
+  return KA_URL+'/storage/v1/object/public/shop_videos/'+path}
+function quadroVid(f){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);
+  v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||2)/3)};v.onseeked=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>b?res(b):rej(new Error('quadro')),'image/jpeg',.85)};v.onerror=rej})}
+function vidLoteCard(){const n=P.filter(p=>p.video).length;return `<div class="card row" style="margin-top:12px;align-items:center;gap:12px"><div class="sp"><div style="font-weight:600">Vídeos das peças${n?` · ${n} com vídeo`:''}</div><div class="note">Um vídeo por peça. Selecione vários de uma vez: o nome do arquivo é a referência (<b>CJ-001.mp4</b>). Ou grave direto na peça, em Editar.</div></div><label class="btn sec sm filebtn" style="flex-shrink:0">Escolher vídeos<input type="file" accept="video/*" multiple onchange="vidsLote(this)"></label></div>`}
+function vidsLote(inp){const files=[...inp.files];inp.value='';if(!files.length)return;const mp=new Map(P.map(p=>[nrmRef(p.ref),p]));const ok=[],sem=[];
+  for(const f of files){const p=mp.get(nrmRef(f.name.replace(/\.[^.]+$/,'')));if(p)ok.push({f,p});else sem.push(f.name)}
+  sheet(`<div style="font-weight:700;font-size:18px;margin-bottom:6px">Vídeos em lote</div>
+   <div style="font-weight:600">${ok.length} vídeo${ok.length===1?'':'s'} com referência cadastrada</div>
+   <div class="note" style="max-height:200px;overflow:auto;margin-top:6px">${ok.map(x=>`<div>${esc(x.p.ref)} · ${esc(x.p.nome)}${x.p.video?' (troca o atual)':''}</div>`).join('')}</div>
+   ${sem.length?`<div class="note" style="margin-top:10px;color:#EB5A50">${sem.length} sem referência cadastrada (não vão subir):</div><div class="note" style="max-height:120px;overflow:auto">${sem.map(esc).join('<br>')}</div>`:''}
+   <p class="note">Deixe a tela ligada até terminar. Peça sem foto ganha a foto tirada do próprio vídeo.</p>
+   <div class="err" id="vlErr"></div><button class="btn" id="vlOk" style="width:100%;margin-top:8px" ${ok.length?'':'disabled'}>Subir ${ok.length} vídeo${ok.length===1?'':'s'}</button>`);
+  $('vlOk').onclick=async ev=>{const b=ev.target;b.disabled=true;let i=0,erros=0;
+    for(const x of ok){i++;try{const u=await vidUp(x.f,pr=>{b.textContent=`Enviando ${i} de ${ok.length}… ${Math.round(pr*100)}%`});const novo={video:u};
+      if(!x.p.foto){try{novo.foto=await fotoUp(await quadroVid(x.f))}catch(_){}}const r=await kaPatch('shop_produtos?id=eq.'+x.p.id,novo);Object.assign(x.p,r[0]||novo)}catch(e){erros++}}
+    fechar();render();toast(erros?`Pronto, mas ${erros} vídeo(s) deram erro`:`Pronto: ${ok.length} vídeos na vitrine`)}}
 /* fotos em lote: o nome do arquivo é a referência (CJ-001.jpg principal, CJ-001-2.jpg extra) */
 function loteCard(){return `<div class="card row" style="margin-top:12px;align-items:center;gap:12px"><div class="sp"><div style="font-weight:600">Fotos em lote</div><div class="note">Selecione todas as fotos de uma vez. O nome do arquivo é a referência: <b>CJ-001.jpg</b> vira a foto principal e <b>CJ-001-2.jpg</b>, <b>CJ-001-3.jpg</b> as fotos extras.</div></div><label class="btn sec sm filebtn" style="flex-shrink:0">Escolher fotos<input type="file" accept="image/*" multiple onchange="fotosLote(this)"></label></div>`}
 const nrmRef=s=>String(s).trim().toUpperCase().replace(/\s+/g,' ');
