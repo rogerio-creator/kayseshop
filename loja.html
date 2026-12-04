@@ -266,7 +266,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='3.3',PRENDE=()=>false;
+const KV='3.4',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -330,10 +330,7 @@ function render(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';const lojaM=M
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   const LIS=String(L.lista_live||'').split(',').map(Number).filter(Boolean).map(id=>P.find(p=>p.id===id)).filter(Boolean),cur=d||LIS[0];
   const resto=lojaM?lojaHtml(dica):`${cur?`<div class="pin" onclick="abrir(${cur.id})" style="cursor:pointer">${foto(cur,'thumb')}<div class="sp"><div class="note">${esc(cur.ref)} · ${d?'mostrando agora':'primeira peça da live'}</div><div style="font-weight:600">${esc(cur.nome)}</div><div class="num" style="font-size:18px">${kaMoney(cur.valor)}</div>${lista(cur.cores).length||lista(cur.tamanhos).length?`<div class="note" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${[lista(cur.tamanhos).join(' · '),lista(cur.cores).join(', ')].filter(Boolean).map(esc).join(' — ')}</div>`:''}${selo(cur)}</div><button class="btn sm">${tot(cur)===0?'Ver':'Quero'}</button></div>`:''}
-    ${dica?`<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:flex-start"><div class="sp"><div style="font-weight:600">Salve a ${esc(L.nome)} no seu celular</div><div class="note" style="margin-top:4px">${ios?'Toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.':'Toque no menu <b>⋮</b> do navegador e depois em <b>Adicionar à tela inicial</b>.'} Nas próximas lives é só abrir o ícone.</div></div><button class="btn ghost sm" aria-label="Fechar aviso" onclick="try{localStorage.setItem('kshop_dica_'+SLUG,'1')}catch(e){};this.parentNode.remove()">✕</button></div>`:''}${reelsCard()}${vidsHtml()}<h2>Produtos da loja</h2>
-    ${P.length?`<div class="grid">${P.slice(0,LIM).map(p=>`<button class="it" onclick="abrir(${p.id})">${foto(p)}<div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div>${selo(p)}</button>`).join('')}</div>${verMais(P.length)}`:'<div class="empty">Nenhum produto ainda.</div>'}
-    ${L.whatsapp?`<a class="btn wa full" style="margin-top:18px" target="_blank" rel="noopener" href="${esc(kaWa(L.whatsapp,'Olá! Vim pela live da '+L.nome+'.'))}">Falar com a loja no WhatsApp</a>`:''}
-    <p class="note" style="text-align:center;margin-top:16px">Vitrine feita com KAYSE SHOP</p>`;
+    ${cur?'':'<div class="note" style="text-align:center;padding:14px 0">A loja vai mostrar as peças aqui durante a live.</div>'}`;
   assistir(app&&!lojaM);
   if($('resto')&&!video&&RMODO===MODO){$('resto').innerHTML=resto;lvAlto();return}RMODO=MODO;aplicaMarca();
   const logoC=L.marca?`<img src="${esc(L.marca)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain;filter:brightness(0) invert(1)">`:L.logo&&LOGOB?`<img src="${esc(LOGOB)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain">`:`<b style="font-size:17px">${esc(L.nome)}</b>`;
