@@ -247,7 +247,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='2.4',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='2.5',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -488,7 +488,7 @@ const V={
   (P.length?`<div class="card list">${P.map(p=>`<div class="row">${foto(p,'thumb')}
     <div class="sp"><div class="note">${esc(p.ref)}${p.ativo?'':' · <b>escondido</b>'}</div><div style="font-weight:600" class="ell">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div><div class="note">${p.estoque?'Estoque: ':''}${estTxt(p)}${p.estoque&&estTot(p)===0?' · <b style="color:#E5786F">Esgotado</b>':p.estoque&&estTot(p)<=BAIXO?' · <b style="color:#D9A441">Estoque baixo</b>':''}</div></div>
     <button class="btn sec sm" onclick="formProd(${p.id})">Editar</button></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
- peds(){const nnL=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
+ peds(){jsPdfLib().catch(()=>{});const nnL=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
   const nn=pedGrupos(nnL),todos=pedGrupos(PED),lista=pedFiltro==='novos'?nn:todos;
   return hero(kaMoney(tot).replace(/,(\d\d)$/,'<small>,$1</small>'),'vendido hoje (pedidos pagos) · '+nn.length+' pedido'+(nn.length===1?'':'s')+' novo'+(nn.length===1?'':'s'))+
   `<div class="seg"><button class="${pedFiltro==='novos'?'on':''}" onclick="pedFiltro='novos';render()">Novos (${nn.length})</button><button class="${pedFiltro==='todos'?'on':''}" onclick="pedFiltro='todos';render()">Todos (${todos.length})</button></div>
@@ -504,6 +504,7 @@ const V={
     ${o.forma_pag?`<div class="note">Pagamento: <b>${({cartao:kaIco('card')+' Cartão',boleto:kaIco('file')+' Boleto',cheque:kaIco('cheque')+' Cheque'})[o.forma_pag]||esc(o.forma_pag)}</b></div>`:''}
     ${det}
     <div class="row wrapf"><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(kaWa(o.cliente_wpp,'Olá, '+o.cliente_nome.split(' ')[0]+'! Aqui é da '+ME.nome+', sobre o seu pedido de '+g.length+' peça'+(g.length===1?'':'s')+' ('+kaMoney(total)+').'))}">WhatsApp</a>
+    <button class="btn wa sm" onclick="encaminharPed('${ids}',this)">${kaIco('file')} Encaminhar PDF</button>
     ${st==='novo'&&o.tipo==='compra'?`<button class="btn ok sm" onclick="statusGrupo('${ids}','pago')">Recebi o pagamento</button>`:''}
     ${st==='novo'||st==='pago'?`<button class="btn sec sm" onclick="statusGrupo('${ids}','entregue')">Entregue</button>`:''}
     ${o.tipo==='cond'&&(st==='novo'||st==='entregue')?`<button class="btn sec sm" onclick="statusGrupo('${ids}','devolvido')">Devolveu</button>`:''}
@@ -605,6 +606,30 @@ function pedAbre(k){PEDAB.has(k)?PEDAB.delete(k):PEDAB.add(k);render()}
 async function statusGrupo(ids,s){if(s==='cancelado'&&!confirm('Cancelar o pedido inteiro? As peças voltam para o estoque.'))return;const ok={pago:['novo'],entregue:['novo','pago'],devolvido:['novo','entregue'],cancelado:['novo','pago','cond']}[s]||[];
   const alvo=String(ids).split(',').map(Number).filter(id=>{const o=PED.find(x=>x.id===id);return o&&(ok.includes(o.status)||(s==='cancelado'&&!['cancelado','entregue','devolvido','expirado'].includes(o.status)))});if(!alvo.length)return;
   try{await kaPatch('shop_pedidos?id=in.('+alvo.join(',')+')',{status:s});alvo.forEach(id=>{const o=PED.find(x=>x.id===id);if(o)o.status=s});render();if(s==='cancelado'||s==='devolvido'||s==='entregue'){await carregar();render();if(s!=='entregue')toast('Peças voltaram para o estoque')}}catch(e){toast(e.message)}}
+/* PDF do pedido + encaminhar (WhatsApp pelo compartilhar do celular) */
+function jsPdfLib(){return window.jspdf?Promise.resolve(window.jspdf):new Promise((ok,er)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>ok(window.jspdf);sc.onerror=()=>er(new Error('Sem internet para gerar o PDF'));document.head.appendChild(sc)})}
+async function pedPdf(g){const {jsPDF}=await jsPdfLib();const d=new jsPDF({unit:'mm',format:'a4'}),o=g[0],W=210,M=14;let y=18;
+  const vivos=g.filter(x=>!['cancelado','devolvido','expirado'].includes(x.status)),its=new Map();
+  for(const x of vivos){const k=x.ref+'|'+x.tamanho;if(!its.has(k))its.set(k,{x,n:0});its.get(k).n++}
+  const fp=({cartao:'Cartão',boleto:'Boleto',cheque:'Cheque'})[o.forma_pag]||o.forma_pag||'',dt=new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  d.setFont('helvetica','bold');d.setFontSize(18);d.text(String(ME.nome||'Loja'),M,y);d.setFontSize(10);d.setFont('helvetica','normal');d.setTextColor(120);d.text('KAYSE SHOP · Pedido de atacado',W-M,y,{align:'right'});y+=10;
+  d.setTextColor(0);d.setFontSize(11);
+  [['Cliente',o.cliente_nome],['WhatsApp',o.cliente_wpp],['Dados',o.endereco],['Data',dt],['Pagamento',fp]].forEach(([a,b])=>{if(!b)return;d.setFont('helvetica','bold');d.text(a+':',M,y);d.setFont('helvetica','normal');d.text(d.splitTextToSize(String(b),W-M*2-28),M+28,y);y+=6.5});
+  y+=3;const cx=[M,M+20,M+90,M+103,M+139,M+161,W-M],RA=[0,0,0,0,1,1,1];
+  d.setFillColor(108,76,241);d.rect(M,y-5,W-M*2,8,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(10);
+  ['Ref','Peça','Tam.','Cor','Qtd','Unit.','Total'].forEach((h,i)=>d.text(h,RA[i]?cx[i]-1:cx[i]+1,y,RA[i]?{align:'right'}:{}));y+=8;d.setTextColor(0);d.setFont('helvetica','normal');
+  let tq=0,tv=0;for(const {x,n} of its.values()){if(y>275){d.addPage();y=18}const t=String(x.tamanho||'único').split(' · ');const v=n*(+x.valor);tq+=n;tv+=v;
+    d.text(String(x.ref),cx[0]+1,y);d.text(d.splitTextToSize(String(x.produto),68)[0],cx[1]+1,y);d.text(t[0],cx[2]+1,y);d.text(d.splitTextToSize(t.slice(1).join(' · ')||'-',26)[0],cx[3]+1,y);d.text(String(n),cx[4]-1,y,{align:'right'});d.text(kaMoney(x.valor).replace('R$ ',''),cx[5]-1,y,{align:'right'});d.text(kaMoney(v),cx[6]-1,y,{align:'right'});
+    d.setDrawColor(225);d.line(M,y+2.5,W-M,y+2.5);y+=7.5}
+  y+=3;d.setFont('helvetica','bold');d.setFontSize(13);d.text(tq+' peça'+(tq===1?'':'s'),M,y);d.text('Total '+kaMoney(tv),W-M,y,{align:'right'});
+  d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(130);d.text('Pedido feito pelo app KAYSE SHOP.',M,290);
+  return {blob:d.output('blob'),nome:('Pedido '+o.cliente_nome.split(' ')[0]+' '+dt.slice(0,5).replace('/','-')).replace(/[^\wÀ-ú -]/g,'')+'.pdf',tq,tv}}
+async function encaminharPed(ids,btn){const g=String(ids).split(',').map(Number).map(id=>PED.find(x=>x.id===id)).filter(Boolean);if(!g.length)return;const o=g[0];
+  const t0=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.textContent='Gerando PDF…'}
+  try{const {blob,nome,tq,tv}=await pedPdf(g);const f=new File([blob],nome,{type:'application/pdf'}),txt='Pedido de '+o.cliente_nome+' · '+tq+' peças · '+kaMoney(tv);
+    let foi=false;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nome,text:txt});foi=true}catch(e){if(e.name==='AbortError')foi=true}}
+    if(!foi){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();toast('PDF baixado. Anexe no WhatsApp.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}}
+  catch(e){toast(e.message||'Não deu para gerar o PDF')}finally{if(btn){btn.disabled=false;btn.innerHTML=t0}}}
 async function statusPed(id,s){try{await kaPatch('shop_pedidos?id=eq.'+id,{status:s});const o=PED.find(x=>x.id===id);if(o)o.status=s;render();if(s==='cancelado'||s==='devolvido'||s==='entregue'){await carregar();render();if(s!=='entregue')toast('Peça voltou para o estoque')}}catch(e){toast(e.message)}}
 
 function formProd(id){const p=id?P.find(x=>x.id===id):null;let fotoNova=null;
