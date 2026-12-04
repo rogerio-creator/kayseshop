@@ -245,7 +245,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='1.6',PRENDE=()=>false;
+const KV='1.7',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){$('sheet').innerHTML='<button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:30px;right:28px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button><div class="grab"></div>'+h;$('sheetBg').classList.add('on')}
 function fechar(){$('sheetBg').classList.remove('on');const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -323,10 +323,11 @@ function abrir(id){const p=P.find(x=>x.id===id);if(!p)return;sel={p,tam:''};
   const tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length===1)sel.tam=tams[0];const esg=tot(p)===0;
   sheet(`${galeria(p)}
    <div class="note" style="margin-top:12px">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px">${esc(p.nome)}</div><div class="num" style="font-size:26px;margin-top:2px">${kaMoney(p.valor)}</div>${p.descricao?`<div class="note" style="white-space:pre-line;font-size:14px;margin-top:8px;line-height:1.45">${esc(p.descricao)}</div>`:''}
-   ${tams.length>1?`<h2 style="margin-top:16px">Escolha o tamanho</h2><div class="row wrapf" style="gap:8px">${tams.map((t,i)=>{const q=qtd(p,t);return q===0?`<button class="chip" disabled style="opacity:.45;text-decoration:line-through">${esc(t)}</button>`:`<button class="chip" data-i="${i}">${esc(t)}${q!==null&&q<=2?' · últ. '+q:''}</button>`}).join('')}</div>`:''}
    ${lista(p.cores).length>1?`<h2 style="margin-top:16px">Escolha a cor</h2><div class="row wrapf" style="gap:8px">${lista(p.cores).map((c,i)=>`<button class="chip" data-c="${i}">${esc(c)}</button>`).join('')}</div>`:''}
-   <div class="col" style="margin-top:18px">${esg?'<div class="card" style="text-align:center;font-weight:700;color:#E5786F">Esgotado</div>':`${MIN>1?`<button class="btn" onclick="addSac()">${kaIco('bag')} Adicionar à sacola</button>`:`<button class="btn" onclick="passo('compra')">Comprar agora</button>`}${MIN>1?'':`<button class="btn sec" onclick="passo('cond')">Pedir condicional</button>`}`}<button class="btn ghost" onclick="fechar()">${MODO==='loja'?'Continuar comprando':'Voltar para a live'}</button></div>`);galeriaLigar();
+   ${MIN>1&&!esg?gradeHtml(p,tams):tams.length>1?`<h2 style="margin-top:16px">Escolha o tamanho</h2><div class="row wrapf" style="gap:8px">${tams.map((t,i)=>{const q=qtd(p,t);return q===0?`<button class="chip" disabled style="opacity:.45;text-decoration:line-through">${esc(t)}</button>`:`<button class="chip" data-i="${i}">${esc(t)}${q!==null&&q<=2?' · últ. '+q:''}</button>`}).join('')}</div>`:''}
+   <div class="col" style="margin-top:18px">${esg?'<div class="card" style="text-align:center;font-weight:700;color:#E5786F">Esgotado</div>':`${MIN>1?`<button class="btn" id="addB" onclick="addSac()">${kaIco('bag')} Adicionar à sacola</button>`:`<button class="btn" onclick="passo('compra')">Comprar agora</button>`}${MIN>1?'':`<button class="btn sec" onclick="passo('cond')">Pedir condicional</button>`}`}<button class="btn ghost" onclick="fechar()">${MODO==='loja'?'Continuar comprando':'Voltar para a live'}</button></div>`);galeriaLigar();
   document.querySelectorAll('#sheet .chip[data-i]').forEach(b=>b.onclick=()=>{sel.tam=tams[+b.dataset.i];document.querySelectorAll('#sheet .chip[data-i]').forEach(c=>c.classList.toggle('on',c===b))});
+  if(MIN>1&&!esg)gradeLigar(p,tams);
   const cs=lista(p.cores);if(cs.length===1)sel.cor=cs[0];document.querySelectorAll('#sheet .chip[data-c]').forEach(b=>b.onclick=()=>{sel.cor=cs[+b.dataset.c];document.querySelectorAll('#sheet .chip[data-c]').forEach(c=>c.classList.toggle('on',c===b))})}
 function passo(tipo){const tams=sel.p.tamanhos.split(',').filter(t=>t.trim());if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
   sheet(`<div style="font-weight:700;font-size:19px;margin-bottom:4px">${tipo==='cond'?'Pedir condicional':'Seus dados'}</div><div class="note" style="margin-bottom:12px">${esc(sel.p.ref)} · ${esc(sel.p.nome)}${sel.tam?' · tam. '+esc(sel.tam):''} · ${kaMoney(sel.p.valor)}</div>
@@ -348,7 +349,24 @@ let MIN=1,SAC=[];const SK=()=>'kshop_sac_'+SLUG;
 try{SAC=JSON.parse(localStorage.getItem(SK())||'[]')||[]}catch(e){SAC=[]}
 const sacSalvar=()=>{try{localStorage.setItem(SK(),JSON.stringify(SAC))}catch(e){}};
 const sacTot=()=>SAC.reduce((a,x)=>a+(+x.valor||0),0);
-function addSac(){const p=sel.p,tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');if(lista(p.cores).length>1&&!sel.cor)return toast('Escolha a cor');
+/* atacado: o lojista escolhe quantas peças de cada tamanho de uma vez */
+const qq=(p,t)=>t==='Único'?(p.estoque?tot(p):null):qtd(p,t);
+const naSac=(p,t)=>SAC.filter(x=>x.id===p.id&&String(x.tam).split(' · ')[0]===t).length;
+function gradeHtml(p,tams){const ts=tams.length?tams:['Único'];return `<h2 style="margin-top:16px">Quantas peças de cada tamanho?</h2>
+  <div class="col" style="gap:8px">${ts.map((t,i)=>{const q=qq(p,t),ja=naSac(p,t),liv=q===null?null:Math.max(0,q-ja);return `<div class="card row" style="padding:8px 10px;align-items:center;gap:10px${liv===0?';opacity:.45':''}"><b style="min-width:44px;font-size:17px">${esc(t)}</b><span class="note sp">${liv===0?(q===0?'esgotado':'tudo na sacola'):liv!==null&&liv<=5?'restam '+liv:''}${ja?` · ${ja} na sacola`:''}</span>
+   <button class="btn sec sm" data-qm="${i}" aria-label="Menos ${esc(t)}" style="width:40px;padding:0;font-size:20px" ${liv===0?'disabled':''}>−</button><b class="num" id="qv${i}" style="min-width:26px;text-align:center;font-size:18px">0</b><button class="btn sec sm" data-qp="${i}" aria-label="Mais ${esc(t)}" style="width:40px;padding:0;font-size:20px" ${liv===0?'disabled':''}>+</button></div>`}).join('')}</div>
+  ${ts.length>1?`<button class="btn ghost sm" id="qGrade" style="margin-top:8px">+1 de cada tamanho (grade)</button>`:''}`}
+function gradeLigar(p,tams){const ts=tams.length?tams:['Único'];sel.q=ts.map(()=>0);
+  const livre=i=>{const q=qq(p,ts[i]);return q===null?999:Math.max(0,q-naSac(p,ts[i]))};
+  const pinta=()=>{ts.forEach((t,i)=>{const v=$('qv'+i);if(v)v.textContent=sel.q[i]});const n=sel.q.reduce((a,b)=>a+b,0);const b=$('addB');if(b)b.innerHTML=n?`${kaIco('bag')} Adicionar ${n} peça${n>1?'s':''} · ${kaMoney(n*p.valor)}`:`${kaIco('bag')} Adicionar à sacola`};
+  const muda=(i,d)=>{const nv=sel.q[i]+d;if(nv<0)return;if(nv>livre(i))return toast('Só tem '+livre(i)+' no estoque desse tamanho');sel.q[i]=nv;pinta()};
+  document.querySelectorAll('#sheet [data-qp]').forEach(b=>b.onclick=()=>muda(+b.dataset.qp,1));document.querySelectorAll('#sheet [data-qm]').forEach(b=>b.onclick=()=>muda(+b.dataset.qm,-1));
+  const g=$('qGrade');if(g)g.onclick=()=>{ts.forEach((t,i)=>{if(sel.q[i]<livre(i))sel.q[i]++});pinta()};sel.ts=ts;pinta()}
+function addSac(){const p=sel.p;if(lista(p.cores).length>1&&!sel.cor)return toast('Escolha a cor');
+ if(sel.q){const n=sel.q.reduce((a,b)=>a+b,0);if(!n)return toast('Coloque a quantidade de pelo menos um tamanho');
+  sel.ts.forEach((t,i)=>{for(let k=0;k<sel.q[i];k++)SAC.push({id:p.id,ref:p.ref,nome:p.nome,valor:p.valor,tam:(t==='Único'?'':t)+(sel.cor?(t==='Único'?'':' · ')+sel.cor:'')})});
+  sacSalvar();fechar();sacBar();const f=MIN-SAC.length;return toast(`+${n} na sacola (${SAC.length})${f>0?' · faltam '+f:' ✓ pode finalizar'}`)}
+ const tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
  const ja=SAC.filter(x=>x.id===p.id&&String(x.tam).split(' · ')[0]===sel.tam).length,q=qtd(p,sel.tam);if(q!==null&&ja>=q)return toast('Não tem mais desse tamanho no estoque');
  SAC.push({id:p.id,ref:p.ref,nome:p.nome,valor:p.valor,tam:sel.tam+(sel.cor?' · '+sel.cor:'')});sacSalvar();fechar();sacBar();
  const f=MIN-SAC.length;toast(f>0?`Na sacola: ${SAC.length} · faltam ${f} para fechar`:`Na sacola: ${SAC.length} peças ✓ pode finalizar`)}
@@ -357,15 +375,17 @@ function sacBar(){let b=document.getElementById('sacbar');if(!b){b=document.crea
  if(!SAC.length||MIN<=1&&!SAC.length){b.style.display='none';return}b.style.display='flex';const f=MIN-SAC.length;
  b.style.background=f>0?'#1C1C21':'#6C4CF1';b.style.color=f>0?'#F5F5F7':'#FFFFFF';
  b.innerHTML=`<span>${kaIco('bag')} ${SAC.length} peça${SAC.length>1?'s':''} · ${kaMoney(sacTot())}</span><span>${f>0?'Faltam '+f:'Finalizar pedido ›'}</span>`}
+function sacGrupos(){const m=new Map();SAC.forEach((x,i)=>{const k=x.id+'|'+x.tam;if(!m.has(k))m.set(k,{x,n:0,i:[]});const g=m.get(k);g.n++;g.i.push(i)});return [...m.values()]}
 function verSac(){const f=MIN-SAC.length;
  sheet(`<div style="font-weight:700;font-size:19px">Sua sacola</div><div class="note" style="margin-bottom:10px">Pedido mínimo da ${esc(L.nome)}: <b>${MIN} peças</b>${f>0?` · faltam <b>${f}</b>`:''}</div>
-  <div class="col" style="gap:6px">${SAC.map((x,i)=>`<div class="card row" style="padding:10px 12px;align-items:center"><div class="sp"><div style="font-weight:600">${esc(x.ref)} · ${esc(x.nome)}</div><div class="note">${x.tam?'tam. '+esc(x.tam)+' · ':''}${kaMoney(x.valor)}</div></div><button class="btn ghost sm" data-rm="${i}" aria-label="Tirar">✕</button></div>`).join('')}</div>
+  <div class="col" style="gap:6px">${sacGrupos().map(g=>`<div class="card row" style="padding:10px 12px;align-items:center;gap:8px"><div class="sp"><div style="font-weight:600">${esc(g.x.ref)} · ${esc(g.x.nome)}</div><div class="note">${g.x.tam?'tam. '+esc(g.x.tam)+' · ':''}${g.n}× ${kaMoney(g.x.valor)} = ${kaMoney(g.n*g.x.valor)}</div></div><button class="btn sec sm" data-rm="${g.i[g.i.length-1]}" aria-label="Tirar uma" style="width:36px;padding:0;font-size:18px">−</button><b class="num" style="min-width:22px;text-align:center">${g.n}</b><button class="btn sec sm" data-mais="${g.i[0]}" aria-label="Mais uma" style="width:36px;padding:0;font-size:18px">+</button></div>`).join('')}</div>
   <div class="row" style="justify-content:space-between;margin:12px 0;font-weight:700"><span>Total</span><span class="num">${kaMoney(sacTot())}</span></div>
   ${f>0?`<button class="btn full" onclick="fechar()">Continuar escolhendo (faltam ${f})</button>`:`<div class="col"><div><label class="lbl" for="sNome">Seu nome / loja</label><input class="inp" id="sNome" value="${esc(EU.nome||'')}" autocomplete="name"></div>
    <div><label class="lbl" for="sWpp">WhatsApp</label><input class="inp" id="sWpp" inputmode="tel" value="${esc(EU.wpp||'')}" autocomplete="tel" placeholder="(44) 9 9999-0000"></div>
    <div><div class="lbl">Forma de pagamento</div><div class="row wrapf" id="sPag" style="gap:8px">${[['cartao',kaIco('card')+' Cartão'],['boleto',kaIco('file')+' Boleto'],['cheque',kaIco('cheque')+' Cheque']].map(([v,t])=>`<button class="btn ${EU.pag===v?'':'sec'} sm" data-pag="${v}">${t}</button>`).join('')}</div><div class="bands" aria-label="Cartões aceitos">${kaBands()}</div></div>
    <div class="err" id="sErr"></div><button class="btn" id="sOk">Enviar pedido (${SAC.length} peças)</button><button class="btn ghost" onclick="fechar()">Continuar escolhendo</button></div>`}`);
  document.querySelectorAll('#sheet [data-rm]').forEach(b=>b.onclick=()=>{SAC.splice(+b.dataset.rm,1);sacSalvar();sacBar();SAC.length?verSac():fechar()});
+ document.querySelectorAll('#sheet [data-mais]').forEach(b=>b.onclick=()=>{const x=SAC[+b.dataset.mais],p=P.find(y=>y.id===x.id),t=String(x.tam).split(' · ')[0],q=p?qtd(p,t):null;if(q!==null&&p&&naSac(p,t)>=q)return toast('Não tem mais desse tamanho no estoque');SAC.push({...x});sacSalvar();sacBar();verSac()});
  document.querySelectorAll('#sheet [data-pag]').forEach(b=>b.onclick=()=>{PAG=b.dataset.pag;document.querySelectorAll('#sheet [data-pag]').forEach(x=>x.classList.toggle('sec',x!==b))});PAG=EU.pag||'';
  const ok=$('sOk');if(ok)ok.onclick=enviarSac}
 let PAG='';const PAGN={cartao:'Cartão',boleto:'Boleto',cheque:'Cheque'};
