@@ -266,7 +266,7 @@ const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='4.0',PRENDE=()=>false;
+const KV='4.1',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -366,7 +366,7 @@ async function confirmar(tipo){const nome=$('cNome').value.trim(),wpp=$('cWpp').
     EU={nome,wpp,end:end||EU.end||''};try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
     const zap=L.whatsapp?kaWa(L.whatsapp,`Olá! Fiz ${tipo==='cond'?'um pedido de condicional':'uma compra'} pela live:\n${sel.p.ref} · ${sel.p.nome}${sel.tam?' · tam. '+sel.tam:''} · ${kaMoney(sel.p.valor)}\nNome: ${nome}\nPedido nº ${id}`):'';
     if(tipo==='cond'){atualizar();return sheet(`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><div style="font-weight:700;font-size:19px;margin:12px 0 6px">Condicional enviada!</div><p class="note" style="font-size:14px">A ${esc(L.nome)} vai te chamar no WhatsApp para combinar a entrega.</p>
-      ${zap?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`)}
+      ${zap?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`)}
     if(L.pag_online)pagarOnline(id,wpp,sel.p.valor,zap);else pagar(id,zap);atualizar()}catch(e){$('cErr').textContent=e.message;b.disabled=false;if(/esgot/i.test(e.message))atualizar()}}
 
 /* ---- sacola com pedido mínimo (atacado) ---- */
@@ -429,11 +429,11 @@ async function enviarSac(){const nome=$('sNome').value.trim(),wpp=$('sWpp').valu
  sheet(`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div>
   <div style="font-weight:700;font-size:19px;margin:12px 0 6px">${ok.length?'Pedido enviado!':'Não deu certo'}</div>
   <p class="note" style="font-size:14px">${ok.length?`${ok.length} peças · ${kaMoney(total)}. Pagamento: <b>${PAGN[PAG]}</b>. A ${esc(L.nome)} vai confirmar com você ${PAG==='cartao'?'o pagamento':'o '+PAGN[PAG].toLowerCase()} e a entrega.`:''}${falhou.length?`<br><b style="color:#E5786F">${falhou.length} peça${falhou.length>1?'s':''} não ${falhou.length>1?'entraram':'entrou'} (esgotou) e ${falhou.length>1?'continuam':'continua'} na sacola.</b>`:''}</p>
-  ${PAG==='cartao'&&ok.length&&L.link_cartao?`<a class="btn full" style="margin-bottom:10px" href="${esc(L.link_cartao)}" target="_blank" rel="noopener">${kaIco('card')} Pagar com cartão</a>`:''}${zap&&ok.length?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`)}
+  ${PAG==='cartao'&&ok.length&&L.link_cartao?`<a class="btn full" style="margin-bottom:10px" href="${esc(L.link_cartao)}" target="_blank" rel="noopener">${kaIco('card')} Pagar com cartão</a>`:''}${zap&&ok.length?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`)}
 (async()=>{try{MIN=+(await kaRpc('shop_min',{p_slug:SLUG},{noAuth:true}))||1}catch(e){}sacBar()})();
 /* pagamento online (InfinitePay): link do gateway, o pedido vira PAGO sozinho */
 const PO={t:null};
-const ok=(t,s,extra)=>`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><div style="font-weight:700;font-size:19px;margin:12px 0 6px">${t}</div><p class="note" style="font-size:14px">${s}</p>${extra||''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">Voltar para a live</button></div>`;
+const ok=(t,s,extra)=>`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><div style="font-weight:700;font-size:19px;margin:12px 0 6px">${t}</div><p class="note" style="font-size:14px">${s}</p>${extra||''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`;
 function pagoOk(id,zap){clearInterval(PO.t);PO.t=null;try{localStorage.removeItem('kshop_po')}catch(e){}
   sheet(ok('Pagamento confirmado!',`Pedido nº ${id}. A ${esc(L.nome)} já recebeu e vai combinar a entrega com você.`,zap?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Falar com a loja no WhatsApp</a>`:''));atualizar()}
 function acompanhar(id,wpp,zap){clearInterval(PO.t);try{localStorage.setItem('kshop_po',JSON.stringify({id,wpp,slug:SLUG}))}catch(e){}
@@ -448,7 +448,7 @@ async function pagarOnline(id,wpp,valor,zap){
      <div class="col"><a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener">Pagar agora (Pix ou cartão)</a>
      <div class="card note" id="pst" style="text-align:center">Aguardando o pagamento… a confirmação aparece aqui sozinha.</div>
      <p class="note" style="margin:0">O pagamento abre numa nova aba do InfinitePay. A live continua aqui.</p>
-     <button class="btn ghost" onclick="fechar()">Voltar para a live</button></div>`);
+     <button class="btn ghost" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`);
     acompanhar(id,wpp,zap)}
   catch(e){sheet(`<div style="font-weight:700;font-size:19px">Pagamento · ${kaMoney(valor)}</div><div class="err" style="margin:8px 0">${esc(e.message)}</div>
      <div class="col"><button class="btn" id="poTenta">Tentar de novo</button><button class="btn sec" id="poOutra">Outras formas de pagar</button></div>`);
@@ -468,7 +468,7 @@ function pagar(id,zap){const temPix=L.pix_chave&&L.pix_nome&&L.pix_cidade,code=t
    ${L.link_cartao?`<a class="btn" href="${esc(L.link_cartao)}" target="_blank" rel="noopener">Pagar com cartão${L.prov?' ('+esc(L.prov)+')':''}</a>`:''}
    ${!temPix&&!L.link_cartao?'<div class="card note">A loja vai te mandar a forma de pagamento pelo WhatsApp.</div>':''}
    ${zap?`<a class="btn wa" target="_blank" rel="noopener" href="${esc(zap+encodeURIComponent('\nJá paguei, segue o comprovante.'))}">Já paguei: mandar comprovante</a>`:''}
-   <button class="btn ghost" onclick="fechar();toast('Pedido enviado para a loja')">Voltar para a live</button></div>`);
+   <button class="btn ghost" onclick="fechar();toast('Pedido enviado para a loja')">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`);
   if(temPix){kaQr($('qr'),code);$('cp').onclick=e=>kaCopy(code,e.target,'Copiado! Cole no app do banco')}}
 inicio();
 
