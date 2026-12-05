@@ -174,6 +174,7 @@ html.lvbody,html.lvbody body{overflow:hidden;height:100%;overscroll-behavior:non
 html.lvfull .stage.live{position:fixed!important;inset:0!important;max-height:none!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;z-index:60}html.lvfull #tabs{display:none}.lvtc .a2,html.lvfull .lvtc .a1{display:none}html.lvfull .lvtc .a2{display:inline}html.lvfull .stage.live .lbar{top:calc(10px + env(safe-area-inset-top))}
 .vgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.vgal button{position:relative;aspect-ratio:9/16;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;color:#fff;text-align:left}.vgal img,.vgal .noimg{width:100%;height:100%;object-fit:cover;display:block}.vgal .vi{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:12px;line-height:1.25}.vgal .vp{position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.55);border-radius:8px;padding:1px 5px}
 .vgal .vlap{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;background:#6C4CF1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}.vgal .vlap svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.noscroll,html.noscroll body{overflow:hidden}
 </style>
 </head>
 <body>
@@ -249,12 +250,12 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.4',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.5',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
-function sheet(h){$('sheet').innerHTML='<button class="sheet-x" aria-label="Fechar" onclick="fechar()">✕</button><div class="grab"></div>'+h;$('sheet').style.transform='';$('sheetBg').classList.add('on')}
+function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<button class="sheet-x" aria-label="Fechar" onclick="fechar()">✕</button><div class="grab"></div>'+h;$('sheet').style.transform='';$('sheetBg').classList.add('on')}
 /* puxar para baixo fecha a janela */
 (()=>{let y0=null,dy=0;const sh=$('sheet');
   sh.addEventListener('touchstart',e=>{y0=sh.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
@@ -301,7 +302,7 @@ function formImp(){IMP=null;sheet(`<div style="font-weight:700;font-size:18px;ma
     const p=ex.get(x.ref.toLowerCase());if(p){await kaPatch('shop_produtos?id=eq.'+p.id,b);u++;ev.target.textContent='Atualizando… '+u}else novos.push(Object.assign({loja_id:ME.id,ref:x.ref,nome:x.nome||x.ref},b))}
    for(let i=0;i<novos.length;i+=200){await kaPost('shop_produtos',novos.slice(i,i+200));n=Math.min(novos.length,i+200);ev.target.textContent='Cadastrando… '+n}
    await carregar();fechar();toast(`Pronto: ${n} novos e ${u} atualizados`)}catch(er){$('iErr').textContent=er.message;ev.target.disabled=false;ev.target.textContent='Importar'}}}
-function fechar(){$('sheetBg').classList.remove('on')}
+function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on')}
 $('sheetBg').onclick=e=>{if(e.target.id==='sheetBg')fechar()};
 const vitrine=()=>KA_BASE+'loja.html?l='+encodeURIComponent(ME.slug||'');
 const tamPadrao=()=>ME&&ME.tipo==='otica'?'Único':'P,M,G,GG';
@@ -371,7 +372,7 @@ async function filmar(){if(!navigator.mediaDevices||!window.RTCPeerConnection)re
   if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!LV.avisoApp){LV.avisoApp=true;return sheet(`<div style="font-weight:700;font-size:19px">Abra a live pelo Safari</div><p class="note" style="font-size:14px">Você abriu pelo ícone separado do Safari. Nesse modo o iPhone corta o microfone quando você vai para o WhatsApp, e o cliente fica sem som.</p><p class="note" style="font-size:14px">Toque abaixo: o app abre no <b>Safari</b>, já pronto para a live com som.</p><a class="btn full" href="${'x-safari-'+KA_BASE}">Abrir no Safari</a><button class="btn sec full" style="margin-top:10px" onclick="kaCopy(KA_BASE,this,'Link copiado: cole no Safari')">Copiar link (se não abrir)</button><button class="btn ghost full" style="margin-top:10px" onclick="fechar();filmar()">Filmar assim mesmo</button>`)}
   try{LV.stream=await pegarCam()}catch(e){return toast('Libere a câmera e o microfone para filmar.')}
   micOk();
-  try{if(!ME.ao_vivo||ME.live_url!=='app')await salvarLoja({ao_vivo:true,live_url:'app'})}catch(e){LV.stream.getTracks().forEach(t=>t.stop());LV.stream=null;return toast(e.message)}
+  try{if(!ME.ao_vivo||ME.live_url!=='app')await salvarLoja({ao_vivo:true,live_url:'app'});kaRpc('shop_live_ping',{}).catch(()=>{})}catch(e){LV.stream.getTracks().forEach(t=>t.stop());LV.stream=null;return toast(e.message)}
   LV.canal=kaCanal('live-'+ME.slug,(ev,p)=>{
     if(ev==='oi'&&p.id)conectar(p.id);
     else if(p.to!=='loja'||!LV.peers[p.id])return;
@@ -418,6 +419,8 @@ window.addEventListener('pagehide',()=>{if(LV.canal)LV.canal.send('fim',{})});
 
 function tempo(d){const x=Math.max(0,Math.floor((Date.now()-d)/1000)),h=Math.floor(x/3600),m=Math.floor(x%3600/60),z=n=>String(n).padStart(2,'0');return (h?h+':':'')+z(m)+':'+z(x%60)}
 setInterval(()=>{const e=document.getElementById('tmr');if(e&&ME&&ME.ao_vivo_desde)e.textContent=tempo(new Date(ME.ao_vivo_desde))},1000);
+setInterval(()=>{if(!ME||!ME.ao_vivo||ME.live_url!=='app')return;if(LV.stream){if(!document.hidden)kaRpc('shop_live_ping',{}).catch(()=>{});return}
+  const vel=x=>!x||Date.now()-Date.parse(x)>180000;kaGet('shop_lojas?id=eq.'+ME.id+'&select=ao_vivo,live_url,live_ping,ao_vivo_desde').then(r=>{const f=r&&r[0];if(f&&f.ao_vivo&&f.live_url==='app'&&vel(f.live_ping)&&vel(f.ao_vivo_desde)&&!LV.stream)return salvarLoja({ao_vivo:false}).then(()=>render())}).catch(()=>{})},60000);
 async function contarOnline(){if(!ME||!ME.ao_vivo){ONLINE=0;return}try{const n=await kaRpc('shop_online_n',{});if(n!==ONLINE){ONLINE=n;if(tab==='live')render()}}catch(e){}}
 async function abrir(){$('gate').hidden=true;$('app').hidden=false;$('tabs').hidden=false;render();await carregar();setInterval(()=>{if(!document.hidden)carregarPedidos()},8000);contarOnline();setInterval(()=>{if(!document.hidden&&tab==='live'&&!LV.stream)contarOnline()},6000)}
 async function carregar(){lerMin();try{const [p,c]=await Promise.all([kaGet('shop_produtos?loja_id=eq.'+ME.id+'&select=*&order=id.desc'),kaGet('shop_clientes?loja_id=eq.'+ME.id+'&select=*&order=nome.asc')]);P=p;CLI=c}catch(e){toast(e.message)}kaGet('shop_pag_config?loja_id=eq.'+ME.id+'&gateway=eq.infinitepay&select=ativo,conta,chave_fim,expira_min').then(r=>{PAG=r[0]||null;if(tab==='loja')render()}).catch(()=>{});await carregarPedidos();render();carregarVids()}
@@ -639,8 +642,8 @@ async function salvarPag(chave){const b=$('pOk');if(b)b.disabled=true;if($('pErr
 function apagarChave(){if(confirm('Apagar a chave da API do InfinitePay?'))salvarPag('-')}
 const PEDAB=new Set();function pedChave(o){return 'p'+o.id}
 /* um pedido = mesma cliente, peças enviadas juntas (menos de 2 min entre uma e outra) */
-function pedGrupos(l){const v=[...l].sort((a,b)=>new Date(b.criado)-new Date(a.criado)),G=[];let g=null,ant=null;
-  for(const o of v){const w=o.cliente_wpp||o.cliente_nome;if(g&&ant&&w===(ant.cliente_wpp||ant.cliente_nome)&&o.tipo===ant.tipo&&Math.abs(new Date(ant.criado)-new Date(o.criado))<120000)g.push(o);else{g=[o];G.push(g)}ant=o}return G}
+function pedGrupos(l){const byG=new Map();const v=[...l].filter(o=>{if(!o.grupo)return true;const k=o.grupo;if(!byG.has(k))byG.set(k,[]);byG.get(k).push(o);return false}).sort((a,b)=>new Date(b.criado)-new Date(a.criado)),G=[...byG.values()];let g=null,ant=null;
+  for(const o of v){const w=o.cliente_wpp||o.cliente_nome;if(g&&ant&&w===(ant.cliente_wpp||ant.cliente_nome)&&o.tipo===ant.tipo&&Math.abs(new Date(ant.criado)-new Date(o.criado))<120000)g.push(o);else{g=[o];G.push(g)}ant=o}const T=x=>Math.max(...x.map(o=>Date.parse(o.criado)));return G.sort((a,b)=>T(b)-T(a))}
 function pedAbre(k){PEDAB.has(k)?PEDAB.delete(k):PEDAB.add(k);render()}
 async function statusGrupo(ids,s){if(s==='cancelado'&&!confirm('Cancelar o pedido inteiro? As peças voltam para o estoque.'))return;const ok={pago:['novo'],entregue:['novo','pago'],devolvido:['novo','entregue'],cancelado:['novo','pago','cond']}[s]||[];
   const alvo=String(ids).split(',').map(Number).filter(id=>{const o=PED.find(x=>x.id===id);return o&&(ok.includes(o.status)||(s==='cancelado'&&!['cancelado','entregue','devolvido','expirado'].includes(o.status)))});if(!alvo.length)return;
