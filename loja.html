@@ -420,9 +420,14 @@ function wppOk(w){let d=String(w||'').replace(/\D/g,'');if((d.length===12||d.len
 let PAG='';const PAGN={cartao:'Cartão',boleto:'Boleto',cheque:'Cheque'};
 async function enviarSac(){const nome=$('sNome').value.trim().slice(0,80),wpp=$('sWpp').value.trim(),b=$('sOk');$('sErr').textContent='';
  if(!nome||!wppOk(wpp))return $('sErr').textContent='Coloque seu nome e WhatsApp com DDD.';if(!PAG)return $('sErr').textContent='Escolha a forma de pagamento.';b.disabled=true;
- const ok=[],falhou=[];for(const x of SAC.slice()){b.textContent=`Enviando… ${ok.length+falhou.length+1}/${SAC.length}`;
+ const ok=[],falhou=[];const pEnd=[EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · ');
+  /* v3.6: envia a sacola inteira de uma vez (tudo ou nada). Se o banco ainda não tem a função nova, usa o jeito antigo. */
+  let novo=false;try{b.textContent='Enviando…';const r=await kaRpc('shop_pedir_sacola',{p_slug:SLUG,p_itens:SAC.map(x=>({id:x.id,tam:x.tam||''})),p_nome:nome,p_wpp:wpp,p_end:pEnd,p_forma:PAG},{noAuth:true});
+    const ids=(r&&r.ids)||[];if(r&&Array.isArray(r.ids)){SAC.forEach((x,i)=>{if(ids[i])ok.push(Object.assign({nid:ids[i]},x))});novo=true}}
+  catch(e){if(!(e.status===404||/could not find|does not exist|PGRST202/i.test(e.message))){b.disabled=false;b.textContent=`Enviar pedido (${SAC.length} peças)`;$('sErr').textContent=e.message;if(/esgot/i.test(e.message))atualizar();return}}
+  if(!novo)for(const x of SAC.slice()){b.textContent=`Enviando… ${ok.length+falhou.length+1}/${SAC.length}`;
   try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:x.id,p_tamanho:x.tam,p_tipo:'compra',p_nome:nome,p_wpp:wpp,p_end:[EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · ')},{noAuth:true});ok.push(Object.assign({nid:id},x))}catch(e){falhou.push(Object.assign({err:e.message},x))}}
- if(ok.length)try{await kaRpc('shop_pedido_forma',{p_ids:ok.map(x=>x.nid),p_wpp:wpp,p_forma:PAG},{noAuth:true})}catch(e){}
+ if(ok.length&&!novo)try{await kaRpc('shop_pedido_forma',{p_ids:ok.map(x=>x.nid),p_wpp:wpp,p_forma:PAG},{noAuth:true})}catch(e){}
  EU=Object.assign(EU||{},{nome,wpp,pag:PAG});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
  SAC=falhou.map(({err,...x})=>x);sacSalvar();sacBar();atualizar();
  const total=ok.reduce((a,x)=>a+(+x.valor||0),0);
