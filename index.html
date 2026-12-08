@@ -212,6 +212,27 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .nvp{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px}
 .nvp img{width:44px;height:56px;border-radius:8px;object-fit:cover}
 .nvprev{position:absolute;top:calc(68px + env(safe-area-inset-top));left:12px;z-index:3;background:rgba(0,0,0,.6);border-radius:20px;padding:6px 12px;font-size:12px;color:#fff}
+
+/* v3.10: filmando = tela cheia em pé, peças e busca por cima do vídeo */
+html.lvcam .stage.live{position:fixed!important;inset:0!important;max-height:none!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;z-index:60}
+html.lvcam #tabs{display:none}
+html.lvcam .stage.live .lbar{top:calc(10px + env(safe-area-inset-top))}
+html.lvcam .lvtc{display:none}
+html.lvcam .stage .feed{bottom:auto;top:calc(96px + env(safe-area-inset-top))}
+html.lvcam .stats{position:fixed;top:calc(58px + env(safe-area-inset-top));left:10px;right:10px;z-index:61;display:flex;flex-wrap:wrap;gap:6px;background:none;padding:0;margin:0;border-radius:0}
+html.lvcam .stats>div{background:rgba(0,0,0,.5);border-radius:14px;padding:5px 9px;display:flex;gap:5px;align-items:center}
+html.lvcam .stats span{font-size:12px;color:#ddd}html.lvcam .stats b{font-size:12px;margin:0}
+.lvov{position:fixed;left:0;right:0;bottom:0;z-index:61;padding:24px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.8) 30%)}
+html.lvcam #lvres{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html.lvcam #lvres::-webkit-scrollbar{display:none}
+html.lvcam #lvres>.row{flex:none;background:rgba(0,0,0,.55);border-radius:14px;padding:6px 8px!important;border:0!important;gap:8px!important}
+html.lvcam #lvres>.row>div:first-child{width:38px!important;height:48px!important}
+html.lvcam #lvres>.row .sp{max-width:110px}html.lvcam #lvres>.row .sp>div:first-child{font-size:15px!important}
+html.lvcam #lvres>.row .btn{min-width:0!important}
+html.lvcam #lvres .empty{color:#eee;background:rgba(0,0,0,.5);border-radius:12px;padding:10px;font-size:13px;margin:0}
+html.lvcam #lvbox>.row:first-child{border-bottom:0!important}
+html.lvcam #lvbox>.row:first-child button{padding:8px 4px 4px!important;font-size:13px!important;text-shadow:0 1px 4px #000}
+html.lvcam #lvq{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
 </style>
 </head>
 <body>
@@ -606,10 +627,11 @@ async function salvarYt(){const v=$('yt').value.trim();if(v&&!kaYt(v))return toa
 async function salvarProx(){try{await salvarLoja({proxima:$('prox').value.trim()});render();toast('Salvo')}catch(e){toast(e.message)}}
 
 /* aba Live: vídeo, números e botões ficam parados; só a lista de peças (e o resto) rola embaixo */
-function lvLayout(st0){const v=$('view');v.classList.remove('lvfix');v.style.height='';document.documentElement.classList.remove('lvbody');if(tab!=='live')return;
+function lvLayout(st0){const v=$('view');v.classList.remove('lvfix');v.style.height='';document.documentElement.classList.remove('lvbody','lvcam');if(tab!=='live')return;
   const h=[...v.children].find(e=>e.tagName==='H2'&&/Peças da live/.test(e.textContent));if(!h)return;const sc=document.createElement('div');sc.className='lvscroll';
   const bx=$('lvbox'),rs=$('lvres');const mv=[];for(let n=(bx||h).nextElementSibling;n;n=n.nextElementSibling)mv.push(n);if(rs)sc.appendChild(rs);mv.forEach(e=>sc.appendChild(e));v.appendChild(sc);v.classList.add('lvfix');document.documentElement.classList.add('lvbody');window.scrollTo(0,0);
-  const t=$('tabs'),alto=()=>{v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'};alto();sc.scrollTop=st0||0}
+  const t=$('tabs'),alto=()=>{v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'};alto();sc.scrollTop=st0||0
+  if(LV.stream){document.documentElement.classList.add('lvcam');const ov=document.createElement('div');ov.className='lvov';const rs=$('lvres'),b2=$('lvbox');if(rs)ov.appendChild(rs);if(b2)ov.appendChild(b2);v.appendChild(ov)}}
 addEventListener('resize',()=>{const v=$('view');if(v&&v.classList.contains('lvfix')){const t=$('tabs');v.style.height=Math.max(260,innerHeight-v.getBoundingClientRect().top-(t&&!t.hidden?t.offsetHeight+18:0))+'px'}});
 /* live: a vendedora busca a peça pela referência, monta a lista da live e toca em Mostrar quando for falar dela */
 let LVT='busca',LVQ='';
