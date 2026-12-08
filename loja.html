@@ -539,10 +539,12 @@ function reels(i){const r=RL();if(!r.length)return;reelsFechar();const el=docume
   const carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')&&!v._vc){v._vc=1;vcUrl(v.dataset.src).then(u=>{v._vc=0;if(!document.body.contains(v)){if(u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.preload='auto';if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}})}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();vcSolta(v);v.removeAttribute('src');v.load()}};
   vids.forEach((v,j)=>{v.onended=()=>{if($('sheetBg').classList.contains('on')){v.currentTime=0;v.play().catch(()=>{});return}const n=el.querySelector(`.rs[data-k="${j+1}"]`);if(n)n.scrollIntoView({behavior:'smooth'});else{v.currentTime=0;v.play().catch(()=>{})}};v.onclick=reelsSom});
   RS.io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=+e.target.dataset.k;RS.k=k;$('rN').textContent=(k+1)+'/'+r.length;
-    vids.forEach((v,j)=>{if(j===k){carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,j>k&&j<=k+2)}})}),{root:$('rList'),threshold:.6});
+    vids.forEach((v,j)=>{if(j===k){carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,false)}});
+    /* v3.8: só baixa o próximo vídeo depois de 3 s assistindo o atual (não paga vídeo que ninguém vê) */
+    clearTimeout(RS.pt);RS.pt=setTimeout(()=>{if(RS.k===k&&document.getElementById('reels'))carrega(k+1,true)},3000)}),{root:$('rList'),threshold:.6});
   el.querySelectorAll('.rs').forEach(x=>RS.io.observe(x));RS.k=i;const s0=el.querySelector(`.rs[data-k="${i}"]`);if(s0)s0.scrollIntoView();sacBar();bnav();
   try{history.pushState({reels:1},'')}catch(e){}}
-function reelsFechar(){const el=$('reels');if(!el)return;el.querySelectorAll('video').forEach(v=>{v.pause();vcSolta(v)});if(RS.io)RS.io.disconnect();el.remove();document.body.style.overflow='';bnav()}
+function reelsFechar(){clearTimeout(RS.pt);const el=$('reels');if(!el)return;el.querySelectorAll('video').forEach(v=>{v.pause();vcSolta(v)});if(RS.io)RS.io.disconnect();el.remove();document.body.style.overflow='';bnav()}
 window.addEventListener('popstate',()=>{if($('reels')){fechar();reelsFechar()}});
 function reelsSom(){RS.som=!RS.som;const el=$('reels');if(!el)return;const v=el.querySelectorAll('video')[RS.k];if(v){v.muted=!RS.som;v.play().catch(()=>{})}$('rSom').innerHTML=RS.som?kaIco('vol'):kaIco('mute')}
 function reelsIr(k){fechar();const s=document.querySelector(`#reels .rs[data-k="${k}"]`);if(s)s.scrollIntoView()}
