@@ -159,6 +159,25 @@ a{color:#8C85FF}
 
 #reels{position:fixed;inset:0;z-index:30;background:#000}
 .rlist{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#novChip{padding:12px 16px 0}
+.novb{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#fff;padding:0;cursor:pointer}
+.novb:disabled{cursor:default}
+.novr{display:block;width:64px;height:64px;border-radius:50%;padding:3px;background:#2C2C33;box-sizing:border-box}
+.novb.on .novr{background:conic-gradient(#6C4CF1,#E0457B,#6C4CF1)}
+.novi{display:flex;width:100%;height:100%;border-radius:50%;background:#fff;border:3px solid #000;box-sizing:border-box;overflow:hidden;align-items:center;justify-content:center;color:#111;font-weight:800;font-size:14px}
+.novi img{width:100%;height:100%;object-fit:contain}
+.novl{font-size:12px}
+#novV{position:fixed;inset:0;z-index:90;background:#000;color:#fff}
+#novV video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.nvbars{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.nvbars i{flex:1;height:3px;border-radius:2px;background:#ffffff55;overflow:hidden}.nvbars i.on{background:#fff}.nvbars b{display:block;height:100%;width:0;background:#fff}
+.nvh{position:absolute;top:calc(20px + env(safe-area-inset-top));left:12px;right:6px;display:flex;align-items:center;gap:8px;z-index:3}
+.nvh span{color:#ddd;font-size:12px}.nvh button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+.nvm{width:32px;height:32px;border-radius:50%;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#111;font-size:10px;font-weight:800;flex:none}.nvm img{width:100%;height:100%;object-fit:contain}
+.nvz{position:absolute;top:80px;bottom:110px;width:35%;z-index:2}
+.nvleg{position:absolute;left:16px;right:16px;bottom:110px;z-index:3;font-weight:700;font-size:18px;text-shadow:0 1px 6px #000}
+.nvp{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px}
+.nvp img{width:44px;height:56px;border-radius:8px;object-fit:cover}
 .rtap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;border:0;border-radius:30px;background:rgba(0,0,0,.65);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:48px;cursor:pointer}
 .rs{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 .rs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -492,11 +511,34 @@ setInterval(async()=>{if(document.hidden)return;try{const t=await (await fetch('
 /* ---------- vídeos das peças: o cliente assiste e pede pelo vídeo ---------- */
 let VIDS=[];const mmss=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const vPecas=v=>(v.pecas||[]).map(x=>({t:+x.t||0,p:P.find(p=>p.id==x.p)})).filter(x=>x.p).sort((a,b)=>a.t-b.t);
-async function carregarVids(){try{VIDS=(await kaRpc('shop_videos_v',{p_slug:SLUG},{noAuth:true}))||[]}catch(e){VIDS=[]}VIDS=VIDS.filter(v=>vPecas(v).length);
+async function carregarVids(){try{VIDS=(await kaRpc('shop_videos_v',{p_slug:SLUG},{noAuth:true}))||[]}catch(e){VIDS=[]}{const z=novSepara(VIDS);NOV=z[0];VIDS=z[1]}novChip();VIDS=VIDS.filter(v=>vPecas(v).length);
   if(VIDS.length)render(false);const q=+new URLSearchParams(location.search).get('v');if(q&&VIDS.find(v=>v.id===q))verVid(q);if(new URLSearchParams(location.search).has('reels')&&!$('reels'))reels(0);const pp=+new URLSearchParams(location.search).get('p');if(pp&&!$('reels')){const k=RL().findIndex(x=>x.id===pp);if(k>=0){MODO='vid';render();reels(k)}else if(P.find(x=>x.id===pp))abrir(pp)}}
 function vidsHtml(){if(!VIDS.length)return '';return `<h2>Vídeos das peças</h2><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px">${VIDS.map(v=>{const ps=vPecas(v);return `<button onclick="verVid(${v.id})" style="flex-shrink:0;width:132px;text-align:left;background:var(--card2);border:0;border-radius:18px;padding:8px;color:inherit;cursor:pointer">
   <div class="vthumb" style="position:relative">${foto(ps[0].p,'')}<span style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:16px">▶</span></span></div>
   <div class="ell" style="font-weight:600;font-size:13px;margin-top:6px">${esc(v.titulo||ps[0].p.nome)}</div><div class="note">${ps.length} peça${ps.length===1?'':'s'}${v.dur?' · '+mmss(v.dur):''}</div></button>`}).join('')}</div>`}
+/* v3.9: Novidades (vídeo que some em 24 h) na bolinha do logo da vitrine */
+let NOV=[];const NOVRE=/^\[novidade:(\d+)\]\s*/;
+function novSepara(arr){const now=Date.now(),n=[],r=[];for(const v of arr||[]){const m=NOVRE.exec(v.titulo||'');if(m){if(+m[1]>now)n.push(Object.assign({},v,{exp:+m[1],leg:(v.titulo||'').replace(NOVRE,'')}))}else r.push(v)}return [n.sort((a,b)=>a.exp-b.exp),r]}
+function novImg(){const i=(typeof LOGOB!=='undefined'&&LOGOB)||(L&&L.logo)||'';return i?`<img src="${esc(i)}" alt="">`:esc(((L&&L.nome)||'?').slice(0,2).toUpperCase())}
+function novChip(){const vw=$('view');if(!vw)return;let c=document.getElementById('novChip');
+  if(!L||vw.classList.contains('lvfix')){if(c)c.remove();return}
+  const tem=NOV.length>0;if(!c){c=document.createElement('div');c.id='novChip'}if(vw.firstChild!==c)vw.prepend(c);
+  c.innerHTML=`<button class="novb${tem?' on':''}" ${tem?'onclick="novAbrir(0)"':'disabled'} aria-label="${tem?'Ver novidades':'Logo da loja'}"><span class="novr"><span class="novi">${novImg()}</span></span>${tem?'<span class="novl">Novidades</span>':''}</button>`}
+const NV={i:0};
+function novAbrir(i){NV.i=i||0;let o=document.getElementById('novV');if(!o){o=document.createElement('div');o.id='novV';document.body.appendChild(o)}document.body.style.overflow='hidden';novMostra()}
+function novFechar(){const o=document.getElementById('novV');if(o){const v=o.querySelector('video');if(v){v.pause();vcSolta(v)}o.remove()}document.body.style.overflow=''}
+function novIr(d){const k=NV.i+d;if(k<0)return;if(k>=NOV.length)return novFechar();NV.i=k;novMostra()}
+function novQuero(id){novFechar();abrir(id)}
+function novMostra(){const o=document.getElementById('novV');if(!o)return;const n=NOV[NV.i];if(!n)return novFechar();const ps=vPecas(n),p=ps[0]&&ps[0].p;
+  const h=Math.max(1,Math.round((Date.now()-(n.exp-864e5))/36e5));const old=o.querySelector('video');if(old){old.pause();vcSolta(old)}
+  o.innerHTML=`<video playsinline></video><div class="nvbars">${NOV.map((x,k)=>`<i class="${k<NV.i?'on':''}"><b id="nvb${k}"></b></i>`).join('')}</div>
+   <div class="nvh"><span class="nvm">${novImg()}</span><b>${esc(L.nome)}</b><span>${h} h</span><button aria-label="Fechar" onclick="novFechar()">✕</button></div>
+   <div class="nvz" style="left:0" onclick="novIr(-1)"></div><div class="nvz" style="right:0" onclick="novIr(1)"></div>
+   ${n.leg?`<div class="nvleg">${esc(n.leg)}</div>`:''}
+   ${p?`<div class="nvp">${foto(p,'thumb')}<div class="sp"><b>${esc(p.nome)}</b><div>${kaMoney(p.valor)}</div></div><button class="btn sm" onclick="novQuero(${p.id})">Quero</button></div>`:''}`;
+  const v=o.querySelector('video');v.ontimeupdate=()=>{const b=document.getElementById('nvb'+NV.i);if(b&&v.duration)b.style.width=(v.currentTime/v.duration*100)+'%'};v.onended=()=>novIr(1);
+  vcUrl(n.url).then(u=>{if(!document.body.contains(v)){if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})})}
+try{new MutationObserver(()=>{const vw=$('view');if(vw&&L&&!vw.classList.contains('lvfix')&&vw.firstChild&&vw.firstChild.id!=='novChip')novChip()}).observe(document.getElementById('view'),{childList:true})}catch(e){}
 /* v3.7: vídeo guardado no celular da cliente (igual Instagram). Baixa 1 vez; depois toca da memória do app, sem custo de entrega. */
 const VC={MAX:400*1024*1024,pend:new Map()};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
