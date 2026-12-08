@@ -176,6 +176,14 @@ html.lvfull .stage.live{position:fixed!important;inset:0!important;max-height:no
 .vgal .vwa{position:absolute;right:40px;bottom:6px;width:28px;height:28px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
 .vgal .vwa svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .vgal .vi{padding-bottom:40px}
+.vgal .vsel{position:absolute;left:6px;top:6px;width:18px;height:18px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vgal .vsel::after{content:'';position:absolute;inset:-10px}
+.vgal .vsel.on{background:#25D366;border-color:#25D366}
+.vgal .vsel svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.vgal button.vs{outline:2px solid #25D366;outline-offset:-2px}
+.vgbar{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;background:#25D366;color:#04210F;border-radius:30px;display:flex;align-items:center;z-index:21;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.vgbar button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:14px 18px;min-height:48px}
+.vgbar .vgb1{flex:1;text-align:left;font-weight:700;font-size:16px}
 .vgal .vlap{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;background:#6C4CF1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}.vgal .vlap svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.noscroll,html.noscroll body{overflow:hidden}
 </style>
@@ -499,7 +507,7 @@ const V={
     <button class="btn sec sm" onclick="formProd(${p.id})">Editar</button></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
  vids(){const vs=P.filter(p=>p.video);
   return hero(vs.length+' vídeo'+(vs.length===1?'':'s'),'no Vídeo Shop da vitrine · um vídeo por peça',`<button class="btn w" onclick="vgPick(1)">● Gravar vídeo</button><button class="btn wt" onclick="vgPick(0)">Subir da galeria</button>`)+
-  (vs.length?`<div class="vgal">${vs.map(p=>`<button onclick="vgVer(${p.id})">${foto(p)}<span class="vp">▶</span><div class="vi" onclick="event.stopPropagation();formProd(${p.id})"><div style="font-weight:800">${esc(p.ref)}</div><div>${kaMoney(p.valor)}</div><span class="vwa" role="button" aria-label="Enviar ${esc(p.ref)} no WhatsApp" onclick="event.stopPropagation();vgZap(${p.id})"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/></svg></span><span class="vlap" aria-label="Editar ${esc(p.ref)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></div></button>`).join('')}</div>`:'<div class="empty">Nenhum vídeo ainda. Toque em <b>● Gravar vídeo</b> e mostre a peça: frente, costas e as cores.</div>')+vidLoteCard()},
+  (vs.length?`<div class="vgal">${vs.map(p=>`<button${VSEL.has(p.id)?' class="vs"':''} onclick="vgVer(${p.id})">${foto(p)}<span class="vp">▶</span><span class="vsel${VSEL.has(p.id)?' on':''}" role="checkbox" aria-checked="${VSEL.has(p.id)}" aria-label="Selecionar ${esc(p.ref)}" onclick="event.stopPropagation();vgSel(${p.id})">${VSEL.has(p.id)?'<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>':''}</span><div class="vi" onclick="event.stopPropagation();formProd(${p.id})"><div style="font-weight:800">${esc(p.ref)}</div><div>${kaMoney(p.valor)}</div><span class="vwa" role="button" aria-label="Enviar ${esc(p.ref)} no WhatsApp" onclick="event.stopPropagation();vgZap(${p.id})"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/></svg></span><span class="vlap" aria-label="Editar ${esc(p.ref)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></div></button>`).join('')}</div>${vgBar(vs)}`:'<div class="empty">Nenhum vídeo ainda. Toque em <b>● Gravar vídeo</b> e mostre a peça: frente, costas e as cores.</div>')+vidLoteCard()},
  peds(){jsPdfLib().catch(()=>{});const nnL=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
   const nn=pedGrupos(nnL),todos=pedGrupos(PED),lista=pedFiltro==='novos'?nn:todos;
   return hero(kaMoney(tot).replace(/,(\d\d)$/,'<small>,$1</small>'),'vendido hoje (pedidos pagos) · '+nn.length+' pedido'+(nn.length===1?'':'s')+' novo'+(nn.length===1?'':'s'))+
@@ -615,6 +623,10 @@ function vgEscolher(f){let q='';
   const falhou=e=>{const er=$('vgErr');if(er){er.style.color='';er.textContent=e.message||'Não consegui enviar o vídeo.'}document.querySelectorAll('#vgL button,#vgNova').forEach(b=>b.disabled=false)};
   const enviar=async p=>{if(!p)return;try{const {url,poster}=await subir();const b={video:url};if(!p.foto&&poster)b.foto=poster;const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0]);fechar();render();toast('Vídeo salvo na '+p.ref+'. Já está no Vídeo Shop.')}catch(e){falhou(e)}};
   $('vgNova').onclick=()=>{const ehRef=/\d/.test(q);fechar();formProd(null,{vidFile:f,ref:ehRef?q.trim().toUpperCase():'',nome:ehRef?'':q.trim()})}}
+const VSEL=new Set();
+function vgSel(id){VSEL.has(id)?VSEL.delete(id):VSEL.add(id);render()}
+function vgBar(vs){const n=vs.filter(p=>VSEL.has(p.id)).length;return n?`<div class="vgbar"><button class="vgb1" onclick="vgZapVarios()">Enviar ${n} vídeo${n===1?'':'s'} no WhatsApp</button><button onclick="VSEL.clear();render()">Limpar</button></div>`:''}
+function vgZapVarios(){const ps=P.filter(p=>p.video&&VSEL.has(p.id));if(!ps.length)return;window.open('https://wa.me/?text='+encodeURIComponent('🎥 Separei essas peças pra você:\n'+ps.map(p=>'• '+p.nome+' ('+p.ref+') · '+kaMoney(p.valor)+'\n'+vgLink(p)).join('\n')),'_blank')}
 function vgZap(id){const p=P.find(x=>x.id===id);if(!p)return;window.open('https://wa.me/?text='+encodeURIComponent('🎥 '+p.nome+' ('+p.ref+') · '+kaMoney(p.valor)+'\nAssista e peça pelo vídeo: '+vgLink(p)),'_blank')}
 function vgVer(id){const p=P.find(x=>x.id===id);if(!p)return;const link=vgLink(p),txt='🎥 '+p.nome+' ('+p.ref+') · '+kaMoney(p.valor)+'\nAssista e peça pelo vídeo: '+link;
   sheet(`<video src="${esc(p.video)}" playsinline controls autoplay style="width:100%;max-height:56vh;background:#000;border-radius:18px;display:block"></video>
