@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAYSE SHOP · Demo vídeo</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Demonstração de um vídeo de peça de roupa com botão de comprar, num app de loja com fundo escuro. Mostra se o vídeo veio da internet ou da memória do celular e quanto custou cada vez. Também chamado de vídeo shop ou compra pelo vídeo.">
+<style>
+:root{color-scheme:dark;--bg:#0d0d10;--card:#17171c;--ink:#fff;--mut:#a3a3ad;--roxo:#6c5cff;--verde:#2fd17a;--amar:#ffb547}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;padding:14px 12px 28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main style="width:100%;max-width:420px">
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top b{letter-spacing:.06em;font-size:15px}.top span{font-size:12px;color:var(--mut)}
+.vid{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:62vh;margin:0 auto}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:12px;top:12px;padding:7px 12px;border-radius:30px;font-size:13px;font-weight:600;background:#000a;backdrop-filter:blur(6px)}
+.tag.net{color:var(--amar)}.tag.cel{color:var(--verde)}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0006;border:0;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.prod{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.prod b{display:block;font-size:17px}.prod span{color:var(--mut);font-size:14px}
+.btn{background:var(--roxo);color:#fff;border:0;border-radius:30px;padding:14px 22px;font-size:16px;font-weight:600;cursor:pointer;min-height:48px}
+.btn.sec{background:#2a2a33}
+</style>
+<div class="top"><b>KAYSE SHOP</b><span>ROGERIO LM · demonstração</span></div>
+<div class="vid">
+  <video id="v" playsinline preload="none" poster="https://fdjlzzncrxfptcptsedd.supabase.co/storage/v1/object/public/shop_fotos/f1d877e5-6028-454e-9646-09022c3c5c57/demo1796349529250r4v.jpg"></video>
+  <div class="tag" id="tag" hidden></div>
+  <button class="play" id="play">▶ Tocar vídeo</button>
+</div>
+<div class="prod">
+  <div><b>Calça jeans mom</b><span>Ref. CJ-101 · R$ 149,90</span></div>
+  <a class="btn" id="comprar" href="loja.html?l=rogerio-lm&amp;p=34" style="text-decoration:none;display:inline-flex;align-items:center">Comprar</a>
+</div>
+
+<style>
+.conta{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:16px}
+.conta h2{font-size:15px;margin-bottom:8px}
+.lin{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #ffffff12;font-size:15px}
+.lin:first-of-type{border-top:0}
+.lin em{font-style:normal;font-weight:600}
+.log{margin-top:10px;font-size:13px;color:var(--mut);max-height:120px;overflow:auto}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<section class="conta">
+  <h2>O que você pagou neste celular</h2>
+  <div class="lin"><span>Vezes assistidas</span><em id="nVez">0</em></div>
+  <div class="lin"><span>Vieram da internet (pago)</span><em id="nNet" style="color:var(--amar)">0</em></div>
+  <div class="lin"><span>Vieram do celular (grátis)</span><em id="nCel" style="color:var(--verde)">0</em></div>
+  <div class="lin"><span>Custo total</span><em id="cus">R$ 0,0000</em></div>
+  <div class="log" id="log"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="btn sec" id="zerar" style="padding:10px 16px;font-size:14px;min-height:44px">Apagar do celular</button>
+  </div>
+  <p class="note">Toque em ▶ várias vezes. Só a 1ª vem da internet; as outras tocam da memória do app. Custo de exemplo: uns R$ 0,002 por vez (este vídeo tem 8 MB, entregue pelo Bunny). O botão Comprar abre a loja de verdade.</p>
+</section>
+
+
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const v=$('v'),CUSTO=0.002,KEY='peca-CJ-101';
+let st={vez:0,net:0,cel:0};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem('demo_st')||'{}'))}catch(e){}
+const salvarSt=()=>{try{localStorage.setItem('demo_st',JSON.stringify(st))}catch(e){}};
+const fmt=n=>'R$ '+n.toFixed(4).replace('.',',');
+function pinta(){$('nVez').textContent=st.vez;$('nNet').textContent=st.net;$('nCel').textContent=st.cel;$('cus').textContent=fmt(st.net*CUSTO)}
+function log(t){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('pt-BR')+' · '+t;$('log').prepend(d)}
+pinta();
+
+function db(){return new Promise((res,rej)=>{const r=indexedDB.open('kshop_videos',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function pegar(k){try{const d=await db();return await new Promise(res=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function guardar(k,b){try{const d=await db();d.transaction('v','readwrite').objectStore('v').put(b,k)}catch(e){}}
+async function apagar(k){try{const d=await db();d.transaction('v','readwrite').objectStore('v').delete(k)}catch(e){}}
+
+let urlAtual=null;
+$('play').onclick=async()=>{
+  $('play').textContent='Carregando…';
+  let blob=await pegar(KEY),veio='cel';
+  if(!blob){veio='net';try{blob=await (await fetch('https://fdjlzzncrxfptcptsedd.supabase.co/storage/v1/object/public/shop_videos/f1d877e5-6028-454e-9646-09022c3c5c57/demo1796349526515yb5.mp4',{cache:'no-store'})).blob();await guardar(KEY,blob)}catch(e){$('play').textContent='Não consegui carregar';return}}
+  if(urlAtual)URL.revokeObjectURL(urlAtual);urlAtual=URL.createObjectURL(blob);v.src=urlAtual;
+  st.vez++;st[veio]++;salvarSt();pinta();
+  const t=$('tag');t.hidden=false;t.className='tag '+veio;
+  t.textContent=veio==='net'?'Veio da internet · '+fmt(CUSTO):'Veio do celular · R$ 0';
+  log(veio==='net'?'baixou da internet (pago)':'tocou da memória do app (grátis)');
+  $('play').style.display='none';
+  try{await v.play()}catch(e){v.controls=true}
+};
+v.onended=()=>{const p=$('play');p.style.display='flex';p.textContent='▶ Ver de novo'};
+
+$('zerar').onclick=async()=>{await apagar(KEY);log('vídeo apagado do celular: o próximo play vem da internet');$('tag').hidden=true};
+
+
+}
+</script>
+</body>
+</html>
