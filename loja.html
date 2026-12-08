@@ -265,6 +265,9 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
 const $=id=>document.getElementById(id),esc=kaEsc;
 const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
 let D=null,L=null,P=[],sel=null,EU={};
+/* v3.8: cliente vinculada à vendedora pelo link (?vd=Nome). Vale a primeira vendedora. */
+const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
+const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
 const KV='4.1',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
@@ -363,7 +366,7 @@ function passo(tipo){const tams=sel.p.tamanhos.split(',').filter(t=>t.trim());if
   $('cOk').onclick=()=>confirmar(tipo)}
 async function confirmar(tipo){const nome=$('cNome').value.trim().slice(0,80),wpp=$('cWpp').value.trim(),end=$('cEnd')?$('cEnd').value.trim():'';const b=$('cOk');$('cErr').textContent='';
   if(!nome)return $('cErr').textContent='Digite seu nome.';if(!wppOk(wpp))return $('cErr').textContent='Digite o WhatsApp com DDD (10 ou 11 números).';b.disabled=true;
-  try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:sel.p.id,p_tamanho:sel.tam,p_tipo:tipo,p_nome:nome,p_wpp:wpp,p_end:end},{noAuth:true});
+  try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:sel.p.id,p_tamanho:sel.tam,p_tipo:tipo,p_nome:nome,p_wpp:wpp,p_end:vdTag(end)},{noAuth:true});
     EU=Object.assign(EU||{},{nome,wpp,end:end||(EU&&EU.end)||''});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
     try{const ps=meusPeds();ps.unshift({t:Date.now(),forma:tipo==='cond'?'Condicional':'Compra',total:+sel.p.valor||0,itens:[{nid:id,ref:sel.p.ref,nome:sel.p.nome,tam:sel.tam||'',valor:sel.p.valor}]});localStorage.setItem('kshop_peds_'+SLUG,JSON.stringify(ps.slice(0,50)))}catch(e){}
     const zap=L.whatsapp?kaWa(L.whatsapp,`Olá! Fiz ${tipo==='cond'?'um pedido de condicional':'uma compra'} pela live:\n${sel.p.ref} · ${sel.p.nome}${sel.tam?' · tam. '+sel.tam:''} · ${kaMoney(sel.p.valor)}\nNome: ${nome}\nPedido nº ${id}`):'';
@@ -422,11 +425,11 @@ async function enviarSac(){const nome=$('sNome').value.trim().slice(0,80),wpp=$(
  if(!nome||!wppOk(wpp))return $('sErr').textContent='Coloque seu nome e WhatsApp com DDD.';if(!PAG)return $('sErr').textContent='Escolha a forma de pagamento.';b.disabled=true;
  const ok=[],falhou=[];const pEnd=[EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · ');
   /* v3.6: envia a sacola inteira de uma vez (tudo ou nada). Se o banco ainda não tem a função nova, usa o jeito antigo. */
-  let novo=false;try{b.textContent='Enviando…';const r=await kaRpc('shop_pedir_sacola',{p_slug:SLUG,p_itens:SAC.map(x=>({id:x.id,tam:x.tam||''})),p_nome:nome,p_wpp:wpp,p_end:pEnd,p_forma:PAG},{noAuth:true});
+  let novo=false;try{b.textContent='Enviando…';const r=await kaRpc('shop_pedir_sacola',{p_slug:SLUG,p_itens:SAC.map(x=>({id:x.id,tam:x.tam||''})),p_nome:nome,p_wpp:wpp,p_end:vdTag(pEnd),p_forma:PAG},{noAuth:true});
     const ids=(r&&r.ids)||[];if(r&&Array.isArray(r.ids)){SAC.forEach((x,i)=>{if(ids[i])ok.push(Object.assign({nid:ids[i]},x))});novo=true}}
   catch(e){if(!(e.status===404||/could not find|does not exist|PGRST202/i.test(e.message))){b.disabled=false;b.textContent=`Enviar pedido (${SAC.length} peças)`;$('sErr').textContent=e.message;if(/esgot/i.test(e.message))atualizar();return}}
   if(!novo)for(const x of SAC.slice()){b.textContent=`Enviando… ${ok.length+falhou.length+1}/${SAC.length}`;
-  try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:x.id,p_tamanho:x.tam,p_tipo:'compra',p_nome:nome,p_wpp:wpp,p_end:[EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · ')},{noAuth:true});ok.push(Object.assign({nid:id},x))}catch(e){falhou.push(Object.assign({err:e.message},x))}}
+  try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:x.id,p_tamanho:x.tam,p_tipo:'compra',p_nome:nome,p_wpp:wpp,p_end:vdTag([EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · '))},{noAuth:true});ok.push(Object.assign({nid:id},x))}catch(e){falhou.push(Object.assign({err:e.message},x))}}
  if(ok.length&&!novo)try{await kaRpc('shop_pedido_forma',{p_ids:ok.map(x=>x.nid),p_wpp:wpp,p_forma:PAG},{noAuth:true})}catch(e){}
  EU=Object.assign(EU||{},{nome,wpp,pag:PAG});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
  SAC=falhou.map(({err,...x})=>x);sacSalvar();sacBar();atualizar();
