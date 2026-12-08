@@ -178,6 +178,7 @@ a{color:#8C85FF}
 .nvleg{position:absolute;left:16px;right:16px;bottom:110px;z-index:3;font-weight:700;font-size:18px;text-shadow:0 1px 6px #000}
 .nvp{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px}
 .nvp img{width:44px;height:56px;border-radius:8px;object-fit:cover}
+.nvbuy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;border:0;border-radius:30px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:48px;white-space:nowrap;cursor:pointer}
 .rtap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;border:0;border-radius:30px;background:rgba(0,0,0,.65);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:48px;cursor:pointer}
 .rs{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 .rs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -529,12 +530,14 @@ function novAbrir(i){NV.i=i||0;let o=document.getElementById('novV');if(!o){o=do
 function novFechar(){const o=document.getElementById('novV');if(o){const v=o.querySelector('video');if(v){v.pause();vcSolta(v)}o.remove()}document.body.style.overflow=''}
 function novIr(d){const k=NV.i+d;if(k<0)return;if(k>=NOV.length)return novFechar();NV.i=k;novMostra()}
 function novQuero(id){novFechar();abrir(id)}
+function novCompleto(id){const k=RL().findIndex(x=>x.id===id);novFechar();if(k>=0)reels(k);else abrir(id)}
 function novMostra(){const o=document.getElementById('novV');if(!o)return;const n=NOV[NV.i];if(!n)return novFechar();const ps=vPecas(n),p=ps[0]&&ps[0].p;
   const h=Math.max(1,Math.round((Date.now()-(n.exp-864e5))/36e5));const old=o.querySelector('video');if(old){old.pause();vcSolta(old)}
   o.innerHTML=`<video playsinline></video><div class="nvbars">${NOV.map((x,k)=>`<i class="${k<NV.i?'on':''}"><b id="nvb${k}"></b></i>`).join('')}</div>
    <div class="nvh"><span class="nvm">${novImg()}</span><b>${esc(L.nome)}</b><span>${h} h</span><button aria-label="Fechar" onclick="novFechar()">✕</button></div>
    <div class="nvz" style="left:0" onclick="novIr(-1)"></div><div class="nvz" style="right:0" onclick="novIr(1)"></div>
    ${n.leg?`<div class="nvleg">${esc(n.leg)}</div>`:''}
+   ${p?`<button class="nvbuy" onclick="novCompleto(${p.id})">🛍 Ver vídeo completo e comprar</button>`:''}
    ${p?`<div class="nvp">${foto(p,'thumb')}<div class="sp"><b>${esc(p.nome)}</b><div>${kaMoney(p.valor)}</div></div><button class="btn sm" onclick="novQuero(${p.id})">Quero</button></div>`:''}`;
   const v=o.querySelector('video');v.ontimeupdate=()=>{const b=document.getElementById('nvb'+NV.i);if(b&&v.duration)b.style.width=(v.currentTime/v.duration*100)+'%'};v.onended=()=>novIr(1);
   vcUrl(n.url).then(u=>{if(!document.body.contains(v)){if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})})}
