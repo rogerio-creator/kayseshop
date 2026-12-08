@@ -503,7 +503,7 @@ const V={
     ...L.map(o=>({t:new Date(o.criado),c:o.status==='pago'||o.status==='entregue'?'#3DBE7A':o.tipo==='cond'?'#D9A441':'#8C85FF',
       h:`<b>${esc(o.cliente_nome.split(' ')[0])}</b> ${o.status==='pago'||o.status==='entregue'?'pagou':o.tipo==='cond'?'pediu condicional':'comprou'} · ${esc(o.produto)} ${esc(o.tamanho)}`}))]
     .sort((x,y)=>y.t-x.t).slice(0,4).reverse();
-  return `<div class="ltop"><span class="brand">KAYSE SHOP</span><span class="sp"></span><button class="pillw2" onclick="go('loja')">${esc(ME.nome||'Minha loja')}</button></div>
+  return `<div class="ltop">${nvTop().replace('class="nvc"','class="nvc" style="margin:0 8px 0 0"')}<span class="brand">KAYSE SHOP</span><span class="sp"></span><button class="pillw2" onclick="go('loja')">${esc(ME.nome||'Minha loja')}</button></div>
   <div class="stage live">${LV.stream?'<div id="lvslot" style="position:absolute;inset:0"></div>':yt?`<iframe src="${yt}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Live"></iframe>`
      :`<div class="ph">${on?'Toque em <b>Filmar</b> para a câmera aparecer aqui e os clientes verem você ao vivo.':'Sua live está fora do ar.<br>Toque em <b>Filmar</b> para entrar ao vivo.'}</div>`}
     <div class="lbar">${on?`<span class="live-badge">AO VIVO</span><span class="chipd" id="tmr">${tempo(ini)}</span><span class="chipd"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${ONLINE}</span>`:'<span class="chipd">Fora do ar</span>'}
