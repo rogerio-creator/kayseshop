@@ -159,6 +159,7 @@ a{color:#8C85FF}
 
 #reels{position:fixed;inset:0;z-index:30;background:#000}
 .rlist{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rtap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;border:0;border-radius:30px;background:rgba(0,0,0,.65);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:48px;cursor:pointer}
 .rs{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 .rs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .rs .rgr{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
@@ -499,17 +500,19 @@ function vidsHtml(){if(!VIDS.length)return '';return `<h2>Vídeos das peças</h2
 /* v3.7: vídeo guardado no celular da cliente (igual Instagram). Baixa 1 vez; depois toca da memória do app, sem custo de entrega. */
 const VC={MAX:400*1024*1024,pend:new Map()};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-function vcDb(){if(VC.db)return VC.db;VC.db=new Promise((res,rej)=>{try{const r=indexedDB.open('kshop_vc',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});VC.db.catch(()=>{VC.db=null});return VC.db}
+function vcDb(){if(VC.db)return VC.db;VC.db=new Promise((res,rej)=>{try{const r=indexedDB.open('kshop_vc',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>{try{db.close()}catch(e){}VC.db=null};res(db)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('bloqueado'))}catch(e){rej(e)}});VC.db.catch(()=>{VC.db=null});return VC.db}
 async function vcGet(k){try{const d=await vcDb();return await new Promise(res=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function vcPut(k,o){try{const d=await vcDb();d.transaction('v','readwrite').objectStore('v').put(o,k)}catch(e){}}
 async function vcPrune(){try{const d=await vcDb();const all=await new Promise(res=>{const out=[];const q=d.transaction('v').objectStore('v').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push({k:c.key,t:c.value.t||0,n:c.value.n||0});c.continue()}else res(out)};q.onerror=()=>res(out)});
   let tot=all.reduce((a,x)=>a+x.n,0);if(tot<=VC.MAX)return;all.sort((a,b)=>a.t-b.t);const tx=d.transaction('v','readwrite').objectStore('v');for(const x of all){if(tot<=VC.MAX*.8)break;tx.delete(x.k);tot-=x.n}}catch(e){}}
 async function vcUrl(url){if(!url||!/^https?:/i.test(url))return url;if(VC.pend.has(url))return VC.pend.get(url);
-  const p=(async()=>{const rec=await vcGet(url);let b=rec&&rec.b;
+  const p=(async()=>{const rec=await Promise.race([vcGet(url),new Promise(r=>setTimeout(()=>r(null),1500))]);let b=rec&&rec.b;
     if(b){vcPut(url,Object.assign(rec,{t:Date.now()}))}
-    else{try{const r=await fetch(url);if(!r.ok)return url;b=await r.blob();await vcPut(url,{b,t:Date.now(),n:b.size});vcPrune()}catch(e){return url}}
+    else{try{const r=await fetch(url);if(!r.ok)return url;b=await r.blob();vcPut(url,{b,t:Date.now(),n:b.size}).then(vcPrune)}catch(e){return url}}
     try{return URL.createObjectURL(b)}catch(e){return url}})();
   VC.pend.set(url,p);try{return await p}finally{VC.pend.delete(url)}}
+const ECO=(()=>{try{const c=navigator.connection;return !!c&&(!!c.saveData||c.type==='cellular'||/(^|-)(2g|3g)$/.test(c.effectiveType||''))}catch(e){return false}})();
+function reelsTap(b){const s=b.closest('.rs');if(!s)return;const v=s.querySelector('video');v._ok=1;b.remove();if(RS.carrega)RS.carrega(+s.dataset.k,true)}
 const vcSolta=v=>{const u=v&&v.getAttribute('src');if(u&&u.startsWith('blob:'))try{URL.revokeObjectURL(u)}catch(e){}};
 function verVid(id){const v=VIDS.find(x=>x.id===id);if(!v)return;const ps=vPecas(v);
   sheet(`<video id="vv" playsinline controls preload="auto" style="width:100%;max-height:58vh;background:#000;border-radius:20px;display:block"></video>
@@ -530,18 +533,18 @@ function reelsCard(){const r=RL();if(!r.length)return '';return `<button class="
 const lista=t=>String(t||'').split(',').map(x=>x.trim()).filter(Boolean);
 function reels(i){const r=RL();if(!r.length)return;reelsFechar();const el=document.createElement('div');el.id='reels';
   el.innerHTML=`<div class="rtop"><button class="rb" onclick="reelsFechar()" aria-label="Fechar">✕</button><span class="rn" id="rN">1/${r.length}</span><span class="sp"></span><button class="rb" id="rSom" onclick="reelsSom()" aria-label="Som">${RS.som?kaIco('vol'):kaIco('mute')}</button><button class="rb" onclick="reelsFechar();modo('vid')" aria-label="Ver todos os vídeos">▦</button></div>
-  <div class="rlist" id="rList">${r.map((p,k)=>`<section class="rs" data-k="${k}"><video playsinline muted preload="none" data-src="${esc(p.video)}"${p.foto?` poster="${esc(p.foto)}"`:''}></video><div class="rgr"></div>
+  <div class="rlist" id="rList">${r.map((p,k)=>`<section class="rs" data-k="${k}"><video playsinline muted preload="none" data-src="${esc(p.video)}"${p.foto?` poster="${esc(p.foto)}"`:''}></video>${ECO?'<button class="rtap" onclick="reelsTap(this)">▶ Toque pra ver</button>':''}<div class="rgr"></div>
    <div class="rinfo"><div style="font-size:13px;opacity:.85">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px;line-height:1.2">${esc(p.nome)}</div><div class="num" style="font-size:24px">${kaMoney(p.valor)}</div>
     ${lista(p.cores).length?`<div class="rch">${lista(p.cores).map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}
     ${lista(p.tamanhos).length?`<div class="rch">${lista(p.tamanhos).map(t=>{const q=qtd(p,t);return `<span${q===0?' style="opacity:.4;text-decoration:line-through"':''}>${esc(t)}</span>`}).join('')}</div>`:''}</div>
    <button class="btn rq" onclick="abrir(${p.id},1)">${tot(p)===0?'Ver':'Quero'}</button></section>`).join('')}</div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';const vids=[...el.querySelectorAll('video')];
-  const carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')&&!v._vc){v._vc=1;vcUrl(v.dataset.src).then(u=>{v._vc=0;if(!document.body.contains(v)){if(u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.preload='auto';if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}})}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();vcSolta(v);v.removeAttribute('src');v.load()}};
+  const carrega=RS.carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')&&!v._vc){v._vc=1;vcUrl(v.dataset.src).then(u=>{v._vc=0;if(!document.body.contains(v)){if(u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.preload='auto';if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}})}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();vcSolta(v);v.removeAttribute('src');v.load()}};
   vids.forEach((v,j)=>{v.onended=()=>{if($('sheetBg').classList.contains('on')){v.currentTime=0;v.play().catch(()=>{});return}const n=el.querySelector(`.rs[data-k="${j+1}"]`);if(n)n.scrollIntoView({behavior:'smooth'});else{v.currentTime=0;v.play().catch(()=>{})}};v.onclick=reelsSom});
   RS.io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=+e.target.dataset.k;RS.k=k;$('rN').textContent=(k+1)+'/'+r.length;
-    vids.forEach((v,j)=>{if(j===k){carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,false)}});
+    vids.forEach((v,j)=>{if(j===k){if(ECO&&!v._ok)return;carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,false)}});
     /* v3.8: só baixa o próximo vídeo depois de 3 s assistindo o atual (não paga vídeo que ninguém vê) */
-    clearTimeout(RS.pt);RS.pt=setTimeout(()=>{if(RS.k===k&&document.getElementById('reels'))carrega(k+1,true)},3000)}),{root:$('rList'),threshold:.6});
+    clearTimeout(RS.pt);if(!ECO)RS.pt=setTimeout(()=>{if(RS.k===k&&document.getElementById('reels'))carrega(k+1,true)},3000)}),{root:$('rList'),threshold:.6});
   el.querySelectorAll('.rs').forEach(x=>RS.io.observe(x));RS.k=i;const s0=el.querySelector(`.rs[data-k="${i}"]`);if(s0)s0.scrollIntoView();sacBar();bnav();
   try{history.pushState({reels:1},'')}catch(e){}}
 function reelsFechar(){clearTimeout(RS.pt);const el=$('reels');if(!el)return;el.querySelectorAll('video').forEach(v=>{v.pause();vcSolta(v)});if(RS.io)RS.io.disconnect();el.remove();document.body.style.overflow='';bnav()}
