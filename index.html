@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<head><script>/* alarme de erro: registra no banco o que quebrar no celular do cliente */(function(){var n=0,U='https://fdjlzzncrxfptcptsedd.supabase.co/rest/v1/shop_erros',K='sb_publishable_sh9h8fFrSIjvx-MGwa9-Bg_QsT-6PQm';function env(m,st){try{m=String(m||'');if(!m||n>=5||/fetch|network|load failed|resizeobserver|script error|aborted|abort/i.test(m))return;n++;var l=(new URLSearchParams(location.search).get('l'))||'';fetch(U,{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pagina:(location.pathname.split('/').pop()||'index.html').slice(0,40),loja:l.slice(0,60),msg:m.slice(0,300),stack:String(st||'').slice(0,1500),ua:navigator.userAgent.slice(0,200),versao:String(window.VER||window.KV||'').slice(0,12)})}).catch(function(){})}catch(x){}}addEventListener('error',function(e){env(e.message,e.error&&e.error.stack)});addEventListener('unhandledrejection',function(e){var r=e.reason;env(r&&r.message||r,r&&r.stack)})})();</script>
 <link rel="icon" href="icon.png?v=5"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png?v=5">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -176,6 +176,7 @@ html.lvfull .stage.live{position:fixed!important;inset:0!important;max-height:no
 .vgal .vwa{position:absolute;right:40px;bottom:6px;width:28px;height:28px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
 .vgal .vwa svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .vgal .vi{padding-bottom:40px}
+.vsel::after,.vwa::after{content:'';position:absolute;inset:-12px}
 .vgal .vsel{position:absolute;left:6px;top:6px;width:18px;height:18px;border-radius:50%;border:1.5px solid #fff;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .vgal .vsel::after{content:'';position:absolute;inset:-10px}
 .vgal .vsel.on{background:#25D366;border-color:#25D366}
@@ -237,6 +238,7 @@ html.lvcam #lvq{background:rgba(255,255,255,.14);border-color:transparent;color:
 .wrap.espw{max-width:1180px}
 .espg{display:block}
 @media (min-width:900px){.espg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}}
+@media (max-height:760px){.lvfix .stats{padding:8px 12px;margin-top:8px;border-radius:16px}.lvfix .stats span{font-size:11px}.lvfix .stats b{font-size:15px}.lvfix .stage.live{max-height:max(185px,calc(100vh - 500px))}}
 </style>
 </head>
 <body>
@@ -312,7 +314,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.16',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.17',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -495,7 +497,7 @@ async function carregarPedidos(){try{const r=await kaGet('shop_pedidos?loja_id=e
 let LMIN=1;
 async function lerMin(){try{LMIN=+(await kaRpc('shop_min',{p_slug:ME.slug},{noAuth:true}))||1}catch(e){}}
 async function salvarMin(b){const v=Math.max(1,Math.min(100,parseInt($('lMin').value)||1));b.disabled=true;try{LMIN=+(await kaRpc('shop_set_min',{p_min:v}))||v;toast('Pedido mínimo: '+LMIN+' peça'+(LMIN>1?'s':''))}catch(e){toast(e.message)}b.disabled=false}
-async function salvarLoja(d){ME=await kaRpc('shop_salvar',{d});return ME}
+async function salvarLoja(d){const r=await kaRpc('shop_salvar',{d});if(r&&r.id)ME=r;return ME}
 
 const TABS=[
  ['live','Live','<circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>'],
@@ -809,7 +811,7 @@ async function encaminharPed(ids,btn){const g=String(ids).split(',').map(Number)
   catch(e){toast(e.message||'Não deu para gerar o PDF')}finally{if(btn){btn.disabled=false;btn.innerHTML=t0}}}
 async function statusPed(id,s){try{await kaPatch('shop_pedidos?id=eq.'+id,{status:s});const o=PED.find(x=>x.id===id);if(o)o.status=s;render();if(s==='cancelado'||s==='devolvido'||s==='entregue'){await carregar();render();if(s!=='entregue')toast('Peça voltou para o estoque')}}catch(e){toast(e.message)}}
 
-function kaNum(v){v=String(v||'').trim().replace(/[^\d.,]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if((v.match(/\./g)||[]).length>1||/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return parseFloat(v)}
+function kaValor(v){v=String(v||'').trim().replace(/[^\d.,]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if((v.match(/\./g)||[]).length>1||/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return parseFloat(v)}
 function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let fotoNova=op.foto||null;
   sheet(`<div style="font-weight:700;font-size:18px;margin-bottom:12px">${p?'Editar produto':op.vidFile?'Peça do vídeo':'Novo produto'}</div>${op.vidFile?`<button class="btn sec sm" id="fJa" style="margin:-4px 0 12px">Já cadastrei essa peça · escolher</button>`:''}
   <div class="col">
@@ -865,7 +867,7 @@ function formProd(id,op){op=op||{};const p=id?P.find(x=>x.id===id):null;let foto
     try{$('fVidT').textContent='Preparando o vídeo…';vidNovo=await vidUp(f,x=>{$('fVidT').textContent='Enviando vídeo… '+Math.round(x*100)+'%'});
       if(!fotoNova&&!(p&&p.foto)){try{fotoNova=await fotoUp(await quadroVid(f));$('fPrev').innerHTML=`<img class="thumb" style="width:84px;height:84px" src="${fotoNova}" alt="">`}catch(_){}}
       $('fVidT').textContent='✓ Vídeo pronto. Toque em salvar.'}catch(er){vidNovo=null;$('fVidT').textContent=er.message||'Não consegui enviar o vídeo.'}sv.disabled=false};
-  $('fSalvar').onclick=async ev=>{const ref=$('fRef').value.trim(),val=kaNum($('fVal').value);
+  $('fSalvar').onclick=async ev=>{const ref=$('fRef').value.trim(),val=kaValor($('fVal').value);
     if(!ref||!(val>0)){$('fErr').textContent='Preencha referência e valor.';return}
     const b={ref,nome:$('fNome').value.trim()||ref,valor:val,tamanhos:$('fTam').value.trim(),estoque:lerCorEst()||lerEst(),categoria:$('fCat').value.trim(),descricao:$('fDesc').value.trim(),fotos:mais,cores:$('fCor').value.trim()};if(fotoNova)b.foto=fotoNova;if(vidNovo)b.video=vidNovo;if(p)b.ativo=$('fAtivo').checked;
     ev.target.disabled=true;try{if(p){const r=await kaPatch('shop_produtos?id=eq.'+p.id,b);Object.assign(p,r[0])}else{b.loja_id=ME.id;const r=await kaPost('shop_produtos',b);P.unshift(r[0]);const vp=vidPend;if(vp){const np=r[0];toast('Peça '+np.ref+' cadastrada. O vídeo termina de subir sozinho, deixe o app aberto.');vp.then(async u=>{if(!u){toast('O vídeo da '+np.ref+' não subiu. Grave de novo em Editar.');return}const c={video:u};if(!np.foto&&fotoNova)c.foto=fotoNova;try{const q=await kaPatch('shop_produtos?id=eq.'+np.id,c);Object.assign(np,q[0]);render();toast('✓ Vídeo da '+np.ref+' no Vídeo Shop')}catch(_){}})}if(op.depois){fechar();op.depois(r[0]);return}}fechar();render();if(p||!vidPend)toast(p?'Produto salvo':'Produto cadastrado')}catch(e){$('fErr').textContent=e.message;ev.target.disabled=false}};

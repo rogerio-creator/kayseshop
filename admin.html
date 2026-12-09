@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<head><script>/* alarme de erro: registra no banco o que quebrar no celular do cliente */(function(){var n=0,U='https://fdjlzzncrxfptcptsedd.supabase.co/rest/v1/shop_erros',K='sb_publishable_sh9h8fFrSIjvx-MGwa9-Bg_QsT-6PQm';function env(m,st){try{m=String(m||'');if(!m||n>=5||/fetch|network|load failed|resizeobserver|script error|aborted|abort/i.test(m))return;n++;var l=(new URLSearchParams(location.search).get('l'))||'';fetch(U,{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pagina:(location.pathname.split('/').pop()||'index.html').slice(0,40),loja:l.slice(0,60),msg:m.slice(0,300),stack:String(st||'').slice(0,1500),ua:navigator.userAgent.slice(0,200),versao:String(window.VER||window.KV||'').slice(0,12)})}).catch(function(){})}catch(x){}}addEventListener('error',function(e){env(e.message,e.error&&e.error.stack)});addEventListener('unhandledrejection',function(e){var r=e.reason;env(r&&r.message||r,r&&r.stack)})})();</script>
 <link rel="icon" href="icon.png?v=5"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png?v=5">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -159,6 +159,7 @@ a{color:#8C85FF}
 
 .wrap{max-width:760px;padding-bottom:40px}
 .hero{border-radius:0 0 28px 28px}
+.acts{flex-wrap:wrap}.acts .btn{flex:1 1 calc(50% - 6px);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@ async function carregar(){const [l,c]=await Promise.all([kaGet('shop_lojas?selec
 function estTag(l){const e=kaEstado(l,CFG);return {ativo:'<span class="tag t-pago">Em dia</span>',vencendo:'<span class="tag t-pend">Venceu · tolerância</span>',vencido:'<span class="tag t-red">Vencida</span>',aguardando:'<span class="tag t-pend">Aguardando Pix</span>',bloqueado:'<span class="tag t-red">Bloqueada</span>'}[e]}
 function render(){const ok=LOJ.filter(l=>['ativo','vencendo'].includes(kaEstado(l,CFG))).length,ag=LOJ.filter(l=>kaEstado(l,CFG)==='aguardando').length;
   const lista=LOJ.filter(l=>filtro==='todas'||kaEstado(l,CFG)===filtro||(filtro==='vencido'&&kaEstado(l,CFG)==='vencendo'));
-  $('view').innerHTML=hero(kaMoney(ok*(+CFG.valor||0)).replace(/,(\d\d)$/,'<small>,$1</small>'),ok+' loja'+(ok===1?'':'s')+' em dia · '+ag+' aguardando Pix · '+LOJ.length+' no total',`<button class="btn w" onclick="config()">Pix e valor</button><button class="btn wt" onclick="carregar()">Atualizar</button>`)+
+  $('view').innerHTML=hero(kaMoney(ok*(+CFG.valor||0)).replace(/,(\d\d)$/,'<small>,$1</small>'),ok+' loja'+(ok===1?'':'s')+' em dia · '+ag+' aguardando Pix · '+LOJ.length+' no total',`<button class="btn w" onclick="config()">Pix e valor</button><button class="btn wt" onclick="erros()">Erros</button><button class="btn wt" onclick="backup(this)">Backup</button><button class="btn wt" onclick="carregar()">Atualizar</button>`)+
   `<div class="seg">${[['todas','Todas'],['aguardando','Aguardando'],['ativo','Em dia'],['vencido','Vencidas'],['bloqueado','Bloqueadas']].map(f=>`<button class="${filtro===f[0]?'on':''}" onclick="filtro='${f[0]}';render()">${f[1]}</button>`).join('')}</div>
   ${lista.length?`<div class="card list" style="margin-top:10px">${lista.map(l=>`<div class="col" style="gap:8px"><div class="row"><div class="sp"><div style="font-weight:600">${esc(l.nome||'(sem nome)')} ${l.ao_vivo?'<span class="tag t-red">AO VIVO</span>':''}</div>
      <div class="note">${esc(l.email)} · ${esc(l.whatsapp)}</div><div class="note">Vence: ${kaFmt(l.vence)} · último acesso: ${l.ultimo_acesso?new Date(l.ultimo_acesso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}</div></div>${estTag(l)}</div>
@@ -261,7 +262,12 @@ async function linkSenha(id,b){const l=LOJ.find(x=>x.id===id);if(!l)return;b.dis
     <div class="code" style="word-break:break-all">${esc(u)}</div><div class="col" style="margin-top:12px"><a class="btn wa" target="_blank" rel="noopener" href="${esc(kaWa(l.whatsapp,txt))}">Mandar no WhatsApp da loja</a><button class="btn sec" id="lsCp">Copiar link</button><button class="btn ghost" onclick="$('sheetBg').classList.remove('on')">Fechar</button></div>`;
     $('sheetBg').classList.add('on');$('lsCp').onclick=e=>kaCopy(u,e.target)}catch(e){toast(e.message)}b.disabled=false}
 async function setSt(id,s){try{await kaPatch('shop_lojas?id=eq.'+id,{status:s});await carregar()}catch(e){toast(e.message)}}
-function config(){$('sheet').innerHTML=`<div class="grab"></div><div style="font-weight:700;font-size:18px;margin-bottom:12px">Pix e valor da mensalidade</div><div class="col">
+async function backup(b){b.disabled=true;const o=b.textContent;b.textContent='Gerando…';try{const d=await kaRpc('shop_backup',{});const bl=new Blob([JSON.stringify(d)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='kayse-shop-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup baixado ✓ guarde no iCloud/Drive')}catch(e){toast(e.message)}b.textContent=o;b.disabled=false}
+async function erros(){let L=[];try{L=await kaGet('shop_erros?select=*&order=id.desc&limit=60')}catch(e){return toast(e.message)}
+  const E=s=>kaEsc(s);const g=new Map();L.forEach(x=>{const k=x.pagina+'|'+x.msg;if(!g.has(k))g.set(k,{x,n:0});g.get(k).n++});
+  $('sheet').innerHTML=`<div class="grab"></div><button onclick="$('sheetBg').classList.remove('on')" aria-label="Fechar" style="float:right;width:36px;height:36px;border-radius:50%;border:0;background:#26262E;color:#fff;font-size:17px;cursor:pointer">✕</button><div style="font-weight:700;font-size:18px;margin-bottom:6px">Erros nos celulares</div><div class="note" style="margin-bottom:12px">Últimos 60 avisos automáticos do app (somem em 30 dias). Mande para o Claude corrigir.</div>${g.size?[...g.values()].map(({x,n})=>`<div class="card" style="margin-bottom:8px;padding:12px"><b style="font-size:14px">${E(x.msg)}</b><div class="note" style="font-size:12px;margin-top:4px">${E(x.pagina)}${x.loja?' · '+E(x.loja):''} · ${n}× · último ${new Date(x.criado).toLocaleString('pt-BR')}</div><div class="note" style="font-size:11px;margin-top:4px;word-break:break-all">${E((x.stack||'').split('\n').slice(0,2).join(' '))} · ${E(x.ua)}</div></div>`).join(''):'<div class="note" style="padding:20px 0;text-align:center">Nenhum erro registrado. Tudo certo ✓</div>'}<button class="btn" style="width:100%;margin-top:8px" onclick="$('sheetBg').classList.remove('on')">Fechar</button>`;
+  $('sheetBg').classList.add('on')}
+function config(){$('sheet').innerHTML=`<div class="grab"></div><button onclick="$('sheetBg').classList.remove('on')" aria-label="Fechar" style="float:right;width:36px;height:36px;border-radius:50%;border:0;background:#26262E;color:#fff;font-size:17px;cursor:pointer">✕</button><div style="font-weight:700;font-size:18px;margin-bottom:12px">Pix e valor da mensalidade</div><div class="col">
   <div><label class="lbl" for="cV">Mensalidade (R$)</label><input class="inp" id="cV" inputmode="decimal" value="${String(CFG.valor).replace('.',',')}"></div>
   <div><label class="lbl" for="cK">Sua chave Pix</label><input class="inp" id="cK" value="${esc(CFG.pix_chave)}" autocapitalize="off"></div>
   <div><label class="lbl" for="cN">Nome de quem recebe</label><input class="inp" id="cN" value="${esc(CFG.pix_nome)}"></div>
