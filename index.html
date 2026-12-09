@@ -267,7 +267,7 @@ async function kaLogin(email,pw){const j=await kaFetch('/auth/v1/token?grant_typ
 async function kaSignup(nome,wa,email,pw){const j=await kaFetch('/auth/v1/signup',{method:'POST',noAuth:true,body:JSON.stringify({email:email.trim(),password:pw,data:{app:'shop',nome:nome.trim(),whatsapp:wa.trim()}})});
   if(j&&j.access_token){kaSave(j);return true}try{await kaLogin(email,pw);return true}catch(e){if(/confirme/i.test(e.message))return 'confirm';throw e}}
 async function kaLogout(){try{await kaFetch('/auth/v1/logout',{method:'POST'})}catch(e){}kaSave(null)}
-async function kaRecover(email){await kaFetch('/auth/v1/recover',{method:'POST',noAuth:true,body:JSON.stringify({email:email.trim()})})}
+async function kaRecover(email){await kaFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(KA_BASE),{method:'POST',noAuth:true,body:JSON.stringify({email:email.trim()})})}
 const kaRpc=(fn,args,o)=>kaFetch('/rest/v1/rpc/'+fn,Object.assign({method:'POST',body:JSON.stringify(args||{})},o||{}));
 const kaGet=p=>kaFetch('/rest/v1/'+p);
 const KA_ICO={bag:'<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',cheque:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h6M7 10h10"/>',vol:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
@@ -312,7 +312,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.12',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.13',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -908,7 +908,17 @@ function avisar(t){if(t)tipoAviso=t;const msg=tipoAviso==='live'?`🔴 Estamos A
   $('aCopy').onclick=e=>kaCopy($('aMsg').value,e.target,'Copiado! Cole no WhatsApp');
   const sh=$('aShare');if(sh)sh.onclick=()=>navigator.share({text:$('aMsg').value}).catch(()=>{})}
 
-kaLoad();check();
+/* v3.13: link do e-mail "Esqueci minha senha" abre aqui e pede a senha nova */
+function kaHashSess(){const h=new URLSearchParams(location.hash.slice(1));if(!h.get('access_token')&&!h.get('error_description'))return null;
+  history.replaceState(null,'',location.pathname+location.search);if(h.get('error_description'))return 'erro';
+  const ei=+h.get('expires_in')||3600;kaSave({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:ei,expires_at:+h.get('expires_at')||Math.floor(Date.now()/1000)+ei,token_type:'bearer'});return h.get('type')||'login'}
+function novaSenha(){gshow(`<div style="font-weight:700;font-size:19px;text-align:center">Crie sua senha nova</div><p class="note" style="text-align:center">Escolha uma senha com pelo menos 6 letras ou números.</p>
+  <form id="nsF" class="col" autocomplete="on"><div><label class="lbl" for="ns1">Senha nova</label><input class="inp" id="ns1" type="password" minlength="6" required autocomplete="new-password"></div>
+  <div><label class="lbl" for="ns2">Repita a senha</label><input class="inp" id="ns2" type="password" minlength="6" required autocomplete="new-password"></div>
+  <button class="btn full" id="nsOk">Salvar e entrar</button><div class="err" id="nsErr" style="text-align:center"></div></form>`);
+  $('nsF').onsubmit=async ev=>{ev.preventDefault();const a=$('ns1').value,b=$('ns2').value;if(a.length<6)return $('nsErr').textContent='A senha precisa ter pelo menos 6 caracteres.';if(a!==b)return $('nsErr').textContent='As duas senhas estão diferentes.';
+    $('nsOk').disabled=true;try{await kaFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:a})});toast('Senha nova salva ✓');await check()}catch(e){$('nsErr').textContent=e.message;$('nsOk').disabled=false}}}
+kaLoad();{const t=kaHashSess();if(t==='recovery')novaSenha();else if(t==='erro'){mode='entrar';loginScreen('O link expirou ou já foi usado. Toque em "Esqueci minha senha" de novo.')}else check()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME)carregarPedidos()});
 
 /* versao nova publicada: atualiza sozinho (na live so avisa, para nao derrubar a transmissao) */
