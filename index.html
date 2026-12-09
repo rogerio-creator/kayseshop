@@ -312,7 +312,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.15',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.16',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -1025,6 +1025,7 @@ function caixaTinta(cv){const W=cv.width,H=cv.height,d=cv.getContext('2d').getIm
   return x1<0?{x0:0,y0:0,x1:W-1,y1:H-1,bg}:{x0,y0,x1,y1,bg}}
 async function logoUp(file){let fonte=file,marca='';
   if(/svg/.test(file.type)||/\.svg$/i.test(file.name)){const doc=new DOMParser().parseFromString(await file.text(),'image/svg+xml'),sv=doc.documentElement;
+    doc.querySelectorAll('script,foreignObject,iframe,object,embed,use[href^="http"]').forEach(e=>e.remove());doc.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(x=>{if(/^on/i.test(x.name)||/javascript:/i.test(x.value))e.removeAttribute(x.name)}));
     let vb=(sv.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);if(vb.length!==4||vb.some(isNaN))vb=[0,0,parseFloat(sv.getAttribute('width'))||1000,parseFloat(sv.getAttribute('height'))||1000];
     sv.setAttribute('viewBox',vb.join(' '));sv.removeAttribute('width');sv.removeAttribute('height');
     const R=2400/Math.max(vb[2],vb[3]),cw=Math.round(vb[2]*R),ch=Math.round(vb[3]*R);sv.setAttribute('width',cw);sv.setAttribute('height',ch);
