@@ -240,7 +240,7 @@ html.lvcam #lvq{background:rgba(255,255,255,.14);border-color:transparent;color:
 </style>
 </head>
 <body>
-<div id="gate"><div class="gtop"><div class="brand">KAYSE SHOP</div><div class="t">Sua loja ao vivo</div><div class="s">Live, condicional e venda</div></div><div class="gbox"><div class="card" id="gbox"><div class="empty">Carregando…</div></div></div></div>
+<div id="gate"><div class="gtop"><div class="brand">KAYSE SHOP</div><div class="t">Sua loja ao vivo</div><div class="s">Live · Loja · Vídeo Shop</div></div><div class="gbox"><div class="card" id="gbox"><div class="empty">Carregando…</div></div></div></div>
 
 <div class="wrap" id="app" hidden>
   <main id="view"></main>
@@ -312,7 +312,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.13',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.14',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();

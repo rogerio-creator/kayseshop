@@ -250,9 +250,16 @@ function render(){const ok=LOJ.filter(l=>['ativo','vencendo'].includes(kaEstado(
      <div class="row wrapf"><button class="btn ok sm" onclick="confirmarPix('${l.id}')">Confirmar Pix (+30 dias)</button>
      ${l.status==='bloqueado'?`<button class="btn sec sm" onclick="setSt('${l.id}','ativo')">Desbloquear</button>`:`<button class="btn red sm" onclick="setSt('${l.id}','bloqueado')">Bloquear</button>`}
      <a class="btn wa sm" target="_blank" rel="noopener" href="${esc(kaWa(l.whatsapp,'Olá! Aqui é do KAYSE SHOP.'))}">WhatsApp</a>
-     <a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(KA_BASE+'loja.html?l='+l.slug)}">Vitrine</a></div></div>`).join('')}</div>`:'<div class="empty">Nenhuma loja aqui.</div>'}`}
+     <a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(KA_BASE+'loja.html?l='+l.slug)}">Vitrine</a>
+     <button class="btn sec sm" onclick="linkSenha('${l.id}',this)">Link de senha nova</button></div></div>`).join('')}</div>`:'<div class="empty">Nenhuma loja aqui.</div>'}`}
 async function confirmarPix(id){const l=LOJ.find(x=>x.id===id);if(!l)return;const b=event.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';return}
   try{const v=await kaRpc('shop_confirmar_pix',{cid:id});toast(l.nome+': liberada até '+kaFmt(v));await carregar()}catch(e){toast(e.message)}}
+/* senha esquecida: gera um link (vale 1 h, 1 vez) para a loja criar a senha nova, sem depender de e-mail */
+async function linkSenha(id,b){const l=LOJ.find(x=>x.id===id);if(!l)return;b.disabled=true;
+  try{const u=await kaRpc('shop_admin_link_senha',{p_id:id});const txt='Olá! Aqui é do KAYSE SHOP. Toque neste link para criar sua senha nova (vale por 1 hora):\n'+u;
+    $('sheet').innerHTML=`<div class="grab"></div><div style="font-weight:700;font-size:18px">Link de senha nova</div><div class="note" style="margin:4px 0 10px">${esc(l.nome||'')} · ${esc(l.email)}<br>Vale por 1 hora e funciona uma vez. A loja abre, cria a senha e já entra.</div>
+    <div class="code" style="word-break:break-all">${esc(u)}</div><div class="col" style="margin-top:12px"><a class="btn wa" target="_blank" rel="noopener" href="${esc(kaWa(l.whatsapp,txt))}">Mandar no WhatsApp da loja</a><button class="btn sec" id="lsCp">Copiar link</button><button class="btn ghost" onclick="$('sheetBg').classList.remove('on')">Fechar</button></div>`;
+    $('sheetBg').classList.add('on');$('lsCp').onclick=e=>kaCopy(u,e.target)}catch(e){toast(e.message)}b.disabled=false}
 async function setSt(id,s){try{await kaPatch('shop_lojas?id=eq.'+id,{status:s});await carregar()}catch(e){toast(e.message)}}
 function config(){$('sheet').innerHTML=`<div class="grab"></div><div style="font-weight:700;font-size:18px;margin-bottom:12px">Pix e valor da mensalidade</div><div class="col">
   <div><label class="lbl" for="cV">Mensalidade (R$)</label><input class="inp" id="cV" inputmode="decimal" value="${String(CFG.valor).replace('.',',')}"></div>
