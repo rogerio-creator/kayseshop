@@ -295,7 +295,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
 $('sheetBg').onclick=e=>{if(e.target.id==='sheetBg')fechar()};
-function foto(p,cls){return p&&p.foto?`<img class="${cls||''}" src="${p.foto}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<div class="noimg ${cls||''}">${esc(p?p.ref:'')}</div>`}
+function foto(p,cls){return p&&p.foto?`<img class="${cls||''}" src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<div class="noimg ${cls||''}">${esc(p?p.ref:'')}</div>`}
 
 async function carregar(fotos){const r=await kaRpc('shop_vitrine',{p_slug:SLUG,p_fotos:fotos},{noAuth:true});return r}
 function erro(t,s){$('view').innerHTML=`<div class="hero"><div class="brand">KAYSE SHOP</div><div class="big" style="font-size:26px">${t}</div><div class="sub">${s||''}</div></div>`}
