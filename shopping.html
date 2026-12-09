@@ -181,6 +181,14 @@ a{color:#8C85FF}
 .tot{position:sticky;bottom:10px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;background:#8C85FF;color:#000000;border-radius:18px;padding:14px 18px;box-shadow:0 6px 20px #0006}
 .tot small{display:block;font-size:12px;font-weight:700;opacity:.8}.tot b{font-size:24px}
 .demo{font-size:12px;opacity:.7;margin-top:14px;text-align:center}
+.lj.on{border-color:#22C55E!important;background:linear-gradient(180deg,rgba(34,197,94,.14),#121214 60%)!important;animation:brilho 2s ease-in-out infinite}
+@keyframes brilho{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45),0 0 18px rgba(34,197,94,.25)}50%{box-shadow:0 0 0 5px rgba(34,197,94,.12),0 0 28px rgba(34,197,94,.45)}}
+.lj.on .av{outline:3px solid #22C55E;outline-offset:3px}
+.pill.on{background:#22C55E!important;color:#04220F!important;letter-spacing:.06em}
+.pill.on:before{background:#04220F!important}
+.lj.on .go{background:#22C55E!important;color:#04220F!important}
+.lj .ex{font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.45;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.lj.on{animation:none}}
 </style>
 </head>
 <body>
@@ -250,7 +258,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
 
 const $=id=>document.getElementById(id),esc=kaEsc;
 /* Lojas de exemplo para mostrar como fica (até as lojas reais se cadastrarem) */
-const EX=[["Madribelli",1,38,"Moda feminina",84,5460],["Tatá Martello",1,26,"Moda feminina",54,4320],["Lis Lis",0,0,"Moda feminina",40,3200],["Bella Fiore Atacado",1,21,"Vestidos",42,3150],["Jeans Cianorte",0,0,"Jeans",60,4740],["Ateliê Flor de Lis",0,0,"Moda festa",18,2610],["Moda Plus Atacado",1,14,"Plus size",30,1980],["Kids Mania",0,0,"Infantil",48,1920],["Prime Fitness",0,0,"Fitness",24,1440],["Linha Noite",0,0,"Lingerie",36,1260],["Estilo Masculino",0,0,"Masculino",12,960],["Bijoux & Cia",0,0,"Acessórios",0,0]];
+const EX=[["Bella Aurora Atacado",1,38,"Moda feminina",84,5460],["Denim Sul",1,26,"Jeans",54,4320],["Flor de Cacto",1,21,"Vestidos",42,3150],["Vila Plus",1,14,"Plus size",30,1980],["Ritmo Fitness",1,9,"Fitness",24,1440],["Casa Jeans PR",0,0,"Jeans",60,4740],["Ateliê Linho & Cia",0,0,"Moda festa",18,2610],["Pequenos Passos Kids",0,0,"Infantil",48,1920],["Noite de Seda",0,0,"Lingerie",36,1260],["Estilo Norte",0,0,"Masculino",12,960],["Brilho Bijoux",0,0,"Acessórios",0,0],["Moda Trigo",0,0,"Moda feminina",22,1540]];
 const R$=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 const COR=["#8C85FF","#9ED4B4","#FFFFFF","#C9A7E8","#8FC1E8","#F29FB0","#B8D98A","#C9C5FF","#A7D7D2","#F5F5F7"];
 let LJ=[],F='todas';
@@ -259,15 +267,16 @@ async function carregar(){let reais=[];try{reais=await kaRpc('shop_lista',{},{no
  const nomes=new Set(reais.map(r=>r.nome.toLowerCase()));
  LJ=reais.map((r,i)=>({nome:r.nome,logo:r.logo||'',on:r.ao_vivo,pessoas:null,seg:'',slug:r.slug,real:true,pecas:null,valor:null}))
 ;
- LJ.sort((a,b)=>(b.on-a.on)||a.nome.localeCompare(b.nome));render()}
+ EX.forEach(([nome,on,pessoas,seg,pecas,valor])=>{if(!nomes.has(nome.toLowerCase()))LJ.push({nome,logo:'',on:!!on,pessoas,seg,slug:'',real:false,pecas,valor})});
+ LJ.sort((a,b)=>(b.on-a.on)||(b.real-a.real)||a.nome.localeCompare(b.nome));render()}
 function render(){const on=LJ.filter(l=>l.on),lst=F==='ao'?on:LJ,pes=on.reduce((a,l)=>a+(l.pessoas||0),0),tp=LJ.reduce((a,l)=>a+(l.pecas||0),0),tv=LJ.reduce((a,l)=>a+(l.valor||0),0);
  $('view').innerHTML=`<div class="hero"><div class="topbar"><span class="brand">SHOPPING MASTER ATACADO · CIANORTE</span></div><div class="big">Lojas ao vivo</div><div class="sub">Veja quem está fazendo live agora e entre para assistir</div></div>
- <div class="kpis"><div class="kpi"><b style="color:#EA3369">${on.length}</b><small>ao vivo agora</small></div><div class="kpi"><b>${LJ.length}</b><small>lojas no app</small></div><div class="kpi"><b>${pes||'—'}</b><small>pessoas assistindo</small></div></div>
+ <div class="kpis"><div class="kpi"><b style="color:#22C55E">${on.length}</b><small>ao vivo agora</small></div><div class="kpi"><b>${LJ.length}</b><small>lojas no app</small></div><div class="kpi"><b>${pes||'—'}</b><small>pessoas assistindo</small></div></div>
  <div class="tabs2"><button class="${F==='todas'?'on':''}" onclick="F='todas';render()">Todas</button><button class="${F==='ao'?'on':''}" onclick="F='ao';render()">Ao vivo agora (${on.length})</button></div>
  <div class="grid">${lst.map((l,i)=>`<a class="lj ${l.on?'on':''}" ${l.slug?`href="${esc(KA_BASE+'loja.html?l='+l.slug)}" target="_blank" rel="noopener"`:`href="#" onclick="toast('Loja de exemplo');return false"`}>
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="av" style="background:${COR[i%COR.length]}">${l.logo?`<img src="${esc(l.logo)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(ini(l.nome)).replace(/'/g,'')}'))">`:esc(ini(l.nome))}</div>${l.on?'<span class="pill on">AO VIVO</span>':'<span class="pill off">Fora do ar</span>'}</div>
-  <div class="nm">${esc(l.nome)}</div><div class="vd">${l.pecas==null?kaIco('lock')+' vendas com login do shopping':l.pecas?`${kaIco('bag')} <b>${l.pecas}</b> peças · <b>${R$(l.valor)}</b>`:'Sem vendas hoje'}</div><div class="mt">${l.seg?esc(l.seg):''}${l.on&&l.pessoas?' · '+kaIco('eye')+' '+l.pessoas+' assistindo':''}${l.real?'':' · exemplo'}</div>
-  <div class="go">${l.on?'Assistir agora ›':'Ver vitrine'}</div></a>`).join('')||(F==='ao'?'<div class="note">Nenhuma loja ao vivo agora.</div>':'<div class="note">Nenhuma loja cadastrada ainda.</div>')}</div>
+  <div class="nm">${esc(l.nome)}</div><div class="vd">${l.pecas==null?kaIco('lock')+' vendas com login do shopping':l.pecas?`${kaIco('bag')} <b>${l.pecas}</b> peças · <b>${R$(l.valor)}</b>`:'Sem vendas hoje'}</div><div class="mt">${l.seg?esc(l.seg):''}${l.on&&l.pessoas?' · '+kaIco('eye')+' '+l.pessoas+' assistindo':''}</div>
+  ${l.real?'':'<div class="ex">exemplo</div>'}<div class="go">${l.on?'● Assistir agora':'Ver vitrine'}</div></a>`).join('')||(F==='ao'?'<div class="note">Nenhuma loja ao vivo agora.</div>':'<div class="note">Nenhuma loja cadastrada ainda.</div>')}</div>
  ${tv?`<div class="tot"><div><small>Total vendido hoje</small><b>${R$(tv)}</b></div><div style="text-align:right"><small>Peças</small><b>${tp}</b></div></div>`:''}
  <p class="demo">Atualiza sozinho a cada 20 segundos.</p>`}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2000)}
