@@ -32,8 +32,8 @@ async function bot(i) {
     if (await fecha.count()) await fecha.click().catch(() => {});
     // 2) live
     await pg.locator('#bnav button', { hasText: 'Live' }).click();
-    for (let k = 0; k < 40; k++) { if (await pg.evaluate(() => !!(window.VW && VW.ok))) break; await espera(500); }
-    r.conectou_ms = (await pg.evaluate(() => !!(window.VW && VW.ok))) ? Date.now() - t0 : null;
+    for (let k = 0; k < 40; k++) { if (await pg.evaluate(() => !!((()=>{try{return VW.ok}catch(e){return false}})()))) break; await espera(500); }
+    r.conectou_ms = (await pg.evaluate(() => !!((()=>{try{return VW.ok}catch(e){return false}})()))) ? Date.now() - t0 : null;
     // 3) chat: nome + 1 comentário
     if (await pg.locator('#chatin').count()) {
       await pg.fill('#chatin', 'Robô ' + MAQ + '-' + i); await pg.press('#chatin', 'Enter'); await espera(300);
@@ -60,13 +60,14 @@ async function bot(i) {
       await espera(3000);
     }
     // 5) sacola: tira 1 peça, escolhe pagamento, envia
-    const sac = pg.locator('#sacbar'); 
-    if (await sac.isVisible().catch(() => false)) {
+    const sac = pg.locator('#bnav button', { hasText: 'Carrinho' });
+    if (await pg.evaluate(() => SAC.length)) {
       await sac.click(); await pg.waitForSelector('#sheetBg.on', { timeout: 8000 });
       const rm = pg.locator('#sheet [data-rm]'); if (await rm.count()) { await rm.first().click(); await espera(500); passos.push('tirou1') }
       if (await pg.locator('#sOk').count()) {
         const forma = ['boleto', 'cheque', 'cartao'][i % 3];
         await pg.click(`#sheet [data-pag="${forma}"]`); passos.push(forma);
+        if (forma !== 'cartao') { const pz = ['30', '30/60', '30/60/90'][i % 3]; await pg.click(`#sheet [data-prz="${pz}"]`); passos.push(pz) }
         const tc = Date.now(); await pg.click('#sOk');
         for (let k = 0; k < 40; k++) { await espera(500); const tx = await pg.locator('#sheet').innerText().catch(() => ''); if (/Pedido|pedido enviado|nº|Recebemos|enviado/i.test(tx) && !/Enviando/.test(tx)) break }
         r.compra_ms = Date.now() - tc;

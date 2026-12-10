@@ -314,7 +314,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.18',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.19',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -594,7 +594,7 @@ const V={
     const det=ab?`<div style="background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px">${[...its.values()].map(({x,n})=>{const t=String(x.tamanho||'único').split(' · ');const off=['cancelado','devolvido','expirado'].includes(x.status);return `<div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);${off?'opacity:.45;text-decoration:line-through':''}"><div class="sp"><div style="font-weight:600">${esc(x.ref)} · ${esc(x.produto)}</div><div class="note">Tamanho <b>${esc(t[0])}</b>${t[1]?' · Cor <b>'+esc(t.slice(1).join(' · '))+'</b>':''} · ${kaMoney(x.valor)} cada</div></div><div style="font-weight:800;font-size:18px;white-space:nowrap">${n}×</div></div>`}).join('')}</div>
     ${o.endereco?`<div class="note">Cliente: ${esc(o.endereco)}</div>`:''}<div class="note">WhatsApp: ${esc(o.cliente_wpp)}</div>`:'';
     return `<div class="col" style="gap:10px"><div class="row" style="cursor:pointer" onclick="pedAbre('${esc(k)}')"><div style="display:flex">${fotos}</div><div class="sp"><div style="font-weight:700;font-size:17px">${esc(o.cliente_nome)}</div><div class="note" style="white-space:nowrap"><b>${vivos.length||g.length} peça${(vivos.length||g.length)===1?'':'s'}</b> · ${new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div><div class="num" style="white-space:nowrap">${kaMoney(total)}</div></div><div class="col" style="gap:6px;align-items:flex-end;flex-shrink:0">${tg}<span class="note">${ab?'Fechar ▴':'Ver peças ▾'}</span></div></div>
-    ${o.forma_pag?`<div class="note">Pagamento: <b>${({cartao:kaIco('card')+' Cartão',boleto:kaIco('file')+' Boleto',cheque:kaIco('cheque')+' Cheque'})[o.forma_pag]||esc(o.forma_pag)}</b></div>`:''}
+    ${o.forma_pag?`<div class="note">Pagamento: <b>${(({cartao:kaIco('card')+' Cartão',boleto:kaIco('file')+' Boleto',cheque:kaIco('cheque')+' Cheque'})[o.forma_pag.split(' ')[0]]||esc(o.forma_pag.split(' ')[0]))+(o.forma_pag.includes(' ')?' · '+esc(o.forma_pag.split(' ').slice(1).join(' '))+' dias':'')}</b></div>`:''}
     ${det}
     <div class="row wrapf"><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(kaWa(o.cliente_wpp,'Olá, '+o.cliente_nome.split(' ')[0]+'! Aqui é da '+ME.nome+', sobre o seu pedido de '+g.length+' peça'+(g.length===1?'':'s')+' ('+kaMoney(total)+').'))}">WhatsApp</a>
     <button class="btn wa sm" onclick="encaminharPed('${ids}',this)">${kaIco('file')} Encaminhar PDF</button>
@@ -810,7 +810,7 @@ function jsPdfLib(){return window.jspdf?Promise.resolve(window.jspdf):new Promis
 async function pedPdf(g){const {jsPDF}=await jsPdfLib();const d=new jsPDF({unit:'mm',format:'a4'}),o=g[0],W=210,M=14;let y=18;
   const vivos=g.filter(x=>!['cancelado','devolvido','expirado'].includes(x.status)),its=new Map();
   for(const x of vivos){const k=x.ref+'|'+x.tamanho;if(!its.has(k))its.set(k,{x,n:0});its.get(k).n++}
-  const fp=({cartao:'Cartão',boleto:'Boleto',cheque:'Cheque'})[o.forma_pag]||o.forma_pag||'',dt=new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const fp=o.forma_pag?(({cartao:'Cartão',boleto:'Boleto',cheque:'Cheque'})[o.forma_pag.split(' ')[0]]||o.forma_pag.split(' ')[0])+(o.forma_pag.includes(' ')?' · '+o.forma_pag.split(' ').slice(1).join(' ')+' dias':''):'',dt=new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   d.setFont('helvetica','bold');d.setFontSize(18);d.text(String(ME.nome||'Loja'),M,y);d.setFontSize(10);d.setFont('helvetica','normal');d.setTextColor(120);d.text('KAYSE SHOP · Pedido de atacado',W-M,y,{align:'right'});y+=10;
   d.setTextColor(0);d.setFontSize(11);
   [['Cliente',o.cliente_nome],['WhatsApp',o.cliente_wpp],['Dados',o.endereco],['Data',dt],['Pagamento',fp]].forEach(([a,b])=>{if(!b)return;d.setFont('helvetica','bold');d.text(a+':',M,y);d.setFont('helvetica','normal');d.text(d.splitTextToSize(String(b),W-M*2-28),M+28,y);y+=6.5});
