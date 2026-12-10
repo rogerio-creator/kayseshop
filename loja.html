@@ -214,6 +214,7 @@ html.lvb,html.lvb body{overflow:hidden;height:100%;overscroll-behavior:none}
 .rmini{width:46px;height:64px;border-radius:10px;overflow:hidden;border:2px solid #1C1C21;background:#000;flex-shrink:0}.rmini img,.rmini .noimg{width:100%;height:100%;object-fit:cover;display:block}
 .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .vthumb img,.vthumb .noimg{width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;background:#fff}
+.chatov{position:absolute;left:10px;right:150px;bottom:12px;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:13px;line-height:1.3}.chatov div{background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px;max-width:100%;color:#fff;overflow-wrap:anywhere}.chatov b{color:#FFC2D6;margin-right:6px}.chatbar{display:flex;gap:8px;margin:8px 0 2px}.chatbar input{flex:1;min-width:0;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:0 16px;font-size:16px}.chatbar button{min-height:44px;border-radius:22px;padding:0 18px;border:0;background:var(--be);color:#000;font-weight:700;font-size:15px}html.lvfull .chatbar{display:none}
 </style>
 </head>
 <body>
@@ -290,7 +291,7 @@ let D=null,L=null,P=[],sel=null,EU={};
 const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
 const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='4.2',PRENDE=()=>false;
+const KV='4.3',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -306,7 +307,32 @@ async function inicio(){if(!SLUG)return erro('Loja não informada','Abra o link 
   L=D.loja;P=D.produtos;document.title=L.nome;let m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(!m){m=document.createElement('meta');m.name='apple-mobile-web-app-title';document.head.appendChild(m)}m.content=L.nome;render();ping();setInterval(atualizar,5000);carregarVids();voltaPagamento();try{const po=JSON.parse(localStorage.getItem('kshop_po')||'null');if(po&&po.slug===SLUG&&!new URLSearchParams(location.search).get('cob'))acompanhar(po.id,po.wpp,'')}catch(e){}}
 let ultimaLive='';
 /* live dentro do app: recebe a câmera da loja direto (WebRTC) */
-const VW={canal:null,pc:null,stream:null,ok:false,id:'c'+Math.random().toString(36).slice(2,10),t0:0,tm:null};
+const VW={canal:null,pc:null,stream:null,ok:false,id:'c'+Math.random().toString(36).slice(2,10),t0:0,tm:null,lk:null,quer:false,tentando:false};
+const LK_JS='https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js';let LKP=null;
+function lkLib(){return LKP||(LKP=new Promise((ok,er)=>{const s=document.createElement('script');s.src=LK_JS;s.onload=()=>window.LivekitClient?ok(window.LivekitClient):er(new Error('lk'));s.onerror=()=>{LKP=null;er(new Error('lk'))};document.head.appendChild(s)}))}
+const CH=[];let CH_T=0;
+function chatNome(){try{return (EU&&EU.nome)||localStorage.getItem('kshop_cnome')||''}catch(e){return ''}}
+function chatHtml(){return CH.slice(-5).map(m=>`<div><b>${esc(m.n)}</b>${esc(m.x)}</div>`).join('')}
+function chatPinta(){const o=document.getElementById('chatov');if(o)o.innerHTML=chatHtml()}
+function chatMostra(m){CH.push({n:String(m.n||'Cliente').slice(0,24),x:String(m.x||'').slice(0,140)});if(CH.length>40)CH.splice(0,CH.length-40);chatPinta()}
+function chatBar(){const n=chatNome();return `<form class="chatbar" onsubmit="chatEnvia(event)"><input id="chatin" maxlength="${n?140:24}" autocomplete="off" enterkeyhint="send" placeholder="${n?'Comente ou pergunte para a loja…':'Seu nome para comentar'}"><button type="submit">${n?'Enviar':'OK'}</button></form>`}
+async function chatEnvia(e){e.preventDefault();const i=$('chatin'),x=(i.value||'').trim();if(!x)return;
+  if(!chatNome()){try{localStorage.setItem('kshop_cnome',x.slice(0,24))}catch(er){}i.value='';i.maxLength=140;i.placeholder='Comente ou pergunte para a loja…';const bt=i.form&&i.form.querySelector('button');if(bt)bt.textContent='Enviar';i.focus();return}
+  if(Date.now()-CH_T<2000)return toast('Espere um pouquinho para mandar outra');
+  if(!VW.lk)return toast('O chat abre quando a live conectar');
+  const m={t:'chat',n:chatNome().slice(0,24),x:x.slice(0,140)};CH_T=Date.now();
+  try{await VW.lk.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(m)),{reliable:true});i.value='';chatMostra(m)}catch(er){toast('Não enviou, tente de novo')}}
+async function lkAssistir(){try{const [LK,t]=await Promise.all([lkLib(),kaFetch('/functions/v1/lk-token',{method:'POST',noAuth:true,body:JSON.stringify({slug:SLUG,id:VW.id})})]);
+  if(!t||!t.token||!VW.quer)return false;
+  const room=new LK.Room({adaptiveStream:false,dynacast:true});
+  const monta=()=>{if(VW.lk!==room)return;const tr=[];room.remoteParticipants.forEach(p=>p.trackPublications.forEach(pb=>{if(pb.track&&pb.track.mediaStreamTrack)tr.push(pb.track.mediaStreamTrack)}));
+    if(tr.length){if(!VW.stream||VW.stream.getTracks().map(x=>x.id).join()!==tr.map(x=>x.id).join())VW.stream=new MediaStream(tr);VW.ok=true}else{VW.stream=null;VW.ok=false}vwVideo()};
+  room.on(LK.RoomEvent.TrackSubscribed,monta).on(LK.RoomEvent.TrackUnsubscribed,monta).on(LK.RoomEvent.ParticipantDisconnected,monta)
+   .on(LK.RoomEvent.DataReceived,d=>{try{const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='chat')chatMostra(m)}catch(e){}})
+   .on(LK.RoomEvent.Disconnected,()=>{if(VW.lk!==room)return;VW.lk=null;vwFechar();vwVideo();setTimeout(()=>{if(VW.quer&&!VW.lk&&!VW.canal)assistir(true)},3000)});
+  VW.lk=room;await room.connect(t.url,t.token,{autoSubscribe:true});
+  if(!VW.quer){VW.lk=null;room.disconnect();return true}
+  monta();return true}catch(e){console.warn('livekit',e);VW.lk=null;return false}}
 let AU=null;function audioEl(){if(!AU){AU=document.createElement('audio');AU.autoplay=true;AU.setAttribute('playsinline','');AU.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;bottom:0';document.body.appendChild(AU)}return AU}
 function somTocar(){const a=audioEl();const tr=VW.stream?VW.stream.getAudioTracks():[];
  if(tr.length&&(!a._s||a._s.getAudioTracks()[0]!==tr[0])){a._s=new MediaStream(tr);a.srcObject=a._s}
@@ -315,7 +341,7 @@ function somTocar(){const a=audioEl();const tr=VW.stream?VW.stream.getAudioTrack
  const p=a.play();if(p&&p.catch)p.catch(()=>{VW.som=false;somBtn();toast('Toque de novo em Toque para ouvir')})}
 function vwVideo(){const v=document.getElementById('lv');if(v){v.muted=true;if(!v.onclick)v.onclick=()=>{if(!VW.som)somLive()}}if(v&&VW.stream){if(v.srcObject!==VW.stream)v.srcObject=VW.stream;v.play().catch(()=>{})}if(VW.som)somTocar();somBtn();const m=document.getElementById('lvmsg');if(m)m.textContent=VW.ok?'':VW.cheio?'A live está cheia agora. Tentando entrar…':'Conectando na live…'}
 function somBtn(){const b=document.getElementById('lvsom');if(b){b.innerHTML=VW.som?kaIco('mute')+' Tirar som':kaIco('vol')+' Toque para ouvir';b.className='lbtn'+(VW.som?'':' pk som-big')}}
-let DBG_R=0;setInterval(async()=>{if(!VW.pc)return;let el=document.getElementById('kdbg');if(!el){el=document.createElement('div');el.id='kdbg';el.style.cssText='position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:70;background:rgba(0,0,0,.75);color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(el)}
+let DBG_R=0;setInterval(async()=>{if(!VW.pc||!/[?&]debug/.test(location.search))return;let el=document.getElementById('kdbg');if(!el){el=document.createElement('div');el.id='kdbg';el.style.cssText='position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:70;background:rgba(0,0,0,.75);color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(el)}
  let b=0,lv=null;try{(await VW.pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){b+=r.bytesReceived||0;if(r.audioLevel!=null)lv=r.audioLevel}})}catch(e){}
  const k=Math.max(0,Math.round((b-DBG_R)*8/2000));DBG_R=b;const t=VW.stream?VW.stream.getAudioTracks().length:0;const a=AU;
  el.textContent='Som: '+(t?'chegando '+k+' kbps':'não chegou')+(lv!=null?' · nível '+Math.round(lv*100):'')+' · '+(VW.som?(a&&!a.paused?'tocando':'parado'):'mudo (toque para ouvir)')},2000);
@@ -327,7 +353,10 @@ async function vwOferta(sdp){vwFechar();VW.cheio=false;const pc=VW.pc=new RTCPee
   pc.onicecandidate=e=>{if(e.candidate)VW.canal.send('ice',{to:'loja',id:VW.id,c:e.candidate})};
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'&&VW.pc===pc){VW.ok=true;vwVideo()}if(['failed','closed','disconnected'].includes(pc.connectionState)&&VW.pc===pc){vwFechar();VW.t0=0;vwVideo()}};
   try{await pc.setRemoteDescription(sdp);const a=await pc.createAnswer();await pc.setLocalDescription(a);VW.canal.send('resp',{to:'loja',id:VW.id,sdp:pc.localDescription})}catch(e){vwFechar()}}
-function assistir(on){if(!on||!window.RTCPeerConnection){if(VW.canal){VW.canal.send('sai',{to:'loja',id:VW.id});VW.canal.close();VW.canal=null;clearInterval(VW.tm)}vwFechar();return}
+function assistir(on){VW.quer=!!on&&!!window.RTCPeerConnection;if(!VW.quer&&VW.lk){const r=VW.lk;VW.lk=null;try{r.disconnect()}catch(e){}}
+  if(VW.quer&&!VW.canal&&!VW.lk&&!VW.tentando){VW.tentando=true;lkAssistir().then(ok=>{VW.tentando=false;if(!ok&&VW.quer)assistirP2P()});return}
+  if(VW.quer)return;assistirP2P(on)}
+function assistirP2P(on=true){if(!on||!window.RTCPeerConnection){if(VW.canal){VW.canal.send('sai',{to:'loja',id:VW.id});VW.canal.close();VW.canal=null;clearInterval(VW.tm)}vwFechar();return}
   if(VW.canal)return;
   VW.canal=kaCanal('live-'+SLUG,(ev,p)=>{
     if(ev==='aovivo'){VW.t0=0;if(!VW.ok)vwOi()}
@@ -345,11 +374,12 @@ async function atualizar(){if(document.hidden)return;try{const r=await carregar(
   if(ids!==idsAtuais){const c=await carregar(true);P=c.produtos}
   else r.produtos.forEach(n=>{const p=P.find(x=>x.id===n.id);if(p)Object.assign(p,{nome:n.nome,valor:n.valor,tamanhos:n.tamanhos,ref:n.ref,estoque:n.estoque,categoria:n.categoria,descricao:n.descricao,fotos:n.fotos})});
   const mudouVideo=r.loja.live_url!==L.live_url||r.loja.ao_vivo!==L.ao_vivo;L=r.loja;render(mudouVideo);ping()}catch(e){}}
-function render(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';if(MODO==='vid'&&!RL().length)MODO='loja';if(MODO==='vid'){assistir(false);lvFixo(false);const r=RL();$('view').innerHTML=`<div class="topbar" style="padding:14px 2px 4px"><span class="brand">VÍDEO SHOP</span><span class="sp"></span><span class="note">${r.length} peça${r.length>1?'s':''}</span></div><p class="note" style="margin:2px 2px 12px">Toque no vídeo para assistir e comprar. Deslize para cima para ver o próximo.</p><div class="vgrid">${r.map((p,k)=>`<button onclick="reels(${k})">${foto(p,'')}<span class="vp">▶</span><div class="vi"><div style="opacity:.8">${esc(p.ref)}</div><div style="font-weight:700;font-size:13px">${kaMoney(p.valor)}</div></div></button>`).join('')}</div><div style="height:100px"></div>`;bnav();return}const lojaM=MODO==='loja';const yt=L.ao_vivo?kaYt(L.live_url):'',d=P.find(p=>p.id==L.destaque);
+function render(video){const ci=document.getElementById('chatin'),ck=ci&&{v:ci.value,f:document.activeElement===ci,p:ci.selectionStart};render0(video);if(ck){const n=document.getElementById('chatin');if(n){n.value=ck.v;if(ck.f){n.focus();try{n.setSelectionRange(ck.p,ck.p)}catch(e){}}}}}
+function render0(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';if(MODO==='vid'&&!RL().length)MODO='loja';if(MODO==='vid'){assistir(false);lvFixo(false);const r=RL();$('view').innerHTML=`<div class="topbar" style="padding:14px 2px 4px"><span class="brand">VÍDEO SHOP</span><span class="sp"></span><span class="note">${r.length} peça${r.length>1?'s':''}</span></div><p class="note" style="margin:2px 2px 12px">Toque no vídeo para assistir e comprar. Deslize para cima para ver o próximo.</p><div class="vgrid">${r.map((p,k)=>`<button onclick="reels(${k})">${foto(p,'')}<span class="vp">▶</span><div class="vi"><div style="opacity:.8">${esc(p.ref)}</div><div style="font-weight:700;font-size:13px">${kaMoney(p.valor)}</div></div></button>`).join('')}</div><div style="height:100px"></div>`;bnav();return}const lojaM=MODO==='loja';const yt=L.ao_vivo?kaYt(L.live_url):'',d=P.find(p=>p.id==L.destaque);
   const st=document.querySelector('.stage');
   const app=L.ao_vivo&&L.live_url==='app';if(!app)document.documentElement.classList.remove('lvfull');
   const stage=`<div class="stage">${app?`<video id="lv" playsinline autoplay muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000000"></video><div class="ph" id="lvmsg" style="pointer-events:none">${VW.ok?'':'Conectando na live…'}</div><button class="lbtn lvcheia" onclick="telaCheia()" aria-label="Tela cheia" style="position:absolute;right:10px;top:10px;z-index:3;width:40px;padding:0"><span class="a1">⛶</span><span class="a2">✕</span></button><button class="lbtn${VW.som?'':' pk som-big'}" id="lvsom" onclick="somLive()" style="position:absolute;right:10px;bottom:10px;z-index:3">${VW.som?kaIco('mute')+' Tirar som':kaIco('vol')+' Toque para ouvir'}</button>`:yt?`<iframe src="${yt}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Live da loja"></iframe>`:`<div class="ph">${L.ao_vivo?'A live já vai começar.':'A loja não está ao vivo agora.'+(L.proxima?'<br><b style="color:#fff">Próxima live: '+esc(L.proxima)+'</b>':'')+'<br>Veja os produtos abaixo e peça o seu.'}</div>`}
-    <div class="tl">${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div></div>`;
+    <div class="tl">${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div>${app?`<div id="chatov" class="chatov">${chatHtml()}</div>`:''}</div>${app?chatBar():''}`;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dica='';try{dica=standalone||localStorage.getItem('kshop_dica_'+SLUG)?'':'1'}catch(e){}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   const LIS=String(L.lista_live||'').split(',').map(Number).filter(Boolean).map(id=>P.find(p=>p.id===id)).filter(Boolean),cur=d||LIS[0];

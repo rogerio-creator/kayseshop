@@ -314,7 +314,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.17',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.18',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -421,14 +421,31 @@ async function check(){
 
 /* ---------- app ---------- */
 let ONLINE=0,AV=[];
-const LV={stream:null,canal:null,peers:{},cam:'user',max:15,el:null};
+const LV={stream:null,canal:null,peers:{},cam:'user',max:15,el:null,lk:null};
+const LK_JS='https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js';let LKP=null;
+function lkLib(){return LKP||(LKP=new Promise((ok,er)=>{const s=document.createElement('script');s.src=LK_JS;s.onload=()=>window.LivekitClient?ok(window.LivekitClient):er(new Error('lk'));s.onerror=()=>{LKP=null;er(new Error('lk'))};document.head.appendChild(s)}))}
+/* live pelo servidor LiveKit (aguenta muita gente). Se não der, cai no jeito antigo (direto do celular). */
+async function lkTransmitir(){try{await kaRefresh().catch(()=>{});const [LK,t]=await Promise.all([lkLib(),kaFetch('/functions/v1/lk-token',{method:'POST',body:JSON.stringify({slug:ME.slug,publicar:true,id:'loja'})})]);
+  if(!t||!t.token||!LV.stream)return false;
+  const room=new LK.Room({dynacast:true,adaptiveStream:false,stopLocalTrackOnUnpublish:false});
+  room.on(LK.RoomEvent.ParticipantConnected,contarPeers).on(LK.RoomEvent.ParticipantDisconnected,contarPeers)
+   .on(LK.RoomEvent.DataReceived,d=>{try{const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='chat')chatChegou(m)}catch(e){}})
+   .on(LK.RoomEvent.Disconnected,()=>{if(LV.lk!==room)return;LV.lk=null;contarPeers();setTimeout(()=>{if(LV.stream&&!LV.lk)lkTransmitir()},2500)});
+  await room.connect(t.url,t.token);
+  const v=LV.stream.getVideoTracks()[0],a=LV.stream.getAudioTracks()[0];
+  if(v)await room.localParticipant.publishTrack(v,{source:LK.Track.Source.Camera,simulcast:true,videoEncoding:{maxBitrate:1000000,maxFramerate:30},videoSimulcastLayers:[LK.VideoPresets.h360,LK.VideoPresets.h180]});
+  if(a)await room.localParticipant.publishTrack(a,{source:LK.Track.Source.Microphone});
+  if(!LV.stream){room.disconnect();return false}
+  LV.lk=room;contarPeers();return true}catch(e){console.warn('livekit',e);return false}}
+function lkParar(){if(LV.lk){const r=LV.lk;LV.lk=null;try{r.disconnect()}catch(e){}}}
+function chatChegou(m){const n=String(m.n||'Cliente').slice(0,24),x=String(m.x||'').slice(0,140);if(!x)return;AV.push({t:new Date(),m:'💬 '+n+': '+x});if(AV.length>60)AV.splice(0,AV.length-60);if(tab==='live')render()}
 function lvNoPalco(){const slot=document.getElementById('lvslot');if(!slot||!LV.stream)return;
   if(!LV.el){LV.el=document.createElement('video');LV.el.muted=true;LV.el.playsInline=true;LV.el.autoplay=true;LV.el.setAttribute('playsinline','');LV.el.style.cssText='width:100%;height:100%;object-fit:cover'}
   if(LV.el.srcObject!==LV.stream)LV.el.srcObject=LV.stream;LV.el.style.transform=LV.cam==='user'?'scaleX(-1)':'';
   if(LV.el.parentNode!==slot)slot.appendChild(LV.el);LV.el.play().catch(()=>{})}
 function micOk(){const a=LV.stream&&LV.stream.getAudioTracks()[0];if(!a||a.readyState==='ended'){toast('Microfone desligado: libere o microfone para o cliente ouvir');return false}a.enabled=true;a.onended=()=>{if(!document.hidden)pedirRetomar()};return true}
 async function pegarCam(){return navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30},facingMode:LV.cam},audio:{echoCancellation:true,noiseSuppression:true}})}
-let DBG_B=0;setInterval(async()=>{let el=document.getElementById('kdbg');if(!LV.stream){if(el)el.remove();return}
+let DBG_B=0;setInterval(async()=>{let el=document.getElementById('kdbg');if(!LV.stream||!/[?&]debug/.test(location.search)){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='kdbg';el.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:70;background:rgba(0,0,0,.75);color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(el)}
  const a=LV.stream.getAudioTracks()[0];let b=0,n=0;for(const pc of Object.values(LV.peers)){if(pc.connectionState!=='connected')continue;n++;try{(await pc.getStats()).forEach(r=>{if(r.type==='outbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'))b+=r.bytesSent||0})}catch(e){}}
  const k=Math.max(0,Math.round((b-DBG_B)*8/2000));DBG_B=b;el.textContent='Mic: '+(a?(a.readyState==='live'?(a.muted?'mudo pelo iPhone':'ligado'):'parado'):'sem microfone')+' · enviando som '+k+' kbps · '+n+' cliente'+(n===1?'':'s')},2000);
@@ -444,9 +461,10 @@ async function filmar(){if(!navigator.mediaDevices||!window.RTCPeerConnection)re
     else if(ev==='ice')LV.peers[p.id].addIceCandidate(p.c).catch(()=>{});
     else if(ev==='sai')fecharPeer(p.id)});
   LV.canal.onjoin=()=>LV.canal.send('aovivo',{});
+  lkTransmitir();
   if(tab!=='live')go('live');else render();avisar('live')}
 function taxa(pc){pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video'){const pr=s.getParameters();pr.encodings=pr.encodings&&pr.encodings.length?pr.encodings:[{}];pr.encodings[0].maxBitrate=600000;pr.encodings[0].maxFramerate=24;s.setParameters(pr).catch(()=>{})}})}
-function contarPeers(){const n=Object.values(LV.peers).filter(pc=>pc.connectionState==='connected').length;if(n!==ONLINE){ONLINE=n;if(tab==='live')render()}}
+function contarPeers(){const n=Object.values(LV.peers).filter(pc=>pc.connectionState==='connected').length+(LV.lk?LV.lk.remoteParticipants.size:0);if(n!==ONLINE){ONLINE=n;if(tab==='live')render()}}
 function fecharPeer(id){const pc=LV.peers[id];if(pc){try{pc.close()}catch(e){}delete LV.peers[id];contarPeers()}}
 async function conectar(id){const velho=LV.peers[id];if(velho){if(velho.connectionState==='connected'||Date.now()-velho._t<8000)return;fecharPeer(id)}
   if(Object.keys(LV.peers).length>=LV.max){LV.canal.send('cheio',{to:id});return}
@@ -456,6 +474,7 @@ async function conectar(id){const velho=LV.peers[id];if(velho){if(velho.connecti
   pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))fecharPeer(id);else contarPeers()};
   try{const of=await pc.createOffer();await pc.setLocalDescription(of);LV.canal.send('oferta',{to:id,sdp:pc.localDescription})}catch(e){fecharPeer(id)}}
 function trocarTrilhas(nova){const v=nova.getVideoTracks()[0],a=nova.getAudioTracks()[0];
+  if(LV.lk)LV.lk.localParticipant.trackPublications.forEach(p=>{const t=p.track;if(!t)return;const n=t.kind==='video'?v:t.kind==='audio'?a:null;if(n)t.replaceTrack(n,true).catch(()=>{})});
   Object.values(LV.peers).forEach(pc=>pc.getTransceivers().forEach(t=>{const k=(t.receiver&&t.receiver.track&&t.receiver.track.kind)||(t.sender.track&&t.sender.track.kind);if(k==='video'&&v)t.sender.replaceTrack(v).catch(()=>{});else if(k==='audio'&&a)t.sender.replaceTrack(a).catch(()=>{})}))}
 async function retomar(){const o=document.getElementById('kret');if(o)o.remove();if(!LV.stream)return;
   try{LV.stream.getAudioTracks().forEach(t=>t.onended=null);const velha=LV.stream;const nova=await pegarCam();trocarTrilhas(nova);velha.getTracks().forEach(t=>t.stop());LV.stream=nova;lvNoPalco();if(micOk())toast('Pronto: câmera e som de volta na live')}catch(e){toast('Libere a câmera e o microfone e toque de novo.');pedirRetomar()}}
@@ -477,9 +496,10 @@ async function virarCam(){if(!LV.stream)return;LV.cam=LV.cam==='user'?'environme
   LV.stream.getTracks().forEach(t=>t.stop());LV.stream=nova;micOk();lvNoPalco()}
 async function encerrar(){if(!confirm('Encerrar a live?'))return;
   if(LV.canal){LV.canal.send('fim',{});setTimeout(c=>c.close(),300,LV.canal);LV.canal=null}
-  Object.keys(LV.peers).forEach(fecharPeer);if(LV.stream){LV.stream.getTracks().forEach(t=>t.stop());LV.stream=null}
+  lkParar();Object.keys(LV.peers).forEach(fecharPeer);if(LV.stream){LV.stream.getTracks().forEach(t=>t.stop());LV.stream=null}
   try{await salvarLoja({ao_vivo:false})}catch(e){toast(e.message)}ONLINE=0;render();toast('Live encerrada')}
 window.addEventListener('pagehide',()=>{if(LV.canal)LV.canal.send('fim',{})});
+window.addEventListener('pagehide',e=>{if(!e.persisted)lkParar()});
 
 function tempo(d){const x=Math.max(0,Math.floor((Date.now()-d)/1000)),h=Math.floor(x/3600),m=Math.floor(x%3600/60),z=n=>String(n).padStart(2,'0');return (h?h+':':'')+z(m)+':'+z(x%60)}
 setInterval(()=>{const e=document.getElementById('tmr');if(e&&ME&&ME.ao_vivo_desde)e.textContent=tempo(new Date(ME.ao_vivo_desde))},1000);
