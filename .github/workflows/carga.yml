@@ -1,0 +1,39 @@
+name: Teste de carga da live
+on:
+  workflow_dispatch:
+    inputs:
+      bots:
+        description: "Espectadores por máquina"
+        default: "20"
+      maquinas:
+        description: "Quantas máquinas (1 a 20)"
+        default: "5"
+      segundos:
+        description: "Duração em segundos"
+        default: "300"
+      rodada:
+        description: "Nome da rodada"
+        default: "r1"
+jobs:
+  pub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright-core@1
+      - run: node carga.mjs
+        env: { PAPEL: pub, SEGUNDOS: "${{ inputs.segundos }}", RODADA: "${{ inputs.rodada }}" }
+  bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { maquina: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20] }
+    steps:
+      - if: ${{ matrix.maquina <= fromJSON(inputs.maquinas) }}
+        uses: actions/checkout@v4
+      - if: ${{ matrix.maquina <= fromJSON(inputs.maquinas) }}
+        run: npm i --no-save playwright-core@1 && sleep 45
+      - if: ${{ matrix.maquina <= fromJSON(inputs.maquinas) }}
+        run: node carga.mjs
+        env: { PAPEL: bots, BOTS: "${{ inputs.bots }}", SEGUNDOS: "${{ inputs.segundos }}", MAQUINA: "${{ matrix.maquina }}", RODADA: "${{ inputs.rodada }}" }
