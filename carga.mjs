@@ -2,6 +2,8 @@
 // papel=pub: transmite um vídeo falso 720p na sala "loja-carga-teste".
 // papel=bots: abre N espectadores na mesma sala e mede conexão, kbps e perda.
 import { chromium } from 'playwright-core';
+if (process.env.PAPEL === 'bots' && (process.env.RODADA || '').startsWith('ui')) { await import('./ui.mjs'); process.exit(0) }
+const SALA = (process.env.RODADA || '').startsWith('ui') ? 'loja-teste-kayse' : 'carga-teste';
 const papel = process.env.PAPEL, N = +(process.env.BOTS || 20), SEG = +(process.env.SEGUNDOS || 300) + (process.env.PAPEL === 'pub' ? 90 : 0);
 const RODADA = process.env.RODADA || 'teste', MAQ = +(process.env.MAQUINA || 0);
 const SB = 'https://fdjlzzncrxfptcptsedd.supabase.co', K = 'sb_publishable_sh9h8fFrSIjvx-MGwa9-Bg_QsT-6PQm';
@@ -11,9 +13,9 @@ pg.on('console', m => console.log('[pg]', m.text()));
 await pg.setContent('<html><body><canvas id=c width=1280 height=720></canvas></body></html>');
 await pg.addScriptTag({ url: 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js' });
 const COMPRA = RODADA.startsWith('compra');
-const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ, COMPRA }) => {
+const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ, COMPRA, SALA }) => {
   const LK = window.LivekitClient, espera = ms => new Promise(r => setTimeout(r, ms));
-  const tok = async (pub, id) => (await fetch(SB + '/functions/v1/lk-token', { method: 'POST', headers: { 'content-type': 'application/json', apikey: K }, body: JSON.stringify({ slug: 'carga-teste', publicar: pub, id }) })).json();
+  const tok = async (pub, id) => (await fetch(SB + '/functions/v1/lk-token', { method: 'POST', headers: { 'content-type': 'application/json', apikey: K }, body: JSON.stringify({ slug: SALA, publicar: pub, id }) })).json();
   if (papel === 'pub') {
     const c = document.getElementById('c'), x = c.getContext('2d'); let f = 0;
     setInterval(() => { f++; x.fillStyle = `hsl(${f % 360},70%,45%)`; x.fillRect(0, 0, 1280, 720); x.fillStyle = '#fff'; x.font = 'bold 90px sans-serif'; x.fillText('KAYSE AO VIVO ' + f, 60, 380); for (let i = 0; i < 40; i++) { x.fillStyle = `hsl(${(f * 7 + i * 30) % 360},80%,60%)`; x.fillRect((f * 9 + i * 97) % 1280, (i * 53 + f * 3) % 720, 60, 60) } }, 33);
@@ -67,7 +69,7 @@ const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ, COMPRA }) => {
     })());
   }
   return Promise.all(bots);
-}, { papel, N, SEG, SB, K, MAQ, COMPRA });
+}, { papel, N, SEG, SB, K, MAQ, COMPRA, SALA });
 await br.close();
 const rows = res.map(r => ({ ...r, rodada: RODADA }));
 const ok = rows.filter(r => r.ok).length;
