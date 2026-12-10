@@ -10,7 +10,8 @@ const pg = await br.newPage();
 pg.on('console', m => console.log('[pg]', m.text()));
 await pg.setContent('<html><body><canvas id=c width=1280 height=720></canvas></body></html>');
 await pg.addScriptTag({ url: 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js' });
-const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ }) => {
+const COMPRA = RODADA.startsWith('compra');
+const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ, COMPRA }) => {
   const LK = window.LivekitClient, espera = ms => new Promise(r => setTimeout(r, ms));
   const tok = async (pub, id) => (await fetch(SB + '/functions/v1/lk-token', { method: 'POST', headers: { 'content-type': 'application/json', apikey: K }, body: JSON.stringify({ slug: 'carga-teste', publicar: pub, id }) })).json();
   if (papel === 'pub') {
@@ -30,7 +31,7 @@ const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ }) => {
   const bots = [];
   for (let i = 0; i < N; i++) {
     bots.push((async () => {
-      const r = { papel: 'bot', bot: MAQ * 1000 + i, ok: false, conectou_ms: null, segundos: 0, kbps: 0, perda: 0, erro: null };
+      const r = { papel: 'bot', bot: MAQ * 1000 + i, ok: false, conectou_ms: null, segundos: 0, kbps: 0, perda: 0, erro: null, compra: null, compra_ms: null };
       try {
         await espera(i * 300);
         const t = await tok(false, 'bot-' + MAQ + '-' + i), t0 = Date.now();
@@ -40,6 +41,17 @@ const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ }) => {
         await room.connect(t.url, t.token, { autoSubscribe: true });
         const ini = Date.now();
         let b0 = null, bt0 = 0, perdidos = 0, recebidos = 0;
+        if (COMPRA) (async () => {
+          await espera(60000 - i * 300);
+          const par = i % 2 === 0, itens = par ? [{ id: 1, tam: 'M' }, { id: 1, tam: 'M' }, { id: 2, tam: 'G' }] : [{ id: 2, tam: 'P' }, { id: 8, tam: 'U' }];
+          const wpp = '4499' + String(MAQ).padStart(2, '0') + String(i).padStart(5, '0');
+          const tc = Date.now();
+          try {
+            const rr = await fetch(SB + '/rest/v1/rpc/shop_pedir_sacola', { method: 'POST', headers: { 'content-type': 'application/json', apikey: K }, body: JSON.stringify({ p_slug: 'loja-teste-kayse', p_itens: itens, p_nome: 'Robô teste ' + MAQ + '-' + i, p_wpp: wpp, p_end: 'TESTE DE CARGA', p_forma: 'boleto' }) });
+            const tx = await rr.text(); r.compra_ms = Date.now() - tc;
+            r.compra = (par ? 'disputa:' : 'livre:') + (rr.ok ? 'ok ' + tx.slice(0, 60) : 'erro ' + tx.slice(0, 120));
+          } catch (e) { r.compra = 'falha ' + String(e.message || e).slice(0, 100) }
+        })();
         while (Date.now() - ini < (SEG - 20) * 1000) {
           await espera(5000);
           if (!sub) continue;
@@ -55,7 +67,7 @@ const res = await pg.evaluate(async ({ papel, N, SEG, SB, K, MAQ }) => {
     })());
   }
   return Promise.all(bots);
-}, { papel, N, SEG, SB, K, MAQ });
+}, { papel, N, SEG, SB, K, MAQ, COMPRA });
 await br.close();
 const rows = res.map(r => ({ ...r, rodada: RODADA }));
 const ok = rows.filter(r => r.ok).length;
