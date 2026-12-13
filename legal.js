@@ -10,5 +10,5 @@ function banner(){try{if(localStorage.getItem('kshop_cookies'))return}catch(e){r
  d.innerHTML='<span style="flex:1">Usamos só o armazenamento necessário para o app funcionar (login, cadastro e sacola). Sem propaganda e sem rastreio. <a href="'+L.url+'#cookies" target="_blank" rel="noopener" style="color:#A9A3FF">Saiba mais</a></span><button type="button" style="flex:none;border:0;border-radius:10px;background:#6C4CF1;color:#fff;font:700 14px inherit;padding:10px 16px;min-height:40px;cursor:pointer">Entendi</button>';
  d.querySelector('button').onclick=function(){try{localStorage.setItem('kshop_cookies',String(Date.now()))}catch(e){}d.remove()};
  document.body.appendChild(d)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',banner);else banner();
+/* aviso de cookies desligado: o app não usa cookies de propaganda nem rastreio (explicado em legal.html#cookies) */
 })();
