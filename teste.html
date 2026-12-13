@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAYSE SHOP · Teste lado a lado</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0B0B0E;color:#F5F5F7;font:15px -apple-system,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+header b{font-size:17px;letter-spacing:.5px}header .sp{flex:1}
+input,button{font:inherit;border-radius:10px;border:1px solid #2A2A31;background:#16161B;color:#F5F5F7;padding:8px 12px}
+button{cursor:pointer;background:#6C4CF1;border-color:#6C4CF1;font-weight:700}button.sec{background:#16161B;border-color:#2A2A31}
+main{display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:6px 18px 18px;height:calc(100% - 64px)}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%}
+.tit{font-weight:800;font-size:14px;letter-spacing:1px;color:#A9A9B3}.tit i{font-style:normal;color:#EA3369}
+.fone{position:relative;aspect-ratio:390/844;height:calc(100% - 30px);max-height:900px;border-radius:48px;padding:12px;background:#1C1C21;box-shadow:0 0 0 2px #2E2E36,0 20px 60px #0009}
+.fone iframe{width:390px;height:844px;border:0;border-radius:38px;background:#000;transform-origin:0 0;position:absolute;left:12px;top:12px}
+.ilha{position:absolute;left:50%;top:22px;width:110px;height:30px;margin-left:-55px;background:#000;border-radius:20px;z-index:2;pointer-events:none}
+.dica{font-size:12px;color:#8A8A94;text-align:center;max-width:420px}
+@media (max-width:900px){main{flex-direction:column;align-items:center;height:auto}.col{height:auto}.fone{height:auto;width:min(92vw,420px)}}
+</style></head><body>
+<header><b>KAYSE SHOP · TESTE</b><span class="sp"></span>
+<label>Loja: <input id="slug" size="16" value="rogerio-lm"></label>
+<button onclick="abrir()">Abrir</button><button class="sec" onclick="recarregar()">Recarregar os dois</button></header>
+<main>
+ <div class="col"><div class="tit">FÁBRICA <i>● transmite</i></div><div class="fone" id="f1"><div class="ilha"></div><iframe id="fab" allow="camera;microphone;autoplay;fullscreen;clipboard-write" title="App da fábrica"></iframe></div></div>
+ <div class="col"><div class="tit">CLIENTE <i>assiste e compra</i></div><div class="fone" id="f2"><div class="ilha"></div><iframe id="cli" allow="autoplay;fullscreen;clipboard-write" title="App do cliente"></iframe></div>
+ <div class="dica">Mexa na fábrica (liga a live, troca a peça) e veja o cliente mudar na hora. Tudo aqui é de verdade: pedidos feitos aqui chegam na fábrica.</div></div>
+</main>
+<script>
+const q=new URLSearchParams(location.search);if(q.get('l'))slug.value=q.get('l');
+function tam(){for(const id of ['f1','f2']){const f=document.getElementById(id),i=f.querySelector('iframe');const w=f.clientWidth-24;i.style.transform='scale('+(w/390)+')'}}
+function abrir(){const s=slug.value.trim().toLowerCase();const v=Date.now();fab.src='index.html?v='+v;cli.src='loja.html?l='+encodeURIComponent(s)+'&v='+v;history.replaceState(null,'','?l='+encodeURIComponent(s))}
+function recarregar(){try{fab.contentWindow.location.reload();cli.contentWindow.location.reload()}catch(e){abrir()}}
+addEventListener('resize',tam);abrir();setTimeout(tam,50);
+</script></body></html>
