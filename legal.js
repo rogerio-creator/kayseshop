@@ -1,0 +1,14 @@
+/* KAYSE SHOP · dados da empresa, rodapé e aviso de cookies (usado em todas as páginas) */
+(function(){
+var L=window.KLEGAL={razao:'KAYSE CONSULTORIA EMPRESARIAL LTDA',cnpj:'65.874.149/0001-45',cid:'Maringá/PR',tel:'(44) 99818-1464',wa:'5544998181464',email:'rogeriorepresentacoes@hotmail.com',url:'legal.html'};
+window.kRodape=function(){return '<div class="krod" style="margin:22px 0 8px;font-size:12px;line-height:1.6;color:#8A8A94;text-align:center">'+L.razao+'<br>CNPJ '+L.cnpj+' · '+L.cid+' · '+L.tel+'<br><a href="'+L.url+'#termos" target="_blank" rel="noopener" style="color:#A9A3FF">Termos de uso</a> · <a href="'+L.url+'#privacidade" target="_blank" rel="noopener" style="color:#A9A3FF">Privacidade</a> · <a href="'+L.url+'#cookies" target="_blank" rel="noopener" style="color:#A9A3FF">Cookies</a> · <a href="'+L.url+'#reembolso" target="_blank" rel="noopener" style="color:#A9A3FF">Reembolso</a></div>'};
+window.kAceite=function(id){return '<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:#C9C9D1;cursor:pointer"><input type="checkbox" id="'+id+'" style="width:20px;height:20px;flex:none;margin:0;accent-color:#6C4CF1"><span>Li e aceito os <a href="'+L.url+'#termos" target="_blank" rel="noopener" style="color:#A9A3FF">Termos de uso</a> e a <a href="'+L.url+'#privacidade" target="_blank" rel="noopener" style="color:#A9A3FF">Política de privacidade</a>.</span></label>'};
+function banner(){try{if(localStorage.getItem('kshop_cookies'))return}catch(e){return}
+ if(window.top!==window.self)try{if(window.top.location.pathname.indexOf('teste.html')<0)return}catch(e){}
+ var d=document.createElement('div');d.id='kcook';d.setAttribute('role','dialog');d.setAttribute('aria-label','Aviso de cookies');
+ d.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:9999;background:#16161B;color:#E9E9EE;border:1px solid #2A2A31;border-radius:16px;padding:12px 14px;font:13px/1.45 -apple-system,system-ui,sans-serif;box-shadow:0 10px 30px #0008;display:flex;gap:10px;align-items:center;max-width:560px;margin:0 auto';
+ d.innerHTML='<span style="flex:1">Usamos só o armazenamento necessário para o app funcionar (login, cadastro e sacola). Sem propaganda e sem rastreio. <a href="'+L.url+'#cookies" target="_blank" rel="noopener" style="color:#A9A3FF">Saiba mais</a></span><button type="button" style="flex:none;border:0;border-radius:10px;background:#6C4CF1;color:#fff;font:700 14px inherit;padding:10px 16px;min-height:40px;cursor:pointer">Entendi</button>';
+ d.querySelector('button').onclick=function(){try{localStorage.setItem('kshop_cookies',String(Date.now()))}catch(e){}d.remove()};
+ document.body.appendChild(d)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',banner);else banner();
+})();

@@ -282,5 +282,6 @@ function render(){const on=LJ.filter(l=>l.on),lst=F==='ao'?on:LJ,pes=on.reduce((
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2000)}
 carregar();setInterval(()=>{if(!document.hidden)carregar()},20000);
 </script>
+<div id="kRod"></div><script src="legal.js"></script><script>document.getElementById("kRod").innerHTML=kRodape()</script>
 </body>
 </html>

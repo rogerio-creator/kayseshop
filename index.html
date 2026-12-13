@@ -252,6 +252,7 @@ html.lvcam #lvq{background:rgba(255,255,255,.14);border-color:transparent;color:
 <div class="toast" id="toast"></div>
 
 <script src="qr.js"></script>
+<script src="legal.js"></script>
 <script>
 /* ===== KAYSE SHOP conta (Supabase, mesmo projeto do KAYSE) ===== */
 const KA_URL='https://fdjlzzncrxfptcptsedd.supabase.co',KA_KEY='sb_publishable_sh9h8fFrSIjvx-MGwa9-Bg_QsT-6PQm';
@@ -314,7 +315,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.19',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.20',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -381,14 +382,15 @@ function loginScreen(msg){const cad=mode==='criar';
   <div><label class="lbl" for="gWa">WhatsApp da loja</label><input class="inp" id="gWa" required inputmode="tel" placeholder="(44) 9 9999-0000" autocomplete="tel"></div>`:''}
   <div><label class="lbl" for="gEm">E-mail</label><input class="inp" id="gEm" type="email" required autocomplete="email"></div>
   <div><label class="lbl" for="gPw">Senha</label><input class="inp" id="gPw" type="password" required minlength="6" autocomplete="${cad?'new-password':'current-password'}"></div>
+  ${cad?kAceite('gAc'):''}
   <button class="btn full" id="gGo">${cad?'Criar conta':'Entrar'}</button></form>
   ${cad?'':'<button type="button" class="btn ghost full sm" style="margin-top:10px" id="gForgot">Esqueci minha senha</button>'}
   <div class="err" id="gErr" style="margin-top:10px;text-align:center">${esc(msg||'')}</div>
-  <div class="note" style="text-align:center">${CFG&&CFG.valor?'Plano mensal <b>'+kaMoney(CFG.valor)+'</b> · pagamento por Pix':'Plano mensal · pagamento por Pix'}<br><span style="opacity:.6">versão ${VER}</span></div>`);
+  <div class="note" style="text-align:center">${CFG&&CFG.valor?'Plano mensal <b>'+kaMoney(CFG.valor)+'</b> · pagamento por Pix':'Plano mensal · pagamento por Pix'}<br>Sem cobrança automática: só renova se você pagar. Cancele quando quiser, sem multa. <a href="legal.html#plano" target="_blank" rel="noopener" style="color:#A9A3FF">Ver plano e reembolso</a><br><span style="opacity:.6">versão ${VER}</span></div>${kRodape()}`);
   document.querySelectorAll('#gbox .seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;loginScreen()});
   const fg=$('gForgot');if(fg)fg.onclick=async()=>{const em=$('gEm').value.trim();if(!em){$('gErr').textContent='Digite seu e-mail acima e toque de novo.';return}try{await kaRecover(em);$('gErr').innerHTML='<span style="color:var(--ok)">Enviamos um link para '+esc(em)+' para criar uma senha nova.</span>'}catch(e){$('gErr').textContent=e.message}};
   $('gF').onsubmit=async ev=>{ev.preventDefault();const go=$('gGo'),er=$('gErr');go.disabled=true;er.textContent='';
-    try{if(mode==='criar'){const wa=$('gWa').value;if(wa.replace(/\D/g,'').length<10)throw new Error('Digite o WhatsApp com DDD.');const r=await kaSignup($('gNome').value,wa,$('gEm').value,$('gPw').value);if(r==='confirm'){mode='entrar';loginScreen('Conta criada! Confirme pelo link do e-mail e depois toque em Entrar.');return}}
+    try{if(mode==='criar'){if(!$('gAc').checked)throw new Error('Para criar a conta, marque que aceita os Termos de uso e a Política de privacidade.');const wa=$('gWa').value;if(wa.replace(/\D/g,'').length<10)throw new Error('Digite o WhatsApp com DDD.');const r=await kaSignup($('gNome').value,wa,$('gEm').value,$('gPw').value);if(r==='confirm'){mode='entrar';loginScreen('Conta criada! Confirme pelo link do e-mail e depois toque em Entrar.');return}}
       else await kaLogin($('gEm').value,$('gPw').value);
       await check()}catch(e){er.textContent=e.message;go.disabled=false}};
 }
@@ -400,7 +402,8 @@ function payScreen(est){const ok=CFG&&CFG.pix_chave,code=ok?kaPix(CFG,'KSHOP'+ME
   ${CFG&&CFG.whatsapp?'<a class="btn wa full" style="margin-top:10px" id="gZap" target="_blank" rel="noopener">Já paguei: enviar comprovante</a>':''}
   <div class="note" style="text-align:center;margin-top:12px">Assim que o pagamento for confirmado, o app abre.</div>
   <button class="btn ghost full sm" style="margin-top:10px" id="gRe">Verificar agora</button>
-  <button class="btn ghost full sm" style="margin-top:8px" id="gOut">Sair da conta</button>`);
+  <button class="btn ghost full sm" style="margin-top:8px" id="gOut">Sair da conta</button>
+  <div class="note" style="text-align:center;margin-top:12px">Não quer continuar? É só não pagar: sem multa e sem cobrança automática. <a href="legal.html#plano" target="_blank" rel="noopener" style="color:#A9A3FF">Cancelamento e reembolso</a></div>${kRodape()}`);
   if(ok){kaQr($('gQr'),code);$('gCp').onclick=e=>kaCopy(code,e.target,'Copiado! Cole no app do banco')}
   const z=$('gZap');if(z)z.href=kaWa(CFG.whatsapp,`Olá! Fiz o Pix de ${kaMoney(CFG.valor)} do KAYSE SHOP.\nLoja: ${ME.nome}\nE-mail: ${ME.email}\nSegue o comprovante:`);
   $('gRe').onclick=()=>check();$('gOut').onclick=sair}
@@ -643,7 +646,11 @@ const V={
   </div>
   <button class="btn full" style="margin-top:16px" onclick="salvarCfg()">Salvar</button>
   ${!ADMIN&&CFG&&CFG.whatsapp?`<a class="btn ghost full" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(kaWa(CFG.whatsapp,'Olá! Preciso de ajuda com o KAYSE SHOP da loja '+ME.nome+'.'))}">Suporte no WhatsApp</a>`:''}
-  <p class="note">A loja é responsável pelos pagamentos, entregas e trocas. O KAYSE SHOP é a vitrine da live e não recebe nem repassa valores. Versão ${VER}.</p>`}
+  ${ADMIN?'':`<h2>Meu plano</h2>
+   <div class="card col"><div><b>${CFG&&CFG.valor?kaMoney(CFG.valor):''} por mês</b> · Pix${ME.vence?' · pago até '+kaFmt(ME.vence):''}</div>
+    <div class="note">Sem cobrança automática: o plano só renova se você pagar o Pix do mês. Desistiu em até 7 dias do primeiro pagamento? Devolvemos tudo.</div>
+    <div class="row wrapf" style="gap:8px"><a class="btn sec sm" href="legal.html#plano" target="_blank" rel="noopener">Plano e reembolso</a><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(kaWa(KLEGAL.wa,'Olá! Quero cancelar o plano do KAYSE SHOP da loja '+ME.nome+' ('+(ME.email||'')+').'))}">Cancelar plano</a></div></div>`}
+  <p class="note">A loja é responsável pelos pagamentos, entregas e trocas. O KAYSE SHOP é a vitrine da live e não recebe nem repassa valores. Versão ${VER}.</p>${kRodape()}`}
 };
 function render(){if(!ME)return;if(!vdNome()&&!window.__vdAsk){window.__vdAsk=1;setTimeout(()=>{if(!vdNome())vdAbrir()},600)}const fo=document.activeElement&&document.activeElement.id==='lvq';const scr=document.querySelector('.lvscroll'),st0=scr?scr.scrollTop:0;$('view').innerHTML=V[tab]();lvLayout(st0);nav();lvNoPalco();if(tab==='vid')vedLigar();if(fo){const e=$('lvq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
 
