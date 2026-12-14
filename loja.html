@@ -230,9 +230,9 @@ const KA={s:null};
 function kaLoad(){try{KA.s=JSON.parse(localStorage.getItem('kshop_sess')||'null')}catch(e){KA.s=null}}
 function kaSave(s){KA.s=s;try{s?localStorage.setItem('kshop_sess',JSON.stringify(s)):localStorage.removeItem('kshop_sess')}catch(e){}}
 function kaMsg(m){m=String(m||'');const T=[[/invalid login/i,'E-mail ou senha errados.'],[/already registered|already been registered|exists/i,'Esse e-mail já tem conta. Use "Entrar".'],[/not confirmed/i,'Confirme seu e-mail antes de entrar.'],[/at least \d|password.*short|weak|should contain|characters/i,'A senha precisa ter pelo menos 8 caracteres, com letras e números.'],[/valid email|invalid.*email|unable to validate email/i,'E-mail inválido.'],[/rate limit|too many/i,'Muitas tentativas. Espere um pouco e tente de novo.'],[/failed to fetch|network|load failed/i,'Sem conexão com a internet.'],[/loja indisponivel/i,'Esta loja não está disponível agora.'],[/produto indisponivel/i,'Este produto não está mais disponível.'],[/digite seu nome/i,'Digite seu nome.'],[/whatsapp com ddd/i,'Digite o WhatsApp com DDD.']];for(const [r,t] of T)if(r.test(m))return t;return m}
-async function kaFetch(path,opt={}){const h=Object.assign({apikey:KA_KEY,'Content-Type':'application/json'},opt.headers||{});if(KA.s&&KA.s.access_token&&!opt.noAuth)h.Authorization='Bearer '+KA.s.access_token;
+async function kaFetch(path,opt={}){if(KA.s&&!opt.noAuth&&!opt._r){try{await kaRefresh()}catch(_){}}const h=Object.assign({apikey:KA_KEY,'Content-Type':'application/json'},opt.headers||{});if(KA.s&&KA.s.access_token&&!opt.noAuth)h.Authorization='Bearer '+KA.s.access_token;
   const r=await fetch(KA_URL+path,Object.assign({},opt,{headers:h}));const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}
-  if(!r.ok){const e=new Error(kaMsg((j&&(j.erro||j.msg||j.message||j.error_description||j.error))||('Erro '+r.status)));e.status=r.status;throw e}return j}
+  if(!r.ok){if(r.status===401&&KA.s&&!opt.noAuth&&!opt._r){KA.s.expires_at=0;try{if(await kaRefresh())return kaFetch(path,Object.assign({},opt,{_r:1}))}catch(_){}}const e=new Error(kaMsg((j&&(j.erro||j.msg||j.message||j.error_description||j.error))||('Erro '+r.status)));e.status=r.status;throw e}return j}
 async function kaRefresh(){if(!KA.s)return false;if(KA.s.expires_at&&KA.s.expires_at*1000>Date.now()+120000)return true;
   try{const j=await kaFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',noAuth:true,body:JSON.stringify({refresh_token:KA.s.refresh_token})});kaSave(j);return true}
   catch(e){if(e.status>=400&&e.status<500){kaSave(null);return false}throw e}}
@@ -292,7 +292,7 @@ let D=null,L=null,P=[],sel=null,EU={};
 const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
 const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='4.6',PRENDE=()=>false;
+const KV='4.7',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -315,7 +315,7 @@ const CH=[];let CH_T=0;
 function chatNome(){try{return (EU&&EU.nome)||localStorage.getItem('kshop_cnome')||''}catch(e){return ''}}
 function chatHtml(){return CH.slice(-5).map(m=>`<div><b>${esc(m.n)}</b>${esc(m.x)}</div>`).join('')}
 function chatPinta(){const o=document.getElementById('chatov');if(o)o.innerHTML=chatHtml()}
-function chatMostra(m){CH.push({n:String(m.n||'Cliente').slice(0,24),x:String(m.x||'').slice(0,140)});if(CH.length>40)CH.splice(0,CH.length-40);chatPinta()}
+function chatMostra(m){CH.push({n:(/loja|kayse|f[aá]brica|admin/i.test(String(m.n||''))?'Cliente':String(m.n||'Cliente')).slice(0,24),x:String(m.x||'').slice(0,140)});if(CH.length>40)CH.splice(0,CH.length-40);chatPinta()}
 function chatBar(){const n=chatNome();return `<form class="chatbar" onsubmit="chatEnvia(event)"><input id="chatin" maxlength="${n?140:24}" autocomplete="off" enterkeyhint="send" placeholder="${n?'Comente ou pergunte para a loja…':'Seu nome para comentar'}"><button type="submit">${n?'Enviar':'OK'}</button></form>`}
 async function chatEnvia(e){e.preventDefault();const i=$('chatin'),x=(i.value||'').trim();if(!x)return;
   if(!chatNome()){try{localStorage.setItem('kshop_cnome',x.slice(0,24))}catch(er){}i.value='';i.maxLength=140;i.placeholder='Comente ou pergunte para a loja…';const bt=i.form&&i.form.querySelector('button');if(bt)bt.textContent='Enviar';i.focus();return}
@@ -329,7 +329,7 @@ async function lkAssistir(){try{const [LK,t]=await Promise.all([lkLib(),kaFetch(
   const monta=()=>{if(VW.lk!==room)return;const tr=[];room.remoteParticipants.forEach(p=>p.trackPublications.forEach(pb=>{if(pb.track&&pb.track.mediaStreamTrack)tr.push(pb.track.mediaStreamTrack)}));
     if(tr.length){if(!VW.stream||VW.stream.getTracks().map(x=>x.id).join()!==tr.map(x=>x.id).join())VW.stream=new MediaStream(tr);VW.ok=true}else{VW.stream=null;VW.ok=false}vwVideo()};
   room.on(LK.RoomEvent.TrackSubscribed,monta).on(LK.RoomEvent.TrackUnsubscribed,monta).on(LK.RoomEvent.ParticipantDisconnected,monta)
-   .on(LK.RoomEvent.DataReceived,d=>{try{const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='chat')chatMostra(m)}catch(e){}})
+   .on(LK.RoomEvent.DataReceived,(d,pp)=>{try{const id=(pp&&pp.identity)||'?',ag=Date.now(),T=window.__chT||(window.__chT={});if((T[id]||0)>ag-1500||(d&&d.length>2000))return;T[id]=ag;const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='chat')chatMostra(m)}catch(e){}})
    .on(LK.RoomEvent.Disconnected,()=>{if(VW.lk!==room)return;VW.lk=null;vwFechar();vwVideo();setTimeout(()=>{if(VW.quer&&!VW.lk&&!VW.canal)assistir(true)},3000)});
   VW.lk=room;await room.connect(t.url,t.token,{autoSubscribe:true});
   if(!VW.quer){VW.lk=null;room.disconnect();return true}
@@ -374,7 +374,7 @@ async function atualizar(){if(document.hidden)return;try{const r=await carregar(
   const ids=r.produtos.map(p=>p.id).join(),idsAtuais=P.map(p=>p.id).join();
   if(ids!==idsAtuais){const c=await carregar(true);P=c.produtos}
   else r.produtos.forEach(n=>{const p=P.find(x=>x.id===n.id);if(p)Object.assign(p,{nome:n.nome,valor:n.valor,tamanhos:n.tamanhos,ref:n.ref,estoque:n.estoque,categoria:n.categoria,descricao:n.descricao,fotos:n.fotos})});
-  const mudouVideo=r.loja.live_url!==L.live_url||r.loja.ao_vivo!==L.ao_vivo;L=r.loja;render(mudouVideo);ping()}catch(e){}}
+  const mudouVideo=r.loja.live_url!==L.live_url||r.loja.ao_vivo!==L.ao_vivo;L=r.loja;if(L&&L.link_cartao&&!/^https:\/\/[^\s"'<>]+$/i.test(L.link_cartao))L.link_cartao='';render(mudouVideo);ping()}catch(e){}}
 function render(video){const ci=document.getElementById('chatin'),ck=ci&&{v:ci.value,f:document.activeElement===ci,p:ci.selectionStart};render0(video);if(ck){const n=document.getElementById('chatin');if(n){n.value=ck.v;if(ck.f){n.focus();try{n.setSelectionRange(ck.p,ck.p)}catch(e){}}}}}
 function render0(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';if(MODO==='vid'&&!RL().length)MODO='loja';if(MODO==='vid'){assistir(false);lvFixo(false);const r=RL();$('view').innerHTML=`<div class="topbar" style="padding:14px 2px 4px"><span class="brand">VÍDEO SHOP</span><span class="sp"></span><span class="note">${r.length} peça${r.length>1?'s':''}</span></div><p class="note" style="margin:2px 2px 12px">Toque no vídeo para assistir e comprar. Deslize para cima para ver o próximo.</p><div class="vgrid">${r.map((p,k)=>`<button onclick="reels(${k})">${foto(p,'')}<span class="vp">▶</span><div class="vi"><div style="opacity:.8">${esc(p.ref)}</div><div style="font-weight:700;font-size:13px">${kaMoney(p.valor)}</div></div></button>`).join('')}</div><div style="height:100px"></div>`;bnav();return}const lojaM=MODO==='loja';const yt=L.ao_vivo?kaYt(L.live_url):'',d=P.find(p=>p.id==L.destaque);
   const st=document.querySelector('.stage');
@@ -481,7 +481,12 @@ async function enviarSac(){const nome=$('sNome').value.trim().slice(0,80),wpp=$(
  if(!nome||!wppOk(wpp))return $('sErr').textContent='Coloque seu nome e WhatsApp com DDD.';if(!PAG)return $('sErr').textContent='Escolha a forma de pagamento.';if($('sAc')&&!$('sAc').checked)return $('sErr').textContent='Marque que aceita os Termos e a Política de privacidade.';if(!(EU||{}).aceite)EU=Object.assign(EU||{},{aceite:Date.now()});b.disabled=true;
  const ok=[],falhou=[];const pEnd=[EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · ');
   /* v3.6: envia a sacola inteira de uma vez (tudo ou nada). Se o banco ainda não tem a função nova, usa o jeito antigo. */
-  let novo=false;try{b.textContent='Enviando…';const r=await kaRpc('shop_pedir_sacola',{p_slug:SLUG,p_itens:SAC.map(x=>({id:x.id,tam:x.tam||''})),p_nome:nome,p_wpp:wpp,p_end:vdTag(pEnd),p_forma:formaVal()},{noAuth:true});
+  let novo=false;try{b.textContent='Enviando…';const itens=SAC.map(x=>({id:x.id,tam:x.tam||''}));
+    /* chave única da sacola: se a internet cair e a cliente tocar de novo, o banco não grava o pedido duas vezes */
+    const sig=JSON.stringify(itens)+'|'+wpp;let ck=null;try{ck=JSON.parse(localStorage.getItem('kshop_ck_'+SLUG)||'null')}catch(_){}if(!ck||ck.sig!==sig){ck={sig,k:Date.now().toString(36)+Math.random().toString(36).slice(2,10)};try{localStorage.setItem('kshop_ck_'+SLUG,JSON.stringify(ck))}catch(_){}}
+    const arg={p_slug:SLUG,p_itens:itens,p_nome:nome,p_wpp:wpp,p_end:vdTag(pEnd),p_forma:formaVal()};let r;
+    try{r=await kaRpc('shop_pedir_sacola2',Object.assign({p_chave:ck.k},arg),{noAuth:true})}catch(e2){if(e2.status===404||/could not find|PGRST202/i.test(e2.message))r=await kaRpc('shop_pedir_sacola',arg,{noAuth:true});else throw e2}
+    try{localStorage.removeItem('kshop_ck_'+SLUG)}catch(_){}
     const ids=(r&&r.ids)||[];if(r&&Array.isArray(r.ids)){SAC.forEach((x,i)=>{if(ids[i])ok.push(Object.assign({nid:ids[i]},x))});novo=true}}
   catch(e){if(!(e.status===404||/could not find|does not exist|PGRST202/i.test(e.message))){b.disabled=false;b.textContent=`Enviar pedido (${SAC.length} peças)`;$('sErr').textContent=e.message;if(/esgot/i.test(e.message))atualizar();return}}
   if(!novo)for(const x of SAC.slice()){b.textContent=`Enviando… ${ok.length+falhou.length+1}/${SAC.length}`;
