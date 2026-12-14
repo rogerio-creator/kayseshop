@@ -246,7 +246,7 @@ const kaGet=p=>kaFetch('/rest/v1/'+p);
 const KA_ICO={bag:'<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',cheque:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h6M7 10h10"/>',vol:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
 function kaBands(){return [['visa','#1A1F71'],['mastercard','#EB001B'],['americanexpress','#2E77BC'],['dinersclub','#004C97']].map(([n,cor])=>'<span class="band" title="'+n+'" style="--c:'+cor+';--i:url(https://cdn.jsdelivr.net/npm/simple-icons@16/icons/'+n+'.svg)"></span>').join('')}
 function kaIco(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(KA_ICO[n]||'')+'</svg>'}
-const KA_BASE=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'');
+const KA_BASE=encodeURI(decodeURI(location.origin+location.pathname)).replace(/'/g,'%27').replace(/[^/]*$/,'');
 const kaPost=(p,b)=>kaFetch('/rest/v1/'+p,{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(b)});
 const kaPatch=(p,b)=>kaFetch('/rest/v1/'+p,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(b)});
 const kaDel=p=>kaFetch('/rest/v1/'+p,{method:'DELETE'});
