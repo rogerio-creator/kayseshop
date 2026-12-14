@@ -315,7 +315,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.23',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.24',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -580,9 +580,9 @@ const V={
   (bx.length?`<div class="card" style="border:1px solid #D9A441;margin-bottom:10px"><b style="color:#D9A441">Estoque baixo</b><div class="note" style="margin-top:4px">${bx.map(p=>esc(p.ref)+' '+esc(p.nome)+(estTot(p)?' ('+estTot(p)+')':' (esgotado)')).join(' · ')}</div></div>`:'')+loteCard()+'<h2>Produtos</h2>'+
   (P.length?`<div class="card list">${P.map(p=>`<div class="row">${foto(p,'thumb')}
     <div class="sp"><div class="note">${esc(p.ref)}${p.ativo?'':' · <b>escondido</b>'}</div><div style="font-weight:600" class="ell">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div><div class="note">${p.estoque?'Estoque: ':''}${estTxt(p)}${p.estoque&&estTot(p)===0?' · <b style="color:#E5786F">Esgotado</b>':p.estoque&&estTot(p)<=BAIXO?' · <b style="color:#D9A441">Estoque baixo</b>':''}</div></div>
-    <button class="btn sec sm" onclick="formProd(${p.id})">Editar</button></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
+    <div class="col" style="gap:6px"><button class="btn sec sm" onclick="formProd(${p.id})">Editar</button><button class="btn sm" onclick="geGravar(${p.id})" aria-label="Gravar vídeo e enviar no WhatsApp: ${esc(p.ref)}">Gravar e enviar</button></div></div>`).join('')}</div>`:'<div class="empty">Nenhum produto ainda. Toque em <b>+ Novo produto</b>.</div>')},
  vids(){const vs=P.filter(p=>p.video);
-  return hero(vs.length+' vídeo'+(vs.length===1?'':'s'),'no Vídeo Shop da vitrine · um vídeo por peça',`<button class="btn w" onclick="vgPick(1)">● Gravar vídeo</button><button class="btn wt" onclick="vgPick(0)">Subir da galeria</button>`)+novCard()+
+  return hero(vs.length+' vídeo'+(vs.length===1?'':'s'),'no Vídeo Shop da vitrine · um vídeo por peça',`<button class="btn w" onclick="geEscolher()">Gravar e enviar no WhatsApp</button><button class="btn wt" onclick="vgPick(1)">● Gravar para o Vídeo Shop</button><button class="btn wt" onclick="vgPick(0)">Subir da galeria</button>`)+novCard()+
   (vs.length?`<div class="vgal">${vs.map(p=>`<button${VSEL.has(p.id)?' class="vs"':''} onclick="vgVer(${p.id})">${foto(p)}<span class="vp">▶</span><span class="vsel${VSEL.has(p.id)?' on':''}" role="checkbox" aria-checked="${VSEL.has(p.id)}" aria-label="Selecionar ${esc(p.ref)}" onclick="event.stopPropagation();vgSel(${p.id})">${VSEL.has(p.id)?'<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>':''}</span><div class="vi" onclick="event.stopPropagation();formProd(${p.id})"><div style="font-weight:800">${esc(p.ref)}</div><div>${kaMoney(p.valor)}</div><span class="vwa" role="button" aria-label="Enviar ${esc(p.ref)} no WhatsApp" onclick="event.stopPropagation();vgZap(${p.id})"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/></svg></span><span class="vlap" aria-label="Editar ${esc(p.ref)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></div></button>`).join('')}</div>${vgBar(vs)}`:'<div class="empty">Nenhum vídeo ainda. Toque em <b>● Gravar vídeo</b> e mostre a peça: frente, costas e as cores.</div>')+vidLoteCard()},
  peds(){jsPdfLib().catch(()=>{});const nnL=PED.filter(o=>o.status==='novo'),tot=PED.filter(o=>o.status==='pago'&&hoje(o)).reduce((s,o)=>s+(+o.valor),0);
   const nn=pedGrupos(nnL),todos=pedGrupos(PED),lista=pedFiltro==='novos'?nn:todos;
@@ -688,6 +688,24 @@ function lvAtualiza(){const b=$('lvbox');if(b)$('lvres').innerHTML=lvRes(P.filte
 function lvNova(){const q=(LVQ||'').trim();formProd(null,{ref:/\d/.test(q)?q.toUpperCase():'',nome:/\d/.test(q)?'':q,depois:np=>{LVQ='';const a=LVL();if(!a.includes(np.id))LVS([...a,np.id]);render();toast('Peça '+np.ref+' cadastrada e na lista da live. Toque em ▶ Mostrar.')}})}
 /* Galeria Vídeo Shop: gravar/subir, escolher a peça, ver, enviar */
 const vgLink=p=>location.origin+location.pathname.replace(/[^/]*$/,'')+'loja.html?l='+encodeURIComponent(ME.slug||'')+'&p='+p.id+vdQ();
+/* Gravar e enviar: vídeo vai direto do celular para o WhatsApp com o link da peça. Não sobe para o servidor (custo zero) e não entra no Vídeo Shop. */
+function geEscolher(){sheet(`<h2 style="margin-top:0">Gravar e enviar</h2><p class="note">Escolha a peça. O vídeo vai direto para o WhatsApp com o link para a cliente comprar. Ele não fica salvo no app nem aparece no Vídeo Shop.</p>
+  <input class="inp" id="geBusca" placeholder="Digite a referência ou o nome" autocomplete="off" style="font-size:16px"><div id="geLista" class="card list" style="margin-top:10px"></div>`);
+  const pinta=()=>{const q=$('geBusca').value.trim().toLowerCase();const ps=P.filter(p=>p.ativo&&(!q||(p.ref+' '+p.nome).toLowerCase().includes(q))).slice(0,30);
+    $('geLista').innerHTML=ps.length?ps.map(p=>`<div class="row">${foto(p,'thumb')}<div class="sp"><div class="note">${esc(p.ref)}</div><div style="font-weight:600" class="ell">${esc(p.nome)}</div><div class="num">${kaMoney(p.valor)}</div></div><button class="btn sm" onclick="geGravar(${p.id})">Gravar</button></div>`).join(''):'<div class="empty">Nenhuma peça encontrada.</div>'};
+  $('geBusca').oninput=pinta;pinta();setTimeout(()=>{try{$('geBusca').focus()}catch(_){}},200)}
+function geTxt(p){return p.ref+' · '+p.nome+' · '+kaMoney(p.valor)+(p.tamanhos?'\nTamanhos: '+p.tamanhos:'')+(p.cores?'\nCores: '+p.cores:'')+'\nPara comprar, toque aqui: '+vgLink(p)+'&a=1'}
+function geGravar(id){const p=P.find(x=>x.id===id);if(!p)return;let i=$('geIn');if(i)i.remove();i=document.createElement('input');i.type='file';i.accept='video/*';i.id='geIn';i.setAttribute('capture','environment');i.style.display='none';document.body.appendChild(i);
+  i.onchange=()=>{const f=i.files&&i.files[0];if(f)geMostra(p,f)};i.click()}
+function geMostra(p,f){const u=URL.createObjectURL(f),txt=geTxt(p),ext=((f.type||'').split('/')[1]||'mp4').replace('quicktime','mov');const arq=new File([f],p.ref.replace(/[^\w-]+/g,'_')+'.'+ext,{type:f.type||'video/mp4'});
+  sheet(`<video src="${u}" playsinline controls autoplay muted style="width:100%;max-height:50vh;background:#000;border-radius:18px;display:block"></video>
+   <div style="margin:10px 0 2px;font-weight:800;font-size:18px">${esc(p.ref)} · ${esc(p.nome)}</div><div class="note">${kaMoney(p.valor)} · o link desta peça vai junto com o vídeo</div>
+   <textarea class="inp" id="geTx" rows="4" style="margin-top:10px;font-size:16px">${esc(txt)}</textarea>
+   <div class="col" style="gap:8px;margin-top:10px"><button class="btn wa" id="geEnv">Enviar no WhatsApp</button><button class="btn sec" id="geDe">Gravar de novo</button></div>
+   <div class="note" style="margin-top:8px">O vídeo não fica salvo no app: vai direto do seu celular para o WhatsApp, sem custo.</div><div class="err" id="geE"></div>`);
+  $('geDe').onclick=()=>{URL.revokeObjectURL(u);geGravar(p.id)};
+  $('geEnv').onclick=async()=>{const t=$('geTx').value;if(navigator.canShare&&navigator.canShare({files:[arq]})){try{await navigator.share({files:[arq],text:t});toast('Enviado ✓')}catch(e){if(e&&e.name!=='AbortError')$('geE').textContent='Não deu para abrir o compartilhar: '+e.message}}
+    else{const a=document.createElement('a');a.href=u;a.download=arq.name;document.body.appendChild(a);a.click();a.remove();window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');$('geE').textContent='Este aparelho não manda vídeo direto: o vídeo foi baixado; anexe ele na conversa do WhatsApp que abriu.'}}}
 function vgPick(cam){let i=$('vgIn');if(!i){i=document.createElement('input');i.type='file';i.accept='video/*';i.id='vgIn';i.style.display='none';document.body.appendChild(i);i.onchange=()=>vgNovo(i)}
   if(cam)i.setAttribute('capture','environment');else i.removeAttribute('capture');i.value='';i.click()}
 function vgNovo(inp){const f=inp.files[0];inp.value='';if(!f)return;formProd(null,{vidFile:f})}
