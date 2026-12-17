@@ -316,7 +316,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.27',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);
+const VER='3.28',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);(async()=>{try{if(sessionStorage.getItem('kv_up_'+VER))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER){sessionStorage.setItem('kv_up_'+VER,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
