@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><script>/* alarme de erro: registra no banco o que quebrar no celular do cliente */(function(){var n=0,U='https://fdjlzzncrxfptcptsedd.supabase.co/rest/v1/shop_erros',K='sb_publishable_sh9h8fFrSIjvx-MGwa9-Bg_QsT-6PQm';function env(m,st){try{m=String(m||'');if(!m||n>=5||/fetch|network|load failed|resizeobserver|script error|aborted|abort/i.test(m))return;n++;var l=(new URLSearchParams(location.search).get('l'))||'';fetch(U,{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pagina:(location.pathname.split('/').pop()||'index.html').slice(0,40),loja:l.slice(0,60),msg:m.slice(0,300),stack:String(st||'').slice(0,1500),ua:navigator.userAgent.slice(0,200),versao:String(window.VER||window.KV||'').slice(0,12)})}).catch(function(){})}catch(x){}}addEventListener('error',function(e){env(e.message,e.error&&e.error.stack)});addEventListener('unhandledrejection',function(e){var r=e.reason;env(r&&r.message||r,r&&r.stack)})})();</script>
+<link rel="icon" href="icon.png?v=5"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png?v=5">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Loja ao vivo · KAYSE SHOP</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#000000;--card:#121214;--card2:#1C1C21;--line:#2C2C33;--txt:#F5F5F7;--mut:#9B9BA6;--g:#8C85FF;--g2:#6F67F0;--gl:#1C1C21;--be:#8C85FF;--ac:#000000;--ok:#1E9E5A;--warn:#B7791F;--red:#EB5A50;--sh:0 8px 28px rgba(0,0,0,.08)}
+.pv{color:var(--g)!important}
+.seg.cats button{color:var(--g)!important}.seg.cats button.on{background:#fff!important;color:var(--g2)!important;border-color:#fff!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px calc(104px + env(safe-area-inset-bottom))}
+.num{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* topo verde */
+.hero{background:#000000;color:#fff;margin:0 -16px 18px;padding:calc(env(safe-area-inset-top) + 14px) 18px 22px;border-radius:0 0 28px 28px}
+.hero .topbar{display:flex;align-items:center;gap:8px}
+.hero .ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;border:0;color:#fff}
+.hero .ic svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.8}
+.hero .pillw{background:rgba(255,255,255,.14);border-radius:20px;padding:8px 13px;font-size:13px;font-weight:600;color:#fff;border:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.hero .big{font-size:34px;font-weight:600;letter-spacing:-.02em;margin:22px 0 2px}
+.hero .big small{font-size:20px}
+.hero .sub{font-size:13px;opacity:.75}
+.hero .acts{display:flex;gap:10px;margin-top:20px}
+.hero .acts .btn{flex:1}
+.brand{font-size:11px;letter-spacing:1.6px;font-weight:800;color:#8C85FF}
+.btn{border:0;border-radius:24px;min-height:48px;padding:0 18px;font-size:15px;font-weight:600;background:var(--be);color:#000000;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.w{background:#F5F5F7;color:#000000}
+.btn.wt{background:rgba(255,255,255,.16);color:#fff}
+.btn.sec{background:var(--card2);color:var(--txt)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.wa{background:#25D366;color:#06210F}
+.btn.red{background:#FCE8EC;color:#B4183A}
+.btn.sm{min-height:38px;font-size:13px;border-radius:19px;padding:0 14px}
+.full{width:100%}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh)}
+.lbl{font-size:12px;color:var(--mut);margin-bottom:6px;display:block;font-weight:500}
+.row{display:flex;align-items:center;gap:10px}
+.wrapf{flex-wrap:wrap}
+.sp{flex:1;min-width:0}
+.col{display:flex;flex-direction:column;gap:12px}
+h2{font-size:18px;margin:24px 2px 12px;font-weight:600;letter-spacing:-.01em}
+h2 .more{color:var(--mut);font-weight:500}
+.inp{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:0 14px;font-size:16px}
+textarea.inp{padding:12px 14px;min-height:96px;resize:vertical}
+.inp:focus{outline:2px solid var(--g);outline-offset:0;background:var(--card2)}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:14px;font-weight:600}
+.chip.on{background:var(--be);color:#000000;border-color:var(--be)}
+.tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.t-pago{background:#E2F4EA;color:#167A45}
+.t-pend{background:#FBF0DC;color:#94600F}
+.t-cond{background:var(--gl);color:var(--g)}
+.t-off{background:var(--card2);color:var(--mut)}
+.t-red{background:#FCE8EC;color:#B4183A}
+.thumb{width:56px;height:56px;border-radius:16px;object-fit:cover;flex-shrink:0;background:var(--card2)}
+/* barra de baixo clara, como no modelo */
+nav.tabs{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;background:rgba(10,10,12,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.14);display:flex;padding:6px;z-index:20}
+nav.tabs button{flex:1;background:none;border:0;color:var(--be);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;min-height:52px;position:relative;border-radius:24px}
+nav.tabs button.on{color:var(--be);background:var(--card2)}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs .dot{position:absolute;top:3px;left:58%;background:var(--red);color:#fff;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px}
+.list{padding:4px 16px}
+.list>div{border-bottom:1px solid var(--line);padding:14px 0}
+.list>div:last-child{border-bottom:0}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.seg button{flex-shrink:0;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:0 15px;font-size:13px;font-weight:600}
+.seg button.on{background:var(--be);color:#000000;border-color:var(--be)}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:#0A0A0C;aspect-ratio:9/12;max-height:62vh;width:100%}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stage .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#9B9BA6;font-size:14px;text-align:center;padding:26px;line-height:1.5}
+.stage .tl{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;align-items:center;pointer-events:none}
+.pill{background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:700}
+.live-badge{background:#EA3369;color:#fff;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:800;letter-spacing:.4px}
+.pin{background:var(--card2);color:var(--txt);border-radius:22px;padding:10px;display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:var(--sh);animation:in .3s}
+.pin .thumb{width:66px;height:66px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+.strip .it{flex-shrink:0;width:128px;background:var(--card2);border-radius:20px;padding:8px;border:2px solid transparent;cursor:pointer;box-shadow:var(--sh)}
+.strip .it.on{border-color:var(--g)}
+.strip .it img,.strip .it .noimg{width:100%;height:104px;object-fit:cover;border-radius:14px;background:var(--card2);display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .it{background:var(--card2);border-radius:20px;padding:8px;cursor:pointer;border:0;color:var(--txt);text-align:left;box-shadow:var(--sh)}
+.grid .it img,.grid .it .noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--card2);display:block}
+.noimg{display:flex!important;align-items:center;justify-content:center;font-weight:700;color:var(--mut);font-size:13px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--bg);border-radius:28px 28px 0 0;padding:20px 16px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;animation:up .25s}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 14px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.qr{background:#fff;padding:12px;border-radius:18px;width:max-content;margin:0 auto;border:1px solid var(--line)}
+.qr img,.qr canvas{display:block}
+.code{font-size:11px;word-break:break-all;background:var(--card2);border-radius:12px;padding:10px;color:var(--mut);font-family:Menlo,monospace}
+.note{font-size:12px;color:var(--mut);line-height:1.5}
+.err{color:#C0263F;font-size:13px;min-height:16px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);background:var(--txt);color:#000000;font-weight:600;font-size:14px;padding:11px 18px;border-radius:20px;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:var(--sh)}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:26px 10px;line-height:1.5}
+.linkbox{background:var(--card2);border-radius:14px;padding:11px 13px;font-size:14px;word-break:break-all;color:var(--g);font-weight:600}
+a{color:var(--g)}
+
+.ltop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 12px) 2px 12px}
+.ltop .brand{font-size:12px}
+.pillw2{background:var(--card2);color:var(--txt);border:0;border-radius:20px;padding:8px 13px;font-size:13px;font-weight:600;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.live{aspect-ratio:9/13;max-height:70vh;border-radius:26px;background:#000000}
+.stage .lbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;align-items:center;z-index:2}
+.stage .lbar .live-badge{font-size:12px;padding:7px 9px;border-radius:11px;white-space:nowrap}
+.chipd{background:rgba(10,10,12,.72);color:#F5F5F7;border-radius:11px;padding:6px 8px;font-size:12px;white-space:nowrap;font-weight:700;display:inline-flex;align-items:center;gap:5px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.chipd svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.lbtn{border:0;border-radius:13px;padding:8px 10px;font-size:12.5px;white-space:nowrap;flex-shrink:0;font-weight:700;background:rgba(10,10,12,.78);color:#F5F5F7;border:1px solid rgba(255,255,255,.16)}
+.lbtn.pk{background:#EA3369;color:#fff;border-color:#EA3369}
+.stage .feed{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+.stage .feed div{background:rgba(10,10,12,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#F5F5F7;border-radius:12px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center;animation:sobe .35s ease-out}
+.stage .feed div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .feed i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+@keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:8px;background:var(--card);border-radius:22px;padding:16px 18px;margin-top:12px}
+.stats span{display:block;font-size:13px;color:var(--mut)}
+.stats b{display:block;font-size:20px;margin-top:2px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.strip.dest .it{width:136px;background:var(--card)}
+.strip.dest .it.on{border-color:#EA3369}
+.strip.dest .nm{font-weight:700;font-size:14px;margin-top:8px;line-height:1.25}
+
+.sheet{position:relative;transition:transform .15s}.sheet-x{position:sticky;top:0;float:right;margin:-8px -4px 0 8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);font-size:17px;line-height:36px;z-index:3;cursor:pointer}
+.som-big{font-size:15px!important;padding:12px 18px!important;border-radius:22px!important;box-shadow:0 0 0 0 rgba(235,90,80,.6);animation:somPulse 1.6s infinite}@keyframes somPulse{0%{box-shadow:0 0 0 0 rgba(235,90,80,.55)}70%{box-shadow:0 0 0 12px rgba(235,90,80,0)}100%{box-shadow:0 0 0 0 rgba(235,90,80,0)}}
+
+/* tema preto e roxo (referencia Hostinger) */
+.btn{background:#6C4CF1;color:#fff;font-weight:600}
+.btn.w{background:#fff;color:#000}
+.btn.wt,.btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.85);color:#fff}
+.btn.sec{background:#1C1C21;color:#F5F5F7}
+.hero{background:#000;border-bottom:1px solid #1C1C21}
+.brand{color:#fff;letter-spacing:2px}
+.card,.stats{background:#121214;box-shadow:none}
+.chip.on,.seg button.on{background:#fff;color:#000;border-color:#fff}
+.seg button{background:#1C1C21;border-color:#2C2C33}
+.tag{border-radius:8px}
+.t-pend{background:#EB5A50;color:#fff}
+.t-cond{background:#8C85FF;color:#000}
+.live-badge{background:#EA3369;border-radius:8px}
+nav.tabs{background:rgba(18,18,20,.96);border:1px solid #2C2C33;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+nav.tabs button{color:#9B9BA6}
+nav.tabs button.on{color:#fff;background:#2C2C33}
+.toast{background:#fff;color:#000}
+a{color:#8C85FF}
+.btn.ok{background:#22A060;color:#fff}
+.btn.red{background:#EB5A50;color:#fff}
+.btn.wa{background:#25D366;color:#04210F}
+.stats b{font-weight:700}
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.bands{display:flex;gap:6px;margin-top:10px;align-items:center}
+.band{width:46px;height:30px;border-radius:6px;background:#fff;position:relative;display:inline-block}
+.band::after{content:"";position:absolute;inset:5px 8px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+
+#reels{position:fixed;inset:0;z-index:30;background:#000}
+.rlist{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#novChip{padding:12px 16px 0}
+.novb{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#fff;padding:0;cursor:pointer}
+.novb:disabled{cursor:default}
+.novr{display:block;width:64px;height:64px;border-radius:50%;padding:3px;background:#2C2C33;box-sizing:border-box}
+.novb.on .novr{background:conic-gradient(#6C4CF1,#E0457B,#6C4CF1)}
+.novi{display:flex;width:100%;height:100%;border-radius:50%;background:#fff;border:3px solid #000;box-sizing:border-box;overflow:hidden;align-items:center;justify-content:center;color:#111;font-weight:800;font-size:14px}
+.novi img{width:100%;height:100%;object-fit:contain}
+.novl{font-size:12px;white-space:nowrap}
+#novV{position:fixed;inset:0;z-index:90;background:#000;color:#fff}
+#novV video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.nvbars{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.nvbars i{flex:1;height:3px;border-radius:2px;background:#ffffff55;overflow:hidden}.nvbars i.on{background:#fff}.nvbars b{display:block;height:100%;width:0;background:#fff}
+.nvh{position:absolute;top:calc(20px + env(safe-area-inset-top));left:12px;right:6px;display:flex;align-items:center;gap:8px;z-index:3}
+.nvh span{color:#ddd;font-size:12px}.nvh button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+.nvm{width:32px;height:32px;border-radius:50%;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#111;font-size:10px;font-weight:800;flex:none}.nvm img{width:100%;height:100%;object-fit:contain}
+.nvz{position:absolute;top:80px;bottom:110px;width:35%;z-index:2}
+.nvleg{position:absolute;left:16px;right:16px;bottom:110px;z-index:3;font-weight:700;font-size:18px;text-shadow:0 1px 6px #000}
+.nvp{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px}
+.nvp img{width:44px;height:56px;border-radius:8px;object-fit:cover}
+.nvbuy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;border:0;border-radius:30px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:48px;white-space:nowrap;cursor:pointer}
+.rtap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;border:0;border-radius:30px;background:rgba(0,0,0,.65);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:48px;cursor:pointer}
+.rs{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.rs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.rs .rgr{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.rinfo{position:absolute;left:16px;right:112px;bottom:calc(env(safe-area-inset-bottom) + 86px);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.rq{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);min-width:88px;box-shadow:0 6px 20px rgba(108,76,241,.55)}
+.rtop{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.rb{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center}
+.rn{color:#fff;font-weight:700;font-size:14px;background:rgba(0,0,0,.5);padding:7px 12px;border-radius:20px}
+.rch{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.rch span{background:rgba(255,255,255,.2);border-radius:14px;padding:4px 10px;font-size:13px;font-weight:600;text-shadow:none}
+.grid>*{min-width:0}
+html.lvfull .stage{position:fixed!important;inset:0!important;height:100%!important;max-height:none!important;border-radius:0!important;z-index:44}.lvcheia .a2,html.lvfull .lvcheia .a1{display:none}html.lvfull .lvcheia .a2{display:inline}html.lvfull .lvcheia{top:calc(env(safe-area-inset-top) + 10px)!important}html.lvfull #bnav{display:none}
+#bnav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:41;display:flex;gap:4px;max-width:496px;margin:0 auto;background:rgba(18,18,20,.97);border:1px solid #2C2C33;border-radius:22px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#bnav button{flex:1;background:none;border:0;color:#8E8E96;font:700 12px inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:17px;cursor:pointer}
+#bnav button>span{display:block;height:22px}#bnav button.on{color:#fff;background:#2A2A31}#bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#bnav .dot{width:8px;height:8px;border-radius:50%;background:#EB5A50;position:absolute;margin:-2px 0 0 14px}
+#sacbar{bottom:calc(76px + env(safe-area-inset-bottom))!important}html.lvb #sacbar{display:none!important}#view{padding-bottom:150px}
+#reels .rinfo{bottom:calc(env(safe-area-inset-bottom) + 150px)}#reels .rq{bottom:calc(env(safe-area-inset-bottom) + 156px)}
+html.lvb,html.lvb body{overflow:hidden;height:100%;overscroll-behavior:none}
+#view.lvfix{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important}
+.lvfix>*{flex-shrink:0}.lvfix .hero{padding-bottom:6px!important}.lvfix .hero .sub{margin-top:2px}
+.lvfix #logoTop{height:52px!important;max-height:52px!important;margin:6px 0!important}.lvfix .hero .big{font-size:22px!important;margin-top:6px!important}
+.lvhead{position:relative;display:flex;align-items:center;justify-content:center;height:46px;margin:0 -4px;padding-top:env(safe-area-inset-top)}
+.lvks{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 4px);font-size:9px;font-weight:800;letter-spacing:.12em;opacity:.55}
+.lvbadge{position:absolute;right:2px;top:calc(env(safe-area-inset-top) + 12px);background:#EA3369;color:#fff;font-size:11px;font-weight:800;border-radius:12px;padding:3px 8px}.lvbadge:empty{display:none}
+.lvfix .stage{flex:1 1 auto!important;aspect-ratio:auto;height:auto;min-height:200px;max-height:none;border-radius:18px}
+.lvfix .pin{margin-top:8px;padding:8px 10px;animation:none!important;gap:10px}.lvfix .pin .thumb{width:54px;height:54px}.lvfix .pin .sp>div:nth-child(2){font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvfix .pin .num{font-size:16px!important}.lvfix .stage .tl{display:none}
+.lvstrip{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:4px}.lvstrip button{flex:0 0 70px;background:var(--card);border:2px solid transparent;border-radius:12px;padding:4px;color:inherit;cursor:pointer;text-align:center}.lvstrip button.on{border-color:#6C4CF1}.lvstrip img,.lvstrip .noimg{width:100%;height:70px;object-fit:cover;border-radius:8px;display:block}.lvstrip span{font-size:11px;font-weight:700}
+.lvfix #resto .seg{margin-top:8px!important}.lvfix #resto>h2{margin:12px 0 8px;font-size:16px}
+.lvfix #resto .grid{grid-template-columns:1fr 1fr 1fr;gap:8px}.lvfix #resto .grid .it{padding:6px}.lvfix #resto .grid .it .ell{font-size:12px!important}.lvfix #resto .grid .it .num{font-size:13px}.lvfix #resto .grid .it .note{font-size:11px}
+.lvfix #resto{flex:0 0 auto;height:var(--rh,190px);min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+#kdbg{display:none!important}
+.sheet-bg.on{z-index:45}.sxw{position:relative;height:0;z-index:6}html.noscroll,html.noscroll body{overflow:hidden}.sfecha{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));margin:14px -16px calc(-22px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid #2C2C33;z-index:6}.sfecha button{width:100%;height:48px;border-radius:16px;border:0;background:#2A2A31;color:#fff;font:700 16px inherit;cursor:pointer}.sheet-bg.mini .sfecha{display:none}.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vgrid button{position:relative;aspect-ratio:9/16;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;color:#fff;text-align:left}.vgrid img,.vgrid .noimg{width:100%;height:100%;object-fit:cover;display:block}.vgrid .vi{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:11px;line-height:1.25}.vgrid .vp{position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.55);border-radius:8px;padding:1px 5px}.sheet{overscroll-behavior:contain}.sheet-bg.mini{touch-action:none}.sheet-bg.mini .sheet{touch-action:pan-y}.sheet-bg.mini{background:rgba(0,0,0,.12)}.sheet-bg.mini .sheet{max-height:46vh;padding-top:14px;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+.rmini{width:46px;height:64px;border-radius:10px;overflow:hidden;border:2px solid #1C1C21;background:#000;flex-shrink:0}.rmini img,.rmini .noimg{width:100%;height:100%;object-fit:cover;display:block}
+.wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.vthumb img,.vthumb .noimg{width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;background:#fff}
+.chatov{position:absolute;left:10px;right:150px;bottom:12px;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:13px;line-height:1.3}.chatov div{background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px;max-width:100%;color:#fff;overflow-wrap:anywhere}.chatov b{color:#FFC2D6;margin-right:6px}.chatbar{display:flex;gap:8px;margin:8px 0 2px}.chatbar input{flex:1;min-width:0;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:0 16px;font-size:16px}.chatbar button{min-height:44px;border-radius:22px;padding:0 18px;border:0;background:var(--be);color:#000;font-weight:700;font-size:15px}html.lvfull .chatbar{display:none}
+</style>
+</head>
+<body>
+<div class="wrap"><main id="view"><div class="hero"><div class="brand">KAYSE SHOP</div><div class="big">Carregando…</div></div></main></div>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script src="qr.js"></script>
+<script src="legal.js"></script>
+<script>
+/* ===== KAYSE SHOP conta (Supabase, mesmo projeto do KAYSE) ===== */
+const KA_URL='https://fdjlzzncrxfptcptsedd.supabase.co',KA_KEY='sb_publishable_sh9h8fFrSIjvx-MGwa9-Bg_QsT-6PQm';
+const KA={s:null};
+function kaLoad(){try{KA.s=JSON.parse(localStorage.getItem('kshop_sess')||'null')}catch(e){KA.s=null}}
+function kaSave(s){KA.s=s;try{s?localStorage.setItem('kshop_sess',JSON.stringify(s)):localStorage.removeItem('kshop_sess')}catch(e){}}
+function kaMsg(m){m=String(m||'');const T=[[/invalid login/i,'E-mail ou senha errados.'],[/already registered|already been registered|exists/i,'Esse e-mail já tem conta. Use "Entrar".'],[/not confirmed/i,'Confirme seu e-mail antes de entrar.'],[/at least \d|password.*short|weak|should contain|characters/i,'A senha precisa ter pelo menos 8 caracteres, com letras e números.'],[/valid email|invalid.*email|unable to validate email/i,'E-mail inválido.'],[/rate limit|too many/i,'Muitas tentativas. Espere um pouco e tente de novo.'],[/failed to fetch|network|load failed/i,'Sem conexão com a internet.'],[/loja indisponivel/i,'Esta loja não está disponível agora.'],[/produto indisponivel/i,'Este produto não está mais disponível.'],[/digite seu nome/i,'Digite seu nome.'],[/whatsapp com ddd/i,'Digite o WhatsApp com DDD.']];for(const [r,t] of T)if(r.test(m))return t;return m}
+async function kaFetch(path,opt={}){if(KA.s&&!opt.noAuth&&!opt._r){try{await kaRefresh()}catch(_){}}const h=Object.assign({apikey:KA_KEY,'Content-Type':'application/json'},opt.headers||{});if(KA.s&&KA.s.access_token&&!opt.noAuth)h.Authorization='Bearer '+KA.s.access_token;
+  const r=await fetch(KA_URL+path,Object.assign({},opt,{headers:h}));const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}
+  if(!r.ok){if(r.status===401&&KA.s&&!opt.noAuth&&!opt._r){KA.s.expires_at=0;try{if(await kaRefresh())return kaFetch(path,Object.assign({},opt,{_r:1}))}catch(_){}}const e=new Error(kaMsg((j&&(j.erro||j.msg||j.message||j.error_description||j.error))||('Erro '+r.status)));e.status=r.status;throw e}return j}
+async function kaRefresh(){if(!KA.s)return false;if(KA.s.expires_at&&KA.s.expires_at*1000>Date.now()+120000)return true;
+  try{const j=await kaFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',noAuth:true,body:JSON.stringify({refresh_token:KA.s.refresh_token})});kaSave(j);return true}
+  catch(e){if(e.status>=400&&e.status<500){kaSave(null);return false}throw e}}
+async function kaLogin(email,pw){const j=await kaFetch('/auth/v1/token?grant_type=password',{method:'POST',noAuth:true,body:JSON.stringify({email:email.trim(),password:pw})});kaSave(j);return j}
+async function kaSignup(nome,wa,email,pw){const j=await kaFetch('/auth/v1/signup',{method:'POST',noAuth:true,body:JSON.stringify({email:email.trim(),password:pw,data:{app:'shop',nome:nome.trim(),whatsapp:wa.trim()}})});
+  if(j&&j.access_token){kaSave(j);return true}try{await kaLogin(email,pw);return true}catch(e){if(/confirme/i.test(e.message))return 'confirm';throw e}}
+async function kaLogout(){try{await kaFetch('/auth/v1/logout',{method:'POST'})}catch(e){}kaSave(null)}
+async function kaRecover(email){await kaFetch('/auth/v1/recover',{method:'POST',noAuth:true,body:JSON.stringify({email:email.trim()})})}
+const kaRpc=(fn,args,o)=>kaFetch('/rest/v1/rpc/'+fn,Object.assign({method:'POST',body:JSON.stringify(args||{})},o||{}));
+const kaGet=p=>kaFetch('/rest/v1/'+p);
+const KA_ICO={bag:'<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',cheque:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h6M7 10h10"/>',vol:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
+function kaBands(){return [['visa','#1A1F71'],['mastercard','#EB001B'],['americanexpress','#2E77BC'],['dinersclub','#004C97']].map(([n,cor])=>'<span class="band" title="'+n+'" style="--c:'+cor+';--i:url(https://cdn.jsdelivr.net/npm/simple-icons@16/icons/'+n+'.svg)"></span>').join('')}
+function kaIco(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(KA_ICO[n]||'')+'</svg>'}
+const KA_BASE=encodeURI(decodeURI(location.origin+location.pathname)).replace(/'/g,'%27').replace(/[^/]*$/,'');
+const kaPost=(p,b)=>kaFetch('/rest/v1/'+p,{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(b)});
+const kaPatch=(p,b)=>kaFetch('/rest/v1/'+p,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(b)});
+const kaDel=p=>kaFetch('/rest/v1/'+p,{method:'DELETE'});
+function kaToday(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function kaDate(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function kaFmt(s){const d=kaDate(s);return d?d.toLocaleDateString('pt-BR'):'—'}
+function kaDays(s){const d=kaDate(s);return d?Math.round((d-kaToday())/864e5):null}
+function kaEstado(c,cfg){if(!c)return 'aguardando';if(c.status==='bloqueado')return 'bloqueado';if(c.status!=='ativo'||!c.vence)return 'aguardando';const d=kaDays(c.vence),tol=(cfg&&cfg.tolerancia!=null)?+cfg.tolerancia:3;if(d>=0)return 'ativo';if(-d<=tol)return 'vencendo';return 'vencido'}
+/* Pix copia e cola (BR Code estático, padrão do Banco Central) */
+function kaPix(cfg,txid,valor){const cl=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 @.+\-_]/g,'').trim();
+  const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;const chave=String(cfg.pix_chave||'').trim();const val=valor!=null?valor:cfg.valor;
+  let p=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',chave))+f('52','0000')+f('53','986')+f('54',(+val||0).toFixed(2))+f('58','BR')+f('59',(cl(cfg.pix_nome)||'RECEBEDOR').toUpperCase().slice(0,25))+f('60',(cl(cfg.pix_cidade)||'BRASIL').toUpperCase().slice(0,15))+f('62',f('05',(String(txid||'***').replace(/[^A-Za-z0-9]/g,'')||'***').slice(0,25)))+'6304';
+  let c=0xFFFF;for(let i=0;i<p.length;i++){c^=p.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return p+c.toString(16).toUpperCase().padStart(4,'0')}
+function kaQr(el,text){el.innerHTML='';try{new QRCode(el,{text:text,width:200,height:200,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.style.display='none'}}
+function kaNum(n){n=String(n||'').replace(/\D/g,'');if(n&&!n.startsWith('55')&&n.length<=11)n='55'+n;return n}
+function kaWa(num,txt){return 'https://wa.me/'+kaNum(num)+'?text='+encodeURIComponent(txt)}
+function kaMoney(v){return 'R$ '+(+v||0).toFixed(2).replace('.',',')}
+function kaEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* link do YouTube -> endereço para mostrar o vídeo dentro do app */
+function kaYt(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);return m?'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&mute=1&playsinline=1&rel=0':''}
+async function kaCopy(txt,btn,ok){try{await navigator.clipboard.writeText(txt);if(btn){const o=btn.textContent;btn.textContent=ok||'Copiado!';setTimeout(()=>btn.textContent=o,1800)}return true}catch(e){return false}}
+/* foto do produto: reduz para caber no banco (máx. 640 px, JPEG) */
+function kaFoto(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const M=640,s=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
+/* ---------- live dentro do app: câmera da loja -> clientes (WebRTC direto), aviso pelo Supabase Realtime ---------- */
+const KA_ICE=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
+function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topic='realtime:'+nome;
+  const c={ok:false,onjoin:null,
+    send(ev,p){if(ws&&ws.readyState===1&&c.ok)ws.send(JSON.stringify({topic,event:'broadcast',payload:{type:'broadcast',event:ev,payload:p||{}},ref:String(ref++)}))},
+    close(){fechado=true;c.ok=false;clearInterval(hb);try{ws.close()}catch(e){}}};
+  const abrir=()=>{ws=new WebSocket(KA_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KA_KEY)+'&vsn=1.0.0');
+    ws.onopen=()=>{joinRef=String(ref++);ws.send(JSON.stringify({topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}},ref:joinRef,join_ref:joinRef}));
+      clearInterval(hb);hb=setInterval(()=>{if(ws.readyState===1)ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(ref++)}))},25000)};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.event==='phx_reply'&&m.ref===joinRef){c.ok=m.payload&&m.payload.status==='ok';if(c.ok&&c.onjoin)c.onjoin()}
+      else if(m.event==='broadcast'&&m.payload)onMsg(m.payload.event,m.payload.payload||{})};
+    ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
+  abrir();return c}
+
+const $=id=>document.getElementById(id),esc=kaEsc;
+const SLUG=(new URLSearchParams(location.search).get('l')||location.hash.slice(1)||'').toLowerCase();
+let D=null,L=null,P=[],sel=null,EU={};
+/* v3.8: cliente vinculada à vendedora pelo link (?vd=Nome). Vale a primeira vendedora. */
+const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
+const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
+try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
+const KV='5.2',PRENDE=()=>false;(async()=>{try{if(sessionStorage.getItem('kv_up_'+KV))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const KV='([\d.]+)'/);if(m&&m[1]!==KV){sessionStorage.setItem('kv_up_'+KV,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
+function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
+$('sheetBg').onclick=e=>{if(e.target.id==='sheetBg')fechar()};
+function foto(p,cls){return p&&p.foto?`<img class="${cls||''}" src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<div class="noimg ${cls||''}">${esc(p?p.ref:'')}</div>`}
+
+async function carregar(fotos){const r=await kaRpc('shop_vitrine',{p_slug:SLUG,p_fotos:fotos},{noAuth:true});return r}
+function erro(t,s){$('view').innerHTML=`<div class="hero"><div class="brand">KAYSE SHOP</div><div class="big" style="font-size:26px">${t}</div><div class="sub">${s||''}</div></div>`}
+async function inicio(){if(!SLUG)return erro('Loja não informada','Abra o link que a loja mandou para você.');
+  try{D=await carregar(true)}catch(e){return erro('Sem conexão','Confira sua internet e abra o link de novo.')}
+  if(D.erro==='nao_encontrada')return erro('Loja não encontrada','Confira o link que a loja mandou.');
+  if(D.erro==='inativa')return erro(esc(D.nome||'Loja'),'Esta vitrine está indisponível no momento.');
+  L=D.loja;P=D.produtos;document.title=L.nome;let m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(!m){m=document.createElement('meta');m.name='apple-mobile-web-app-title';document.head.appendChild(m)}m.content=L.nome;render();ping();setInterval(atualizar,5000);carregarVids();voltaPagamento();try{const po=JSON.parse(localStorage.getItem('kshop_po')||'null');if(po&&po.slug===SLUG&&!new URLSearchParams(location.search).get('cob'))acompanhar(po.id,po.wpp,'')}catch(e){}}
+let ultimaLive='';
+/* live dentro do app: recebe a câmera da loja direto (WebRTC) */
+const VW={canal:null,pc:null,stream:null,ok:false,id:'c'+Math.random().toString(36).slice(2,10),t0:0,tm:null,lk:null,quer:false,tentando:false};
+const LK_JS='https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js';let LKP=null;
+function lkLib(){return LKP||(LKP=new Promise((ok,er)=>{const s=document.createElement('script');s.src=LK_JS;s.onload=()=>window.LivekitClient?ok(window.LivekitClient):er(new Error('lk'));s.onerror=()=>{LKP=null;er(new Error('lk'))};document.head.appendChild(s)}))}
+const CH=[];let CH_T=0;
+function chatNome(){try{return (EU&&EU.nome)||localStorage.getItem('kshop_cnome')||''}catch(e){return ''}}
+function chatHtml(){return CH.slice(-5).map(m=>`<div><b>${esc(m.n)}</b>${esc(m.x)}</div>`).join('')}
+function chatPinta(){const o=document.getElementById('chatov');if(o)o.innerHTML=chatHtml()}
+function chatMostra(m){CH.push({n:(/loja|kayse|f[aá]brica|admin/i.test(String(m.n||''))?'Cliente':String(m.n||'Cliente')).slice(0,24),x:String(m.x||'').slice(0,140)});if(CH.length>40)CH.splice(0,CH.length-40);chatPinta()}
+function chatBar(){const n=chatNome();return `<form class="chatbar" onsubmit="chatEnvia(event)"><input id="chatin" maxlength="${n?140:24}" autocomplete="off" enterkeyhint="send" placeholder="${n?'Comente ou pergunte para a loja…':'Seu nome para comentar'}"><button type="submit">${n?'Enviar':'OK'}</button></form>`}
+async function chatEnvia(e){e.preventDefault();const i=$('chatin'),x=(i.value||'').trim();if(!x)return;
+  if(!chatNome()){try{localStorage.setItem('kshop_cnome',x.slice(0,24))}catch(er){}i.value='';i.maxLength=140;i.placeholder='Comente ou pergunte para a loja…';const bt=i.form&&i.form.querySelector('button');if(bt)bt.textContent='Enviar';i.focus();return}
+  if(Date.now()-CH_T<2000)return toast('Espere um pouquinho para mandar outra');
+  if(!VW.lk)return toast('O chat abre quando a live conectar');
+  const m={t:'chat',n:chatNome().slice(0,24),x:x.slice(0,140)};CH_T=Date.now();
+  try{await VW.lk.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(m)),{reliable:true});i.value='';chatMostra(m)}catch(er){toast('Não enviou, tente de novo')}}
+async function lkAssistir(){try{const [LK,t]=await Promise.all([lkLib(),kaFetch('/functions/v1/lk-token',{method:'POST',noAuth:true,body:JSON.stringify({slug:SLUG,id:VW.id})})]);
+  if(!t||!t.token||!VW.quer)return false;
+  const room=new LK.Room({adaptiveStream:false,dynacast:true});
+  const monta=()=>{if(VW.lk!==room)return;const tr=[];room.remoteParticipants.forEach(p=>p.trackPublications.forEach(pb=>{if(pb.track&&pb.track.mediaStreamTrack)tr.push(pb.track.mediaStreamTrack)}));
+    if(tr.length){if(!VW.stream||VW.stream.getTracks().map(x=>x.id).join()!==tr.map(x=>x.id).join())VW.stream=new MediaStream(tr);VW.ok=true}else{VW.stream=null;VW.ok=false}vwVideo()};
+  room.on(LK.RoomEvent.TrackSubscribed,monta).on(LK.RoomEvent.TrackUnsubscribed,monta).on(LK.RoomEvent.ParticipantDisconnected,monta)
+   .on(LK.RoomEvent.DataReceived,(d,pp)=>{try{const id=(pp&&pp.identity)||'?',ag=Date.now(),T=window.__chT||(window.__chT={});if((T[id]||0)>ag-1500||(d&&d.length>2000))return;T[id]=ag;const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='chat')chatMostra(m)}catch(e){}})
+   .on(LK.RoomEvent.Disconnected,()=>{if(VW.lk!==room)return;VW.lk=null;vwFechar();vwVideo();setTimeout(()=>{if(VW.quer&&!VW.lk&&!VW.canal)assistir(true)},3000)});
+  VW.lk=room;await room.connect(t.url,t.token,{autoSubscribe:true});
+  if(!VW.quer){VW.lk=null;room.disconnect();return true}
+  monta();return true}catch(e){console.warn('livekit',e);VW.lk=null;return false}}
+let AU=null;function audioEl(){if(!AU){AU=document.createElement('audio');AU.autoplay=true;AU.setAttribute('playsinline','');AU.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;bottom:0';document.body.appendChild(AU)}return AU}
+function somTocar(){const a=audioEl();const tr=VW.stream?VW.stream.getAudioTracks():[];
+ if(tr.length&&(!a._s||a._s.getAudioTracks()[0]!==tr[0])){a._s=new MediaStream(tr);a.srcObject=a._s}
+ a.muted=!VW.som;a.volume=1;if(!VW.som)return;
+ if(VW.ok&&!tr.length){toast('A loja está sem microfone agora');return}
+ const p=a.play();if(p&&p.catch)p.catch(()=>{VW.som=false;somBtn();toast('Toque de novo em Toque para ouvir')})}
+function vwVideo(){const v=document.getElementById('lv');if(v){v.muted=true;if(!v.onclick)v.onclick=()=>{if(!VW.som)somLive()}}if(v&&VW.stream){if(v.srcObject!==VW.stream)v.srcObject=VW.stream;v.play().catch(()=>{})}if(VW.som)somTocar();somBtn();const m=document.getElementById('lvmsg');if(m)m.textContent=VW.ok?'':VW.cheio?'A live está cheia agora. Tentando entrar…':'Conectando na live…'}
+function somBtn(){const b=document.getElementById('lvsom');if(b){b.innerHTML=VW.som?kaIco('mute')+' Tirar som':kaIco('vol')+' Toque para ouvir';b.className='lbtn'+(VW.som?'':' pk som-big')}}
+let DBG_R=0;setInterval(async()=>{if(!VW.pc||!/[?&]debug/.test(location.search))return;let el=document.getElementById('kdbg');if(!el){el=document.createElement('div');el.id='kdbg';el.style.cssText='position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:70;background:rgba(0,0,0,.75);color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(el)}
+ let b=0,lv=null;try{(await VW.pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){b+=r.bytesReceived||0;if(r.audioLevel!=null)lv=r.audioLevel}})}catch(e){}
+ const k=Math.max(0,Math.round((b-DBG_R)*8/2000));DBG_R=b;const t=VW.stream?VW.stream.getAudioTracks().length:0;const a=AU;
+ el.textContent='Som: '+(t?'chegando '+k+' kbps':'não chegou')+(lv!=null?' · nível '+Math.round(lv*100):'')+' · '+(VW.som?(a&&!a.paused?'tocando':'parado'):'mudo (toque para ouvir)')},2000);
+function somLive(){VW.som=!VW.som;somTocar();const v=document.getElementById('lv');if(v)v.play().catch(()=>{});somBtn()}
+function vwOi(){if(VW.canal&&!VW.ok&&Date.now()-VW.t0>10000){VW.t0=Date.now();VW.canal.send('oi',{id:VW.id})}}
+function vwFechar(){if(VW.pc){try{VW.pc.close()}catch(e){}VW.pc=null}VW.ok=false;VW.stream=null}
+async function vwOferta(sdp){vwFechar();VW.cheio=false;const pc=VW.pc=new RTCPeerConnection({iceServers:KA_ICE});
+  pc.ontrack=e=>{VW.stream=e.streams[0]||VW.stream||new MediaStream([e.track]);if(!e.streams[0]&&VW.stream.getTracks().indexOf(e.track)<0)VW.stream.addTrack(e.track);vwVideo();if(e.track.kind==='audio'&&VW.som)somTocar()};
+  pc.onicecandidate=e=>{if(e.candidate)VW.canal.send('ice',{to:'loja',id:VW.id,c:e.candidate})};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'&&VW.pc===pc){VW.ok=true;vwVideo()}if(['failed','closed','disconnected'].includes(pc.connectionState)&&VW.pc===pc){vwFechar();VW.t0=0;vwVideo()}};
+  try{await pc.setRemoteDescription(sdp);const a=await pc.createAnswer();await pc.setLocalDescription(a);VW.canal.send('resp',{to:'loja',id:VW.id,sdp:pc.localDescription})}catch(e){vwFechar()}}
+function assistir(on){VW.quer=!!on&&!!window.RTCPeerConnection;if(!VW.quer&&VW.lk){const r=VW.lk;VW.lk=null;try{r.disconnect()}catch(e){}}
+  if(VW.quer&&!VW.canal&&!VW.lk&&!VW.tentando){VW.tentando=true;lkAssistir().then(ok=>{VW.tentando=false;if(!ok&&VW.quer)assistirP2P()});return}
+  if(VW.quer)return;assistirP2P(on)}
+function assistirP2P(on=true){if(!on||!window.RTCPeerConnection){if(VW.canal){VW.canal.send('sai',{to:'loja',id:VW.id});VW.canal.close();VW.canal=null;clearInterval(VW.tm)}vwFechar();return}
+  if(VW.canal)return;
+  VW.canal=kaCanal('live-'+SLUG,(ev,p)=>{
+    if(ev==='aovivo'){VW.t0=0;if(!VW.ok)vwOi()}
+    else if(ev==='fim'){vwFechar();vwVideo()}
+    else if(p.to!==VW.id)return;
+    else if(ev==='oferta')vwOferta(p.sdp);
+    else if(ev==='ice'&&VW.pc)VW.pc.addIceCandidate(p.c).catch(()=>{});
+    else if(ev==='cheio'){VW.cheio=true;vwVideo()}});
+  VW.canal.onjoin=()=>{VW.t0=0;vwOi()};VW.tm=setInterval(vwOi,2000)}
+addEventListener('pagehide',()=>{if(VW.canal)VW.canal.send('sai',{to:'loja',id:VW.id})});
+const SID=(()=>{try{let v=localStorage.getItem('kshop_sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('kshop_sid',v)}return v}catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
+function ping(){if(L&&L.ao_vivo&&!document.hidden)kaRpc('shop_ping',{p_slug:SLUG,p_sid:SID},{noAuth:true}).catch(()=>{})}
+async function atualizar(){if(document.hidden)return;try{const r=await carregar(false);if(r.erro)return;
+  const ids=r.produtos.map(p=>p.id).join(),idsAtuais=P.map(p=>p.id).join();
+  if(ids!==idsAtuais){const c=await carregar(true);P=c.produtos}
+  else r.produtos.forEach(n=>{const p=P.find(x=>x.id===n.id);if(p)Object.assign(p,{nome:n.nome,valor:n.valor,tamanhos:n.tamanhos,ref:n.ref,estoque:n.estoque,categoria:n.categoria,descricao:n.descricao,fotos:n.fotos})});
+  const mudouVideo=r.loja.live_url!==L.live_url||r.loja.ao_vivo!==L.ao_vivo;L=r.loja;if(L&&L.link_cartao&&!/^https:\/\/[^\s"'<>]+$/i.test(L.link_cartao))L.link_cartao='';render(mudouVideo);ping()}catch(e){}}
+function render(video){const ci=document.getElementById('chatin'),ck=ci&&{v:ci.value,f:document.activeElement===ci,p:ci.selectionStart};render0(video);if(ck){const n=document.getElementById('chatin');if(n){n.value=ck.v;if(ck.f){n.focus();try{n.setSelectionRange(ck.p,ck.p)}catch(e){}}}}}
+function render0(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';if(MODO==='vid'&&!RL().length)MODO='loja';if(MODO==='vid'){assistir(false);lvFixo(false);const r=RL();$('view').innerHTML=`<div class="topbar" style="padding:14px 2px 4px"><span class="brand">VÍDEO SHOP</span><span class="sp"></span><span class="note">${r.length} peça${r.length>1?'s':''}</span></div><p class="note" style="margin:2px 2px 12px">Toque no vídeo para assistir e comprar. Deslize para cima para ver o próximo.</p><div class="vgrid">${r.map((p,k)=>`<button onclick="reels(${k})">${foto(p,'')}<span class="vp">▶</span><div class="vi"><div style="opacity:.8">${esc(p.ref)}</div><div class="pv" style="font-weight:700;font-size:13px">${kaMoney(p.valor)}</div></div></button>`).join('')}</div><div style="height:100px"></div>`;bnav();return}const lojaM=MODO==='loja';const yt=L.ao_vivo?kaYt(L.live_url):'',d=P.find(p=>p.id==L.destaque);
+  const st=document.querySelector('.stage');
+  const app=L.ao_vivo&&L.live_url==='app';if(!app)document.documentElement.classList.remove('lvfull');
+  const stage=`<div class="stage">${app?`<video id="lv" playsinline autoplay muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000000"></video><div class="ph" id="lvmsg" style="pointer-events:none">${VW.ok?'':'Conectando na live…'}</div><button class="lbtn lvcheia" onclick="telaCheia()" aria-label="Tela cheia" style="position:absolute;right:10px;top:10px;z-index:3;width:40px;padding:0"><span class="a1">⛶</span><span class="a2">✕</span></button><button class="lbtn${VW.som?'':' pk som-big'}" id="lvsom" onclick="somLive()" style="position:absolute;right:10px;bottom:10px;z-index:3">${VW.som?kaIco('mute')+' Tirar som':kaIco('vol')+' Toque para ouvir'}</button>`:yt?`<iframe src="${yt}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Live da loja"></iframe>`:`<div class="ph">${L.ao_vivo?'A live já vai começar.':'A loja não está ao vivo agora.'+(L.proxima?'<br><b style="color:#fff">Próxima live: '+esc(L.proxima)+'</b>':'')+'<br>Veja os produtos abaixo e peça o seu.'}</div>`}
+    <div class="tl">${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div>${app?`<div id="chatov" class="chatov">${chatHtml()}</div>`:''}</div>${app?chatBar():''}`;
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dica='';try{dica=standalone||localStorage.getItem('kshop_dica_'+SLUG)?'':'1'}catch(e){}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const LIS=String(L.lista_live||'').split(',').map(Number).filter(Boolean).map(id=>P.find(p=>p.id===id)).filter(Boolean),cur=d||LIS[0];
+  const resto=lojaM?lojaHtml(dica):`${cur?`<div class="pin" onclick="abrir(${cur.id})" style="cursor:pointer">${foto(cur,'thumb')}<div class="sp"><div class="note">${esc(cur.ref)} · ${d?'mostrando agora':'primeira peça da live'}</div><div style="font-weight:600">${esc(cur.nome)}</div><div class="num pv" style="font-size:18px">${kaMoney(cur.valor)}</div>${lista(cur.cores).length||lista(cur.tamanhos).length?`<div class="note" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${[lista(cur.tamanhos).join(' · '),lista(cur.cores).join(', ')].filter(Boolean).map(esc).join(' — ')}</div>`:''}${selo(cur)}</div><button class="btn sm">${tot(cur)===0?'Ver':'Quero'}</button></div>`:''}
+    ${cur?'':'<div class="note" style="text-align:center;padding:14px 0">A loja vai mostrar as peças aqui durante a live.</div>'}`;
+  assistir(app&&!lojaM);
+  if($('resto')&&!video&&RMODO===MODO){$('resto').innerHTML=resto;lvAlto();return}RMODO=MODO;aplicaMarca();
+  const logoC=L.marca?`<img src="${esc(L.marca)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain;filter:brightness(0) invert(1)">`:L.logo&&LOGOB?`<img src="${esc(LOGOB)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain">`:`<b style="font-size:17px">${esc(L.nome)}</b>`;
+  if(!lojaM){$('view').innerHTML=`<div class="lvhead"><span class="lvks">KAYSE SHOP</span>${logoC}<span class="lvbadge">${L.ao_vivo?'● AO VIVO':''}</span></div>${stage}<div id="resto">${resto}</div>`;lvFixo(true);vwVideo();bnav();return}
+  $('view').innerHTML=`<div class="hero" style="padding-bottom:18px"><div class="topbar"><span class="brand">KAYSE SHOP</span><span class="sp"></span>${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div>${L.marca?`<img id="logoTop" src="${esc(L.marca)}" alt="${esc(L.nome)}" style="display:block;height:120px;max-width:85%;object-fit:contain;object-position:left;margin:14px 0 14px;filter:brightness(0) invert(1)">`:L.logo?`<img id="logoTop" src="${esc(LOGOB||'')}" alt="${esc(L.nome)}" style="display:block;max-height:120px;max-width:85%;margin:14px 0 14px;${LOGOB?'':'visibility:hidden;height:120px'}">`:`<div class="big" style="font-size:28px;margin-top:16px">${esc(L.nome)}</div>`}<div class="sub">${lojaM?'Escolha as peças, monte sua sacola e finalize o pedido':L.ao_vivo?'Ao vivo agora: toque em Quero na peça que gostar':(MIN>1?'Compra no atacado direto pelo app · mínimo '+MIN+' peças':'Peça condicional ou compre direto pelo app')}</div></div>${lojaM?`<input class="inp" id="busca" type="search" placeholder="Buscar por nome ou referência" value="${esc(BUSCA)}" oninput="BUSCA=this.value;LIM=24;render(false)" style="margin-top:12px">`:stage}<div id="resto">${resto}</div>`;lvFixo(!lojaM);if(!lojaM)vwVideo();bnav()}
+function lvFixo(on){const v=$('view');v.classList.toggle('lvfix',on);document.documentElement.classList.toggle('lvb',on);if(on){window.scrollTo(0,0);lvAlto()}else v.style.height=''}
+function lvAlto(){const v=$('view');if(!v||!v.classList.contains('lvfix'))return;const sb=$('sacbar'),bn=$('bnav'),sh=(sb&&sb.offsetHeight?sb.offsetHeight+10:0)+(bn?bn.offsetHeight+14:0);v.style.height=Math.max(320,innerHeight-v.getBoundingClientRect().top-sh)+'px';const r=$('resto');if(r){const pin=r.querySelector('.pin'),st=r.querySelector('.lvstrip');r.style.setProperty('--rh',Math.min(innerHeight*.35,Math.max(84,(pin?pin.offsetHeight+18:84)))+'px')}}
+addEventListener('resize',lvAlto);
+
+const ckE=p=>!!(p.estoque&&Object.keys(p.estoque).some(k=>k.includes(' · ')));
+function qtd(p,t,c){if(!p.estoque)return null;const E=p.estoque;if(c&&(t+' · '+c) in E)return +E[t+' · '+c]||0;if(t in E)return +E[t]||0;if(ckE(p))return c?0:Object.keys(E).filter(k=>k.split(' · ')[0]===t).reduce((a,k)=>a+(+E[k]||0),0);return 0}
+function tot(p){return p.estoque?Object.values(p.estoque).reduce((a,b)=>a+(+b||0),0):null}
+function selo(p){const n=tot(p);return n===null?'':n===0?'<div class="note" style="color:#E5786F;font-weight:700">Esgotado</div>':n<=2?`<div class="note" style="color:#D9A441;font-weight:700">Últimas ${n}</div>`:''}
+function abrir(id,mini){const p=P.find(x=>x.id===id);if(!p)return;if($('view').classList.contains('lvfix'))mini=1;sel={p,tam:''};
+  const tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length===1)sel.tam=tams[0];const esg=tot(p)===0;
+  sheet(`${mini?`<div style="padding-right:44px;font-size:15px;line-height:1.3"><span class="note">${esc(p.ref)}</span> · <b>${esc(p.nome)}</b> · <b class="num pv" style="white-space:nowrap">${kaMoney(p.valor)}</b></div>`:`${galeria(p)}
+   <div class="note" style="margin-top:12px">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px">${esc(p.nome)}</div><div class="num pv" style="font-size:26px;margin-top:2px">${kaMoney(p.valor)}</div>`}${!mini&&p.descricao?`<div class="note" style="white-space:pre-line;font-size:14px;margin-top:8px;line-height:1.45">${esc(p.descricao)}</div>`:''}
+   ${lista(p.cores).length>1?(mini?`<div class="row wrapf" style="gap:6px;margin-top:10px">${lista(p.cores).map((c,i)=>`<button class="chip" data-c="${i}" style="padding:5px 11px;font-size:13px">${esc(c)}</button>`).join('')}</div>`:`<h2 style="margin-top:16px">Escolha a cor</h2><div class="row wrapf" style="gap:8px">${lista(p.cores).map((c,i)=>`<button class="chip" data-c="${i}">${esc(c)}</button>`).join('')}</div>`):''}
+   ${MIN>1&&!esg?'<div id="gradeBox">'+gradeHtml(p,tams,mini)+'</div>':tams.length>1?`<h2 style="margin-top:16px">Escolha o tamanho</h2><div class="row wrapf" style="gap:8px">${tams.map((t,i)=>{const q=qtd(p,t);return q===0?`<button class="chip" disabled style="opacity:.45;text-decoration:line-through">${esc(t)}</button>`:`<button class="chip" data-i="${i}">${esc(t)}${q!==null&&q<=2?' · últ. '+q:''}</button>`}).join('')}</div>`:''}
+   <div class="col" style="margin-top:${mini?10:18}px">${esg?'<div class="card" style="text-align:center;font-weight:700;color:#E5786F">Esgotado</div>':`${MIN>1?`<button class="btn" id="addB" onclick="addSac()">${kaIco('bag')} Adicionar à sacola</button>`:`<button class="btn" onclick="passo('compra')">Comprar agora</button>`}${MIN>1?'':`<button class="btn sec" onclick="passo('cond')">Pedir condicional</button>`}`}${mini?'':`<button class="btn ghost" onclick="fechar()">${MODO==='loja'?'Continuar comprando':'Voltar para a live'}</button>`}</div>`);if(mini){$('sheetBg').classList.add('mini');const rl=$('rList');if(rl)rl.style.overflowY='hidden';$('sheet').querySelector('button').style.top='2px'}else galeriaLigar();
+  document.querySelectorAll('#sheet .chip[data-i]').forEach(b=>b.onclick=()=>{sel.tam=tams[+b.dataset.i];document.querySelectorAll('#sheet .chip[data-i]').forEach(c=>c.classList.toggle('on',c===b))});
+  if(MIN>1&&!esg)gradeLigar(p,tams);
+  const cs=lista(p.cores);if(cs.length===1)sel.cor=cs[0];document.querySelectorAll('#sheet .chip[data-c]').forEach(b=>b.onclick=()=>{sel.cor=cs[+b.dataset.c];document.querySelectorAll('#sheet .chip[data-c]').forEach(c=>c.classList.toggle('on',c===b));const gb=$('gradeBox');if(gb){gb.innerHTML=gradeHtml(p,tams,mini);gradeLigar(p,tams)}})}
+function passo(tipo){const tams=sel.p.tamanhos.split(',').filter(t=>t.trim());if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
+  sheet(`<div style="font-weight:700;font-size:19px;margin-bottom:4px">${tipo==='cond'?'Pedir condicional':'Seus dados'}</div><div class="note" style="margin-bottom:12px">${esc(sel.p.ref)} · ${esc(sel.p.nome)}${sel.tam?' · tam. '+esc(sel.tam):''} · ${kaMoney(sel.p.valor)}</div>
+   <div class="col"><div><label class="lbl" for="cNome">Seu nome</label><input class="inp" id="cNome" maxlength="80" value="${esc(EU.nome||'')}" autocomplete="name"></div>
+   <div><label class="lbl" for="cWpp">WhatsApp</label><input class="inp" id="cWpp" inputmode="tel" value="${esc(EU.wpp||'')}" autocomplete="tel" placeholder="(44) 9 9999-0000"></div>
+   ${tipo==='cond'?`<div><label class="lbl" for="cEnd">Endereço para levar</label><input class="inp" id="cEnd" value="${esc(EU.end||'')}" autocomplete="street-address"></div><p class="note" style="margin:0">A loja leva a peça, você experimenta e paga só o que ficar.</p>`:''}
+   <div class="err" id="cErr"></div><button class="btn" id="cOk">${tipo==='cond'?'Enviar pedido de condicional':'Ir para o pagamento'}</button></div>`);
+  $('cOk').onclick=()=>confirmar(tipo)}
+async function confirmar(tipo){const nome=$('cNome').value.trim().slice(0,80),wpp=$('cWpp').value.trim(),end=$('cEnd')?$('cEnd').value.trim():'';const b=$('cOk');$('cErr').textContent='';
+  if(!nome)return $('cErr').textContent='Digite seu nome.';if(!wppOk(wpp))return $('cErr').textContent='Digite o WhatsApp com DDD (10 ou 11 números).';b.disabled=true;
+  try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:sel.p.id,p_tamanho:sel.tam,p_tipo:tipo,p_nome:nome,p_wpp:wpp,p_end:vdTag(end)},{noAuth:true});
+    EU=Object.assign(EU||{},{nome,wpp,end:end||(EU&&EU.end)||''});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
+    try{const ps=meusPeds();ps.unshift({t:Date.now(),forma:tipo==='cond'?'Condicional':'Compra',total:+sel.p.valor||0,itens:[{nid:id,ref:sel.p.ref,nome:sel.p.nome,tam:sel.tam||'',valor:sel.p.valor}]});localStorage.setItem('kshop_peds_'+SLUG,JSON.stringify(ps.slice(0,50)))}catch(e){}
+    const zap=L.whatsapp?kaWa(L.whatsapp,`Olá! Fiz ${tipo==='cond'?'um pedido de condicional':'uma compra'} pela live:\n${sel.p.ref} · ${sel.p.nome}${sel.tam?' · tam. '+sel.tam:''} · ${kaMoney(sel.p.valor)}\nNome: ${nome}\nPedido nº ${id}`):'';
+    if(tipo==='cond'){atualizar();return sheet(`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><div style="font-weight:700;font-size:19px;margin:12px 0 6px">Condicional enviada!</div><p class="note" style="font-size:14px">A ${esc(L.nome)} vai te chamar no WhatsApp para combinar a entrega.</p>
+      ${zap?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`)}
+    if(L.pag_online)pagarOnline(id,wpp,sel.p.valor,zap);else pagar(id,zap);atualizar()}catch(e){$('cErr').textContent=e.message;b.disabled=false;if(/esgot/i.test(e.message))atualizar()}}
+
+/* ---- sacola com pedido mínimo (atacado) ---- */
+let MIN=1,SAC=[];const SK=()=>'kshop_sac_'+SLUG;
+try{SAC=JSON.parse(localStorage.getItem(SK())||'[]')||[]}catch(e){SAC=[]}
+const sacSalvar=()=>{try{localStorage.setItem(SK(),JSON.stringify(SAC))}catch(e){}};
+const sacTot=()=>SAC.reduce((a,x)=>a+(+x.valor||0),0);
+/* atacado: o lojista escolhe quantas peças de cada tamanho de uma vez */
+const qq=(p,t,c)=>t==='Único'&&!ckE(p)?(p.estoque?tot(p):null):qtd(p,t,c);
+const naSac=(p,t,c)=>SAC.filter(x=>{if(x.id!==p.id)return false;const s=String(x.tam);return c&&ckE(p)?s===t+' · '+c:s.split(' · ')[0]===t}).length;
+function gradeHtml(p,tams,mini){const ts=tams.length?tams:['Único'];if(mini)return `<div class="row" style="justify-content:space-between;align-items:center;margin-top:10px"><b style="font-size:14px">Quantidade por tamanho</b>${ts.length>1?`<button class="chip" id="qGrade" style="padding:5px 10px;font-size:12px">+1 de cada</button>`:''}</div>
+  <div class="col" style="gap:5px;margin-top:6px">${ts.map((t,i)=>{const q=qq(p,t,sel.cor),ja=naSac(p,t,sel.cor),liv=q===null?null:Math.max(0,q-ja);return `<div class="row" style="flex:1 1 100%;justify-content:space-between;align-items:center;gap:6px;background:var(--card);border-radius:12px;padding:3px 4px 3px 12px${liv===0?';opacity:.4':''}"><b style="font-size:15px;min-width:30px">${esc(t)}</b><span class="note sp" style="font-size:12px">${liv===0?(q===0?'esgotado':'tudo na sacola'):liv!==null&&liv<=5?'restam '+liv:''}</span><button class="btn sec sm" data-qm="${i}" aria-label="Menos ${esc(t)}" style="width:38px;height:36px;min-height:0;padding:0;font-size:18px" ${liv===0?'disabled':''}>−</button><b class="num" id="qv${i}" style="min-width:18px;text-align:center">0</b><button class="btn sec sm" data-qp="${i}" aria-label="Mais ${esc(t)}" style="width:38px;height:36px;min-height:0;padding:0;font-size:18px" ${liv===0?'disabled':''}>+</button></div>`}).join('')}</div>`;return `<h2 style="margin-top:16px">Quantas peças de cada tamanho?</h2>
+  <div class="col" style="gap:8px">${ts.map((t,i)=>{const q=qq(p,t,sel.cor),ja=naSac(p,t,sel.cor),liv=q===null?null:Math.max(0,q-ja);return `<div class="card row" style="padding:8px 10px;align-items:center;gap:10px${liv===0?';opacity:.45':''}"><b style="min-width:44px;font-size:17px">${esc(t)}</b><span class="note sp">${liv===0?(q===0?'esgotado':'tudo na sacola'):liv!==null&&liv<=5?'restam '+liv:''}${ja?` · ${ja} na sacola`:''}</span>
+   <button class="btn sec sm" data-qm="${i}" aria-label="Menos ${esc(t)}" style="width:40px;padding:0;font-size:20px" ${liv===0?'disabled':''}>−</button><b class="num" id="qv${i}" style="min-width:26px;text-align:center;font-size:18px">0</b><button class="btn sec sm" data-qp="${i}" aria-label="Mais ${esc(t)}" style="width:40px;padding:0;font-size:20px" ${liv===0?'disabled':''}>+</button></div>`}).join('')}</div>
+  ${ts.length>1?`<button class="btn ghost sm" id="qGrade" style="margin-top:8px">+1 de cada tamanho (grade)</button>`:''}`}
+function gradeLigar(p,tams){const ts=tams.length?tams:['Único'];sel.q=ts.map(()=>0);
+  const livre=i=>{const q=qq(p,ts[i],sel.cor);return q===null?999:Math.max(0,q-naSac(p,ts[i],sel.cor))};
+  const pinta=()=>{ts.forEach((t,i)=>{const v=$('qv'+i);if(v)v.textContent=sel.q[i]});const n=sel.q.reduce((a,b)=>a+b,0);const b=$('addB');if(b)b.innerHTML=n?`${kaIco('bag')} Adicionar ${n} peça${n>1?'s':''} · ${kaMoney(n*p.valor)}`:`${kaIco('bag')} Adicionar à sacola`};
+  const muda=(i,d)=>{const nv=sel.q[i]+d;if(nv<0)return;if(nv>livre(i))return toast('Só tem '+livre(i)+' no estoque desse tamanho');sel.q[i]=nv;pinta()};
+  document.querySelectorAll('#sheet [data-qp]').forEach(b=>b.onclick=()=>muda(+b.dataset.qp,1));document.querySelectorAll('#sheet [data-qm]').forEach(b=>b.onclick=()=>muda(+b.dataset.qm,-1));
+  const g=$('qGrade');if(g)g.onclick=()=>{ts.forEach((t,i)=>{if(sel.q[i]<livre(i))sel.q[i]++});pinta()};sel.ts=ts;pinta()}
+function addSac(){const p=sel.p;if(lista(p.cores).length>1&&!sel.cor)return toast('Escolha a cor');
+ if(sel.q){const n=sel.q.reduce((a,b)=>a+b,0);if(!n)return toast('Coloque a quantidade de pelo menos um tamanho');
+  sel.ts.forEach((t,i)=>{for(let k=0;k<sel.q[i];k++)SAC.push({id:p.id,ref:p.ref,nome:p.nome,valor:p.valor,tam:t==='Único'?(sel.cor?(ckE(p)?'Único · ':'')+sel.cor:''):t+(sel.cor?' · '+sel.cor:'')})});
+  sacSalvar();fechar();sacBar();const f=MIN-SAC.length;return toast(`+${n} na sacola (${SAC.length})${f>0?' · faltam '+f:' ✓ pode finalizar'}`)}
+ const tams=p.tamanhos.split(',').map(t=>t.trim()).filter(Boolean);if(tams.length>1&&!sel.tam)return toast('Escolha o tamanho');
+ const ja=SAC.filter(x=>x.id===p.id&&String(x.tam).split(' · ')[0]===sel.tam).length,q=qtd(p,sel.tam);if(q!==null&&ja>=q)return toast('Não tem mais desse tamanho no estoque');
+ SAC.push({id:p.id,ref:p.ref,nome:p.nome,valor:p.valor,tam:sel.tam+(sel.cor?' · '+sel.cor:'')});sacSalvar();fechar();sacBar();
+ const f=MIN-SAC.length;toast(f>0?`Na sacola: ${SAC.length} · faltam ${f} para fechar`:`Na sacola: ${SAC.length} peças ✓ pode finalizar`)}
+function sacBar(){let b=document.getElementById('sacbar');if(!b){b=document.createElement('button');b.id='sacbar';b.onclick=verSac;
+  b.style.cssText='position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;border:0;border-radius:16px;padding:14px 16px;font:700 15px inherit;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px #0006;cursor:pointer';document.body.appendChild(b)}
+ if(!SAC.length||MIN<=1&&!SAC.length){b.style.display='none';lvAlto();if($('bnav'))bnav();return}b.style.display='flex';const f=MIN-SAC.length;
+ b.style.background=f>0?'#1C1C21':'#6C4CF1';b.style.color=f>0?'#F5F5F7':'#FFFFFF';
+ b.innerHTML=`<span>${kaIco('bag')} ${SAC.length} peça${SAC.length>1?'s':''} · ${kaMoney(sacTot())}</span><span>${f>0?'Faltam '+f:'Finalizar pedido ›'}</span>`;lvAlto();if($('bnav'))bnav()}
+function sacGrupos(){const m=new Map();SAC.forEach((x,i)=>{const k=x.id+'|'+x.tam;if(!m.has(k))m.set(k,{x,n:0,i:[]});const g=m.get(k);g.n++;g.i.push(i)});return [...m.values()]}
+function verSac(){const f=MIN-SAC.length;
+ sheet(`<div style="font-weight:700;font-size:19px">Sua sacola</div><div class="note" style="margin-bottom:10px">Pedido mínimo da ${esc(L.nome)}: <b>${MIN} peças</b>${f>0?` · faltam <b>${f}</b>`:''}</div>
+  <div class="col" style="gap:6px">${sacGrupos().map(g=>`<div class="card row" style="padding:10px 12px;align-items:center;gap:8px"><div class="sp"><div style="font-weight:600">${esc(g.x.ref)} · ${esc(g.x.nome)}</div><div class="note">${g.x.tam?'tam. '+esc(g.x.tam)+' · ':''}${g.n}× ${kaMoney(g.x.valor)} = ${kaMoney(g.n*g.x.valor)}</div></div><button class="btn sec sm" data-rm="${g.i[g.i.length-1]}" aria-label="Tirar uma" style="width:36px;padding:0;font-size:18px">−</button><b class="num" style="min-width:22px;text-align:center">${g.n}</b><button class="btn sec sm" data-mais="${g.i[0]}" aria-label="Mais uma" style="width:36px;padding:0;font-size:18px">+</button></div>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin:12px 0;font-weight:700"><span>Total</span><span class="num">${kaMoney(sacTot())}</span></div>
+  ${f>0?`<button class="btn full" onclick="fechar()">Continuar escolhendo (faltam ${f})</button>`:`<div class="col"><div><label class="lbl" for="sNome">Seu nome / loja</label><input class="inp" id="sNome" maxlength="80" value="${esc(EU.nome||'')}" autocomplete="name"></div>
+   <div><label class="lbl" for="sWpp">WhatsApp</label><input class="inp" id="sWpp" inputmode="tel" value="${esc(EU.wpp||'')}" autocomplete="tel" placeholder="(44) 9 9999-0000"></div>
+   <div><div class="lbl">Forma de pagamento</div><div class="row wrapf" id="sPag" style="gap:8px">${[['cartao',kaIco('card')+' Cartão'],['boleto',kaIco('file')+' Boleto'],['cheque',kaIco('cheque')+' Cheque']].map(([v,t])=>`<button class="btn ${EU.pag===v?'':'sec'} sm" data-pag="${v}">${t}</button>`).join('')}</div><div class="bands" aria-label="Cartões aceitos">${kaBands()}</div>
+   <div id="sPrz" style="margin-top:10px;${EU.pag&&EU.pag!=='cartao'?'':'display:none'}"><div class="lbl">Prazo</div><div class="row wrapf" style="gap:8px">${['À vista','30','30/60','30/60/90'].map(v=>`<button class="btn ${(EU.prz||'À vista')===v?'':'sec'} sm" data-prz="${v}">${v}${v.length>2&&v!=='À vista'||v==='30'?' dias':''}</button>`).join('')}</div></div></div>
+   ${EU.aceite?'':kAceite('sAc')}
+   <div class="err" id="sErr"></div><button class="btn" id="sOk">Enviar pedido (${SAC.length} peças)</button><button class="btn ghost" onclick="fechar()">Continuar escolhendo</button></div>`}`);
+ document.querySelectorAll('#sheet [data-rm]').forEach(b=>b.onclick=()=>{SAC.splice(+b.dataset.rm,1);sacSalvar();sacBar();SAC.length?verSac():fechar()});
+ document.querySelectorAll('#sheet [data-mais]').forEach(b=>b.onclick=()=>{const x=SAC[+b.dataset.mais],p=P.find(y=>y.id===x.id),t=String(x.tam).split(' · ')[0],cc=String(x.tam).split(' · ').slice(1).join(' · '),q=p?qtd(p,t,cc):null;if(q!==null&&p&&naSac(p,t,cc)>=q)return toast('Não tem mais desse tamanho no estoque');SAC.push({...x});sacSalvar();sacBar();verSac()});
+ document.querySelectorAll('#sheet [data-pag]').forEach(b=>b.onclick=()=>{PAG=b.dataset.pag;document.querySelectorAll('#sheet [data-pag]').forEach(x=>x.classList.toggle('sec',x!==b));$('sPrz').style.display=PAG==='cartao'?'none':''});PAG=EU.pag||'';PRZ=EU.prz||'À vista';
+ document.querySelectorAll('#sheet [data-prz]').forEach(b=>b.onclick=()=>{PRZ=b.dataset.prz;document.querySelectorAll('#sheet [data-prz]').forEach(x=>x.classList.toggle('sec',x!==b))});
+ const ok=$('sOk');if(ok)ok.onclick=enviarSac}
+function wppOk(w){let d=String(w||'').replace(/\D/g,'');if((d.length===12||d.length===13)&&d.startsWith('55'))d=d.slice(2);return d.length===10||d.length===11}
+let PAG='',PRZ='À vista';const PAGN={cartao:'Cartão',boleto:'Boleto',cheque:'Cheque'};
+const formaTxt=f=>{const [a,...b]=String(f||'').split(' ');return (PAGN[a]||a)+(b.length?' · '+b.join(' ')+' dias':'')};const formaVal=()=>PAG+(PAG!=='cartao'&&PRZ&&PRZ!=='À vista'?' '+PRZ:'');
+async function enviarSac(){const nome=$('sNome').value.trim().slice(0,80),wpp=$('sWpp').value.trim(),b=$('sOk');$('sErr').textContent='';
+ if(!nome||!wppOk(wpp))return $('sErr').textContent='Coloque seu nome e WhatsApp com DDD.';if(!PAG)return $('sErr').textContent='Escolha a forma de pagamento.';if($('sAc')&&!$('sAc').checked)return $('sErr').textContent='Marque que aceita os Termos e a Política de privacidade.';if(!(EU||{}).aceite)EU=Object.assign(EU||{},{aceite:Date.now()});b.disabled=true;
+ const ok=[],falhou=[];const pEnd=[EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · ');
+  /* v3.6: envia a sacola inteira de uma vez (tudo ou nada). Se o banco ainda não tem a função nova, usa o jeito antigo. */
+  let novo=false;try{b.textContent='Enviando…';const itens=SAC.map(x=>({id:x.id,tam:x.tam||''}));
+    /* chave única da sacola: se a internet cair e a cliente tocar de novo, o banco não grava o pedido duas vezes */
+    const sig=JSON.stringify(itens)+'|'+wpp;let ck=null;try{ck=JSON.parse(localStorage.getItem('kshop_ck_'+SLUG)||'null')}catch(_){}if(!ck||ck.sig!==sig){ck={sig,k:Date.now().toString(36)+Math.random().toString(36).slice(2,10)};try{localStorage.setItem('kshop_ck_'+SLUG,JSON.stringify(ck))}catch(_){}}
+    const arg={p_slug:SLUG,p_itens:itens,p_nome:nome,p_wpp:wpp,p_end:vdTag(pEnd),p_forma:formaVal()};let r;
+    try{r=await kaRpc('shop_pedir_sacola2',Object.assign({p_chave:ck.k},arg),{noAuth:true})}catch(e2){if(e2.status===404||/could not find|PGRST202/i.test(e2.message))r=await kaRpc('shop_pedir_sacola',arg,{noAuth:true});else throw e2}
+    try{localStorage.removeItem('kshop_ck_'+SLUG)}catch(_){}
+    const ids=(r&&r.ids)||[];if(r&&Array.isArray(r.ids)){SAC.forEach((x,i)=>{if(ids[i])ok.push(Object.assign({nid:ids[i]},x))});novo=true}}
+  catch(e){if(!(e.status===404||/could not find|does not exist|PGRST202/i.test(e.message))){b.disabled=false;b.textContent=`Enviar pedido (${SAC.length} peças)`;$('sErr').textContent=e.message;if(/esgot/i.test(e.message))atualizar();return}}
+  if(!novo)for(const x of SAC.slice()){b.textContent=`Enviando… ${ok.length+falhou.length+1}/${SAC.length}`;
+  try{const id=await kaRpc('shop_pedir',{p_slug:SLUG,p_produto:x.id,p_tamanho:x.tam,p_tipo:'compra',p_nome:nome,p_wpp:wpp,p_end:vdTag([EU&&EU.cid,EU&&EU.doc?'Doc '+EU.doc:''].filter(Boolean).join(' · '))},{noAuth:true});ok.push(Object.assign({nid:id},x))}catch(e){falhou.push(Object.assign({err:e.message},x))}}
+ if(ok.length&&!novo)try{await kaRpc('shop_pedido_forma',{p_ids:ok.map(x=>x.nid),p_wpp:wpp,p_forma:formaVal()},{noAuth:true})}catch(e){}
+ EU=Object.assign(EU||{},{nome,wpp,pag:PAG,prz:PRZ});try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(e){}
+ SAC=falhou.map(({err,...x})=>x);sacSalvar();sacBar();atualizar();
+ const total=ok.reduce((a,x)=>a+(+x.valor||0),0);
+ if(ok.length){const ps=meusPeds();ps.unshift({t:Date.now(),forma:formaVal(),total,itens:ok.map(x=>({nid:x.nid,ref:x.ref,nome:x.nome,tam:x.tam,valor:x.valor}))});try{localStorage.setItem('kshop_peds_'+SLUG,JSON.stringify(ps.slice(0,50)))}catch(e){}}
+ const msg=`Olá! Fiz um pedido pela live (${ok.length} peças · ${kaMoney(total)}):\n`+ok.map(x=>`• ${x.ref} · ${x.nome}${x.tam?' · tam. '+x.tam:''} · ${kaMoney(x.valor)} (nº ${x.nid})`).join('\n')+`\nPagamento: ${formaTxt(formaVal())}\nNome: ${nome}`;
+ const zap=L.whatsapp?kaWa(L.whatsapp,msg):'';
+ sheet(`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div>
+  <div style="font-weight:700;font-size:19px;margin:12px 0 6px">${ok.length?'Pedido enviado!':'Não deu certo'}</div>
+  <p class="note" style="font-size:14px">${ok.length?`${ok.length} peças · ${kaMoney(total)}. Pagamento: <b>${formaTxt(formaVal())}</b>. A ${esc(L.nome)} vai confirmar com você ${PAG==='cartao'?'o pagamento':'o '+PAGN[PAG].toLowerCase()} e a entrega.`:''}${falhou.length?`<br><b style="color:#E5786F">${falhou.length} peça${falhou.length>1?'s':''} não ${falhou.length>1?'entraram':'entrou'} (esgotou) e ${falhou.length>1?'continuam':'continua'} na sacola.</b>`:''}</p>
+  ${PAG==='cartao'&&ok.length&&L.link_cartao?`<a class="btn full" style="margin-bottom:10px" href="${esc(L.link_cartao)}" target="_blank" rel="noopener">${kaIco('card')} Pagar com cartão</a>`:''}${zap&&ok.length?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Avisar a loja no WhatsApp</a>`:''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`)}
+(async()=>{try{MIN=+(await kaRpc('shop_min',{p_slug:SLUG},{noAuth:true}))||1}catch(e){}sacBar()})();
+/* pagamento online (InfinitePay): link do gateway, o pedido vira PAGO sozinho */
+const PO={t:null};
+const ok=(t,s,extra)=>`<div style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--gl);color:var(--g);font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><div style="font-weight:700;font-size:19px;margin:12px 0 6px">${t}</div><p class="note" style="font-size:14px">${s}</p>${extra||''}<button class="btn ghost full" style="margin-top:10px" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`;
+function pagoOk(id,zap){clearInterval(PO.t);PO.t=null;try{localStorage.removeItem('kshop_po')}catch(e){}
+  sheet(ok('Pagamento confirmado!',`Pedido nº ${id}. A ${esc(L.nome)} já recebeu e vai combinar a entrega com você.`,zap?`<a class="btn wa full" target="_blank" rel="noopener" href="${esc(zap)}">Falar com a loja no WhatsApp</a>`:''));atualizar()}
+function acompanhar(id,wpp,zap){clearInterval(PO.t);try{localStorage.setItem('kshop_po',JSON.stringify({id,wpp,slug:SLUG}))}catch(e){}
+  PO.t=setInterval(async()=>{if(document.hidden)return;try{const r=await kaRpc('shop_pedido_status',{p_id:id,p_wpp:wpp},{noAuth:true});
+    if(r&&r.status==='pago'){const aberto=$('sheetBg').classList.contains('on');if(aberto)pagoOk(id,zap);else{clearInterval(PO.t);PO.t=null;try{localStorage.removeItem('kshop_po')}catch(e){}toast('Pagamento confirmado! ✓')}}
+    else if(r&&r.status!=='novo'){clearInterval(PO.t);PO.t=null;try{localStorage.removeItem('kshop_po')}catch(e){}if(r.status==='expirado'&&$('pst'))$('pst').textContent='O prazo para pagar acabou. Faça o pedido de novo.'}}catch(e){}},4000)}
+async function pagarOnline(id,wpp,valor,zap){
+  sheet(`<div style="font-weight:700;font-size:19px">Pagamento · ${kaMoney(valor)}</div><p class="note">Pedido nº ${id}. Gerando o link de pagamento…</p>`);
+  try{const r=await kaFetch('/functions/v1/kayse-pay?a=criar',{method:'POST',noAuth:true,body:JSON.stringify({pedido:id,wpp,origem:location.origin})});
+    if(r.pago)return pagoOk(id,zap);
+    sheet(`<div style="font-weight:700;font-size:19px">Pagamento · ${kaMoney(valor)}</div><p class="note">Pedido nº ${id}. Pix ou cartão em até 12x. O valor vai direto para a ${esc(L.nome)}.</p>
+     <div class="col"><a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener">Pagar agora (Pix ou cartão)</a>
+     <div class="card note" id="pst" style="text-align:center">Aguardando o pagamento… a confirmação aparece aqui sozinha.</div>
+     <p class="note" style="margin:0">O pagamento abre numa nova aba do InfinitePay. A live continua aqui.</p>
+     <button class="btn ghost" onclick="fechar()">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`);
+    acompanhar(id,wpp,zap)}
+  catch(e){sheet(`<div style="font-weight:700;font-size:19px">Pagamento · ${kaMoney(valor)}</div><div class="err" style="margin:8px 0">${esc(e.message)}</div>
+     <div class="col"><button class="btn" id="poTenta">Tentar de novo</button><button class="btn sec" id="poOutra">Outras formas de pagar</button></div>`);
+    $('poTenta').onclick=()=>pagarOnline(id,wpp,valor,zap);$('poOutra').onclick=()=>pagar(id,zap)}}
+/* cliente voltou do InfinitePay: confere o pagamento na hora */
+async function voltaPagamento(){const q=new URLSearchParams(location.search),cob=q.get('cob'),ped=+q.get('ped');if(!cob)return;
+  history.replaceState(null,'',location.pathname+'?l='+encodeURIComponent(SLUG));
+  let po={};try{po=JSON.parse(localStorage.getItem('kshop_po')||'{}')}catch(e){}
+  const zap=L&&L.whatsapp?kaWa(L.whatsapp,`Olá! Paguei o pedido nº ${ped} pela live.`):'';
+  try{const r=q.get('transaction_nsu')?await kaFetch('/functions/v1/kayse-pay?a=conferir',{method:'POST',noAuth:true,body:JSON.stringify({cob,transaction_nsu:q.get('transaction_nsu'),slug:q.get('slug')})}):{};
+    if(r.status==='pago')return pagoOk(ped,zap);
+    sheet(ok('Recebemos sua volta',`Assim que o InfinitePay confirmar o pagamento do pedido nº ${ped}, avisamos aqui.`));if(po.id===ped)acompanhar(ped,po.wpp,zap)}
+  catch(e){if(po.id===ped)acompanhar(ped,po.wpp,zap)}}
+function pagar(id,zap){const temPix=L.pix_chave&&L.pix_nome&&L.pix_cidade,code=temPix?kaPix(L,'PED'+id,sel.p.valor):'';
+  sheet(`<div style="font-weight:700;font-size:19px">Pagamento · ${kaMoney(sel.p.valor)}</div><p class="note">Pedido nº ${id}. O pagamento vai direto para a ${esc(L.nome)}.</p>
+   <div class="col">${temPix?`<div class="card col"><div style="font-weight:600">Pix</div><div class="qr" id="qr"></div><div class="code">${esc(code)}</div><button class="btn sec" id="cp">Copiar código Pix</button></div>`:''}
+   ${L.link_cartao?`<a class="btn" href="${esc(L.link_cartao)}" target="_blank" rel="noopener">Pagar com cartão${L.prov?' ('+esc(L.prov)+')':''}</a>`:''}
+   ${!temPix&&!L.link_cartao?'<div class="card note">A loja vai te mandar a forma de pagamento pelo WhatsApp.</div>':''}
+   ${zap?`<a class="btn wa" target="_blank" rel="noopener" href="${esc(zap+encodeURIComponent('\nJá paguei, segue o comprovante.'))}">Já paguei: mandar comprovante</a>`:''}
+   <button class="btn ghost" onclick="fechar();toast('Pedido enviado para a loja')">${L.ao_vivo?'Voltar para a live':'Continuar comprando'}</button></div>`);
+  if(temPix){kaQr($('qr'),code);$('cp').onclick=e=>kaCopy(code,e.target,'Copiado! Cole no app do banco')}}
+inicio();
+
+/* versao nova publicada: atualiza sozinho (na live so avisa, para nao derrubar a transmissao) */
+setInterval(async()=>{if(document.hidden)return;try{const t=await (await fetch('/?v='+Date.now(),{cache:'no-store'})).text();const v=(t.match(/const VER='([^']+)'/)||[])[1];
+  if(!v||v===KV)return;const aberto=document.getElementById('sheetBg')&&document.getElementById('sheetBg').classList.contains('on');
+  if(PRENDE()||aberto){toast('Nova versão do app: toque aqui para atualizar');const e=document.getElementById('toast');if(e)e.onclick=()=>location.reload();return}
+  location.reload()}catch(e){}},60000);
+/* ---------- vídeos das peças: o cliente assiste e pede pelo vídeo ---------- */
+let VIDS=[];const mmss=s=>{s=Math.max(0,Math.floor(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const vPecas=v=>(v.pecas||[]).map(x=>({t:+x.t||0,p:P.find(p=>p.id==x.p)})).filter(x=>x.p).sort((a,b)=>a.t-b.t);
+async function carregarVids(){try{VIDS=(await kaRpc('shop_videos_v',{p_slug:SLUG},{noAuth:true}))||[]}catch(e){VIDS=[]}{const z=novSepara(VIDS);NOV=z[0];VIDS=z[1]}novChip();VIDS=VIDS.filter(v=>vPecas(v).length);
+  if(VIDS.length)render(false);const q=+new URLSearchParams(location.search).get('v');if(q&&VIDS.find(v=>v.id===q))verVid(q);if(new URLSearchParams(location.search).has('reels')&&!$('reels'))reels(0);const pp=+new URLSearchParams(location.search).get('p');if(pp&&!$('reels')&&new URLSearchParams(location.search).has('a')&&P.find(x=>x.id===pp)){abrir(pp)}else if(pp&&!$('reels')){const k=RL().findIndex(x=>x.id===pp);if(k>=0){MODO='vid';render();reels(k)}else if(P.find(x=>x.id===pp))abrir(pp)}}
+function vidsHtml(){if(!VIDS.length)return '';return `<h2>Vídeos das peças</h2><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px">${VIDS.map(v=>{const ps=vPecas(v);return `<button onclick="verVid(${v.id})" style="flex-shrink:0;width:132px;text-align:left;background:var(--card2);border:0;border-radius:18px;padding:8px;color:inherit;cursor:pointer">
+  <div class="vthumb" style="position:relative">${foto(ps[0].p,'')}<span style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:16px">▶</span></span></div>
+  <div class="ell" style="font-weight:600;font-size:13px;margin-top:6px">${esc(v.titulo||ps[0].p.nome)}</div><div class="note">${ps.length} peça${ps.length===1?'':'s'}${v.dur?' · '+mmss(v.dur):''}</div></button>`}).join('')}</div>`}
+/* v3.9: Novidades (vídeo que some em 24 h) na bolinha do logo da vitrine */
+let NOV=[];const NOVRE=/^\[novidade:(\d+)\]\s*/;
+function novSepara(arr){const now=Date.now(),n=[],r=[];for(const v of arr||[]){const m=NOVRE.exec(v.titulo||'');if(m){if(+m[1]>now)n.push(Object.assign({},v,{exp:+m[1],leg:(v.titulo||'').replace(NOVRE,'')}))}else r.push(v)}return [n.sort((a,b)=>a.exp-b.exp),r]}
+function novImg(){const i=(typeof LOGOB!=='undefined'&&LOGOB)||(L&&L.logo)||'';return i?`<img src="${esc(i)}" alt="">`:esc(((L&&L.nome)||'?').slice(0,2).toUpperCase())}
+function novChip(){const vw=$('view');if(!vw)return;let c=document.getElementById('novChip');
+  if(!L||vw.classList.contains('lvfix')){if(c)c.remove();return}
+  const tem=NOV.length>0;if(!c){c=document.createElement('div');c.id='novChip'}if(vw.firstChild!==c)vw.prepend(c);
+  c.innerHTML=`<button class="novb${tem?' on':''}" ${tem?'onclick="novAbrir(0)"':'disabled'} aria-label="${tem?'Ver novidades':'Logo da loja'}"><span class="novr"><span class="novi">${novImg()}</span></span>${tem?'<span class="novl">Novidades no ar</span>':''}</button>`}
+const NV={i:0};
+function novAbrir(i){NV.i=i||0;let o=document.getElementById('novV');if(!o){o=document.createElement('div');o.id='novV';document.body.appendChild(o)}document.body.style.overflow='hidden';novMostra()}
+function novFechar(){const o=document.getElementById('novV');if(o){const v=o.querySelector('video');if(v){v.pause();vcSolta(v)}o.remove()}document.body.style.overflow=''}
+function novIr(d){const k=NV.i+d;if(k<0)return;if(k>=NOV.length)return novFechar();NV.i=k;novMostra()}
+function novQuero(id){novFechar();abrir(id)}
+function novCompleto(id){const k=RL().findIndex(x=>x.id===id);novFechar();if(k>=0)reels(k);else abrir(id)}
+function novMostra(){const o=document.getElementById('novV');if(!o)return;const n=NOV[NV.i];if(!n)return novFechar();const ps=vPecas(n),p=ps[0]&&ps[0].p;
+  const h=Math.max(1,Math.round((Date.now()-(n.exp-864e5))/36e5));const old=o.querySelector('video');if(old){old.pause();vcSolta(old)}
+  o.innerHTML=`<video playsinline></video><div class="nvbars">${NOV.map((x,k)=>`<i class="${k<NV.i?'on':''}"><b id="nvb${k}"></b></i>`).join('')}</div>
+   <div class="nvh"><span class="nvm">${novImg()}</span><b>${esc(L.nome)}</b><span>${h} h</span><button aria-label="Fechar" onclick="novFechar()">✕</button></div>
+   <div class="nvz" style="left:0" onclick="novIr(-1)"></div><div class="nvz" style="right:0" onclick="novIr(1)"></div>
+   ${n.leg?`<div class="nvleg">${esc(n.leg)}</div>`:''}
+   ${p?`<button class="nvbuy" onclick="novCompleto(${p.id})">🛍 Ver vídeo completo e comprar</button>`:''}
+   ${p?`<div class="nvp">${foto(p,'thumb')}<div class="sp"><b>${esc(p.nome)}</b><div class="pv">${kaMoney(p.valor)}</div></div><button class="btn sm" onclick="novQuero(${p.id})">Quero</button></div>`:''}`;
+  const v=o.querySelector('video');v.ontimeupdate=()=>{const b=document.getElementById('nvb'+NV.i);if(b&&v.duration)b.style.width=(v.currentTime/v.duration*100)+'%'};v.onended=()=>novIr(1);
+  vcUrl(n.url).then(u=>{if(!document.body.contains(v)){if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})})}
+try{new MutationObserver(()=>{const vw=$('view');if(vw&&L&&!vw.classList.contains('lvfix')&&vw.firstChild&&vw.firstChild.id!=='novChip')novChip()}).observe(document.getElementById('view'),{childList:true})}catch(e){}
+/* v3.7: vídeo guardado no celular da cliente (igual Instagram). Baixa 1 vez; depois toca da memória do app, sem custo de entrega. */
+const VC={MAX:400*1024*1024,pend:new Map()};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+function vcDb(){if(VC.db)return VC.db;VC.db=new Promise((res,rej)=>{try{const r=indexedDB.open('kshop_vc',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>{try{db.close()}catch(e){}VC.db=null};res(db)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('bloqueado'))}catch(e){rej(e)}});VC.db.catch(()=>{VC.db=null});return VC.db}
+async function vcGet(k){try{const d=await vcDb();return await new Promise(res=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function vcPut(k,o){try{const d=await vcDb();d.transaction('v','readwrite').objectStore('v').put(o,k)}catch(e){}}
+async function vcPrune(){try{const d=await vcDb();const all=await new Promise(res=>{const out=[];const q=d.transaction('v').objectStore('v').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push({k:c.key,t:c.value.t||0,n:c.value.n||0});c.continue()}else res(out)};q.onerror=()=>res(out)});
+  let tot=all.reduce((a,x)=>a+x.n,0);if(tot<=VC.MAX)return;all.sort((a,b)=>a.t-b.t);const tx=d.transaction('v','readwrite').objectStore('v');for(const x of all){if(tot<=VC.MAX*.8)break;tx.delete(x.k);tot-=x.n}}catch(e){}}
+async function vcUrl(url){if(!url||!/^https?:/i.test(url))return url;if(VC.pend.has(url))return VC.pend.get(url);
+  const p=(async()=>{const rec=await Promise.race([vcGet(url),new Promise(r=>setTimeout(()=>r(null),1500))]);let b=rec&&rec.b;
+    if(b){vcPut(url,Object.assign(rec,{t:Date.now()}))}
+    else{try{const r=await fetch(url);if(!r.ok)return url;b=await r.blob();vcPut(url,{b,t:Date.now(),n:b.size}).then(vcPrune)}catch(e){return url}}
+    try{return URL.createObjectURL(b)}catch(e){return url}})();
+  VC.pend.set(url,p);try{return await p}finally{VC.pend.delete(url)}}
+const ECO=(()=>{try{const c=navigator.connection;return !!c&&(!!c.saveData||c.type==='cellular'||/(^|-)(2g|3g)$/.test(c.effectiveType||''))}catch(e){return false}})();
+function reelsTap(b){const s=b.closest('.rs');if(!s)return;const v=s.querySelector('video');v._ok=1;b.remove();if(RS.carrega)RS.carrega(+s.dataset.k,true)}
+const vcSolta=v=>{const u=v&&v.getAttribute('src');if(u&&u.startsWith('blob:'))try{URL.revokeObjectURL(u)}catch(e){}};
+function verVid(id){const v=VIDS.find(x=>x.id===id);if(!v)return;const ps=vPecas(v);
+  sheet(`<video id="vv" playsinline controls preload="auto" style="width:100%;max-height:58vh;background:#000;border-radius:20px;display:block"></video>
+   ${v.titulo?`<div style="font-weight:700;font-size:17px;margin-top:10px">${esc(v.titulo)}</div>`:''}
+   <div id="vNow" style="margin-top:10px"></div>
+   ${ps.length>1?`<h2 style="margin-top:14px">Peças neste vídeo</h2><div class="col" style="gap:6px">${ps.map((x,i)=>`<button class="card row" data-vi="${i}" style="padding:8px 10px;align-items:center;border:0;color:inherit;text-align:left;cursor:pointer">${foto(x.p,'thumb')}<div class="sp"><div class="note">${mmss(x.t)} · ${esc(x.p.ref)}</div><div style="font-weight:600" class="ell">${esc(x.p.nome)}</div></div><b class="num pv">${kaMoney(x.p.valor)}</b></button>`).join('')}</div>`:''}
+   <button class="btn ghost full" style="margin-top:12px" onclick="fechar()">Fechar</button>`);
+  const vv=document.getElementById('vv');let atual=-1;vcSolta(VC.vv);VC.vv=null;vcUrl(v.url).then(u=>{if(!document.body.contains(vv))return;vv.src=u;VC.vv=vv;vv.play().catch(()=>{})});
+  const mostra=()=>{let i=0;ps.forEach((x,k)=>{if(vv.currentTime+0.3>=x.t)i=k});if(i===atual)return;atual=i;const p=ps[i].p;
+    document.querySelectorAll('#sheet [data-vi]').forEach(b=>b.style.outline=+b.dataset.vi===i?'2px solid #6C4CF1':'none');
+    document.getElementById('vNow').innerHTML=`<div class="pin" style="display:flex;gap:10px;align-items:center">${foto(p,'thumb')}<div class="sp"><div class="note">${esc(p.ref)}${ps.length>1?' · falando agora':''}</div><div style="font-weight:600">${esc(p.nome)}</div><div class="num pv">${kaMoney(p.valor)}</div>${selo(p)}</div><button class="btn sm" id="vQuero">Quero</button></div>`;
+    document.getElementById('vQuero').onclick=()=>{vv.pause();abrir(p.id)}};
+  vv.ontimeupdate=mostra;mostra();
+  document.querySelectorAll('#sheet [data-vi]').forEach(b=>b.onclick=()=>{vv.currentTime=ps[+b.dataset.vi].t;vv.play().catch(()=>{});mostra()})}
+/* ---------- vídeos das peças (estilo Reels): um vídeo por peça, um embaixo do outro ---------- */
+const RL=()=>P.filter(p=>p.video).reverse();const RS={som:false,io:null,k:0};
+function reelsCard(){const r=RL();if(!r.length)return '';return `<button class="card row" onclick="reels(0)" style="width:100%;margin-top:12px;align-items:center;gap:12px;border:0;color:inherit;text-align:left;cursor:pointer;background:linear-gradient(135deg,#2A1F5C,#1C1C21)"><div style="display:flex">${r.slice(0,3).map((p,i)=>`<div class="rmini" style="margin-left:${i?-16:0}px">${foto(p,'')}</div>`).join('')}</div><div class="sp"><div style="font-weight:700">Vídeos das peças</div><div class="note">${r.length} peça${r.length>1?'s':''} · assista e compre deslizando</div></div><span class="btn sm">▶ Assistir</span></button>`}
+const lista=t=>String(t||'').split(',').map(x=>x.trim()).filter(Boolean);
+function reels(i){const r=RL();if(!r.length)return;reelsFechar();const el=document.createElement('div');el.id='reels';
+  el.innerHTML=`<div class="rtop"><button class="rb" onclick="reelsFechar()" aria-label="Fechar">✕</button><span class="rn" id="rN">1/${r.length}</span><span class="sp"></span><button class="rb" id="rSom" onclick="reelsSom()" aria-label="Som">${RS.som?kaIco('vol'):kaIco('mute')}</button><button class="rb" onclick="reelsFechar();modo('vid')" aria-label="Ver todos os vídeos">▦</button></div>
+  <div class="rlist" id="rList">${r.map((p,k)=>`<section class="rs" data-k="${k}"><video playsinline muted preload="none" data-src="${esc(p.video)}"${p.foto?` poster="${esc(p.foto)}"`:''}></video>${ECO?'<button class="rtap" onclick="reelsTap(this)">▶ Toque pra ver</button>':''}<div class="rgr"></div>
+   <div class="rinfo"><div style="font-size:13px;opacity:.85">${esc(p.ref)}</div><div style="font-weight:700;font-size:19px;line-height:1.2">${esc(p.nome)}</div><div class="num pv" style="font-size:24px">${kaMoney(p.valor)}</div>
+    ${lista(p.cores).length?`<div class="rch">${lista(p.cores).map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}
+    ${lista(p.tamanhos).length?`<div class="rch">${lista(p.tamanhos).map(t=>{const q=qtd(p,t);return `<span${q===0?' style="opacity:.4;text-decoration:line-through"':''}>${esc(t)}</span>`}).join('')}</div>`:''}</div>
+   <button class="btn rq" onclick="abrir(${p.id},1)">${tot(p)===0?'Ver':'Quero'}</button></section>`).join('')}</div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';const vids=[...el.querySelectorAll('video')];
+  const carrega=RS.carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')&&!v._vc){v._vc=1;vcUrl(v.dataset.src).then(u=>{v._vc=0;if(!document.body.contains(v)){if(u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.preload='auto';if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}})}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();vcSolta(v);v.removeAttribute('src');v.load()}};
+  vids.forEach((v,j)=>{v.onended=()=>{if($('sheetBg').classList.contains('on')){v.currentTime=0;v.play().catch(()=>{});return}const n=el.querySelector(`.rs[data-k="${j+1}"]`);if(n)n.scrollIntoView({behavior:'smooth'});else{v.currentTime=0;v.play().catch(()=>{})}};v.onclick=reelsSom});
+  RS.io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=+e.target.dataset.k;RS.k=k;$('rN').textContent=(k+1)+'/'+r.length;
+    vids.forEach((v,j)=>{if(j===k){if(ECO&&!v._ok)return;carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,false)}});
+    /* v3.8: só baixa o próximo vídeo depois de 3 s assistindo o atual (não paga vídeo que ninguém vê) */
+    clearTimeout(RS.pt);if(!ECO)RS.pt=setTimeout(()=>{if(RS.k===k&&document.getElementById('reels'))carrega(k+1,true)},3000)}),{root:$('rList'),threshold:.6});
+  el.querySelectorAll('.rs').forEach(x=>RS.io.observe(x));RS.k=i;const s0=el.querySelector(`.rs[data-k="${i}"]`);if(s0)s0.scrollIntoView();sacBar();bnav();
+  try{history.pushState({reels:1},'')}catch(e){}}
+function reelsFechar(){clearTimeout(RS.pt);const el=$('reels');if(!el)return;el.querySelectorAll('video').forEach(v=>{v.pause();vcSolta(v)});if(RS.io)RS.io.disconnect();el.remove();document.body.style.overflow='';bnav()}
+window.addEventListener('popstate',()=>{if($('reels')){fechar();reelsFechar()}});
+function reelsSom(){RS.som=!RS.som;const el=$('reels');if(!el)return;const v=el.querySelectorAll('video')[RS.k];if(v){v.muted=!RS.som;v.play().catch(()=>{})}$('rSom').innerHTML=RS.som?kaIco('vol'):kaIco('mute')}
+function reelsIr(k){fechar();const s=document.querySelector(`#reels .rs[data-k="${k}"]`);if(s)s.scrollIntoView()}
+function reelsGrade(){const r=RL();sheet(`<div style="font-weight:700;font-size:18px;margin-bottom:12px">Peças em vídeo (${r.length})</div><div class="grid">${r.map((p,k)=>`<button class="it" onclick="reelsIr(${k})">${foto(p)}<div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num pv">${kaMoney(p.valor)}</div>${selo(p)}</button>`).join('')}</div>`)}
+/* ---------- modo loja: a vitrine como loja online (categorias, busca, várias fotos) ---------- */
+let MODO=null,RMODO=null,BUSCA='',CAT='',LIM=24;
+const verMais=n=>n>LIM?`<button class="btn sec full" style="margin-top:14px" onclick="LIM+=24;render(false)">Ver mais ${Math.min(24,n-LIM)} de ${n-LIM}</button>`:'';
+let LOGOB='',LOGOB_SRC='';
+/* logo do topo: tira o fundo e deixa só a escrita em branco, recortada */
+function logoBranca(){if(L.marca||!L.logo||LOGOB_SRC===L.logo)return;LOGOB_SRC=L.logo;const im=new Image();im.crossOrigin='anonymous';
+  const poe=(src,sq)=>{LOGOB=src;const e=document.getElementById('logoTop');if(e){e.src=src;e.style.visibility='visible';e.style.height='';if(sq)Object.assign(e.style,{background:'#fff',borderRadius:'18px',height:'96px',width:'96px',objectFit:'contain'})}};
+  im.onload=()=>{try{const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,W,H),d=D.data,bg=[d[0],d[1],d[2]];let x0=W,y0=H,x1=-1,y1=-1;
+    let mx=1;for(let i=0;i<d.length;i+=4){const v=Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2]);if(v>mx)mx=v}
+    for(let i=0,k=0;i<d.length;i+=4,k++){const dist=Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2]);const al=Math.max(0,Math.min(255,Math.round((dist-12)*255/Math.max(1,mx*0.85-12))));d[i]=d[i+1]=d[i+2]=255;d[i+3]=al;if(al>60){const x=k%W,y=(k/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<0)return poe(L.logo,true);g.putImageData(D,0,0);const t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);poe(t.toDataURL('image/png'))}catch(e){poe(L.logo,true)}};
+  im.onerror=()=>poe(L.logo,true);im.src=L.logo}
+function aplicaMarca(){logoBranca();try{document.title=L.nome+(L.ao_vivo?' · ao vivo':'');if(L.logo){document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=L.logo);const t=document.querySelector('meta[name="apple-mobile-web-app-title"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'apple-mobile-web-app-title'}));t.content=L.nome}}catch(e){}}
+const nrmB=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function modo(m){MODO=m;render(true);window.scrollTo(0,0)}
+
+/* pedidos que este celular já enviou para esta loja */
+function meusPeds(){try{return JSON.parse(localStorage.getItem('kshop_peds_'+SLUG)||'[]')}catch(e){return []}}
+function verConta(){const e=EU||{};sheet(`<div style="font-weight:700;font-size:19px">Meu cadastro</div><p class="note" style="margin:2px 0 10px">Preencha uma vez. Seus dados já vão prontos em todo pedido para a ${esc(L.nome)}.</p>
+  <div class="col"><div><label class="lbl" for="kNome">Seu nome / nome da loja</label><input class="inp" id="kNome" maxlength="80" value="${esc(e.nome||'')}" autocomplete="organization"></div>
+  <div><label class="lbl" for="kWpp">WhatsApp</label><input class="inp" id="kWpp" inputmode="tel" value="${esc(e.wpp||'')}" autocomplete="tel" placeholder="(44) 9 9999-0000"></div>
+  <div><label class="lbl" for="kCid">Cidade / UF</label><input class="inp" id="kCid" value="${esc(e.cid||'')}" autocomplete="address-level2" placeholder="Cianorte / PR"></div>
+  <div><label class="lbl" for="kDoc">CNPJ ou CPF (opcional)</label><input class="inp" id="kDoc" inputmode="numeric" value="${esc(e.doc||'')}"></div>
+  ${e.aceite?'':kAceite('kAc')}
+  <div class="err" id="kErr"></div><button class="btn" id="kOk">Salvar cadastro</button></div>
+  <h2 style="margin-top:18px">Meus pedidos</h2>${pedsHtml()}${kRodape()}`);
+  $('kOk').onclick=()=>{const nome=$('kNome').value.trim(),wpp=$('kWpp').value.trim();if(!nome||!wppOk(wpp))return $('kErr').textContent='Coloque seu nome e WhatsApp com DDD.';
+    if($('kAc')&&!$('kAc').checked)return $('kErr').textContent='Marque que aceita os Termos e a Política de privacidade.';
+    EU=Object.assign(EU||{},{nome,wpp,cid:$('kCid').value.trim(),doc:$('kDoc').value.trim()});if(!EU.aceite)EU.aceite=Date.now();try{localStorage.setItem('kshop_eu',JSON.stringify(EU))}catch(x){}fechar();toast('Cadastro salvo ✓')}}
+function pedsHtml(){const ps=meusPeds();return `${ps.length?`<div class="col" style="gap:10px">${ps.map(p=>{const g=new Map();p.itens.forEach(x=>{const k=x.ref+'|'+x.tam;if(!g.has(k))g.set(k,{x,n:0});g.get(k).n++});
+   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${new Date(p.t).toLocaleDateString('pt-BR')} · ${new Date(p.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b><b class="num">${kaMoney(p.total)}</b></div><div class="note" style="margin:2px 0 6px">${p.itens.length} peça${p.itens.length===1?'':'s'} · ${esc(formaTxt(p.forma))} · nº ${p.itens.map(x=>x.nid).join(', ')}</div>${[...g.values()].map(({x,n})=>`<div class="note" style="font-size:13px">${n}× ${esc(x.ref)} · ${esc(x.nome)}${x.tam?' · '+esc(x.tam):''}</div>`).join('')}</div>`}).join('')}</div>
+   ${L.whatsapp?`<a class="btn wa full" style="margin-top:14px" target="_blank" rel="noopener" href="${esc(kaWa(L.whatsapp,'Olá! Quero saber do meu pedido na '+L.nome+'.'))}">Falar com a loja sobre um pedido</a>`:''}`:'<div class="empty">Você ainda não fez pedidos nesta loja.</div>'}`}
+function verPeds(){const ps=meusPeds();sheet(`<div style="font-weight:700;font-size:19px;margin-bottom:10px">Meus pedidos</div>${ps.length?`<div class="col" style="gap:10px">${ps.map(p=>{const g=new Map();p.itens.forEach(x=>{const k=x.ref+'|'+x.tam;if(!g.has(k))g.set(k,{x,n:0});g.get(k).n++});
+   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${new Date(p.t).toLocaleDateString('pt-BR')} · ${new Date(p.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b><b class="num">${kaMoney(p.total)}</b></div><div class="note" style="margin:2px 0 6px">${p.itens.length} peça${p.itens.length===1?'':'s'} · ${esc(formaTxt(p.forma))} · nº ${p.itens.map(x=>x.nid).join(', ')}</div>${[...g.values()].map(({x,n})=>`<div class="note" style="font-size:13px">${n}× ${esc(x.ref)} · ${esc(x.nome)}${x.tam?' · '+esc(x.tam):''}</div>`).join('')}</div>`}).join('')}</div>
+   ${L.whatsapp?`<a class="btn wa full" style="margin-top:14px" target="_blank" rel="noopener" href="${esc(kaWa(L.whatsapp,'Olá! Quero saber do meu pedido na '+L.nome+'.'))}">Falar com a loja sobre um pedido</a>`:''}`:'<div class="empty">Você ainda não fez pedidos nesta loja.</div>'}`)}
+function verCarrinho(){if(SAC.length)verSac();else sheet(`<div style="text-align:center;padding:10px 0"><div style="font-weight:700;font-size:19px">Sua sacola está vazia</div><p class="note">Toque em <b>Quero</b> nas peças da live, da loja ou dos vídeos.</p><button class="btn full" onclick="fechar()">Continuar</button></div>`)}
+function telaCheia(){document.documentElement.classList.toggle('lvfull')}
+/* barra de baixo da vitrine: Live · Loja · Vídeos */
+function bnav(){let n=$('bnav');if(!n){n=document.createElement('nav');n.id='bnav';n.setAttribute('aria-label','Menu');document.body.appendChild(n)}
+  const at=$('reels')?'vid':MODO,tem=RL().length;
+  n.innerHTML=`<button class="${at==='live'?'on':''}" onclick="reelsFechar();modo('live')"><span style="position:relative"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg>${L.ao_vivo?'<i class="dot"></i>':''}</span>Live</button>
+  <button class="${at==='loja'?'on':''}" onclick="reelsFechar();modo('loja')"><svg viewBox="0 0 24 24">${KA_ICO.bag}</svg>Loja</button>
+  ${tem?`<button class="${at==='vid'?'on':''}" onclick="reelsFechar();modo('vid')"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3" fill="#6C4CF1" stroke="#fff" stroke-width="1.6"/><path d="M10.2 9.2v5.6l4.6-2.8z" fill="#fff" stroke="none"/></svg>Vídeo Shop</button>`:''}
+  <button onclick="verCarrinho()"><span style="position:relative"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.2"/></svg>${SAC.length?`<i class="dot" style="background:#6C4CF1;width:auto;height:auto;min-width:16px;padding:0 4px;font:700 10px/16px inherit;color:#fff;text-align:center;font-style:normal;margin:-6px 0 0 12px;border-radius:9px">${SAC.length}</i>`:''}</span>Carrinho</button>
+  <button onclick="verConta()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Conta</button>`;
+  if(typeof lvAlto==='function')lvAlto()}
+
+function modoBar(){return `<div class="seg" style="margin-top:12px"><button class="${MODO==='live'?'on':''}" onclick="modo('live')">${L.ao_vivo?'<span style="color:#EA3369">●</span> Ao vivo agora':'Live'}</button><button class="${MODO==='loja'?'on':''}" onclick="modo('loja')">Loja · ${P.length} peça${P.length===1?'':'s'}</button></div>`}
+function lojaHtml(dica){const cats=[...new Set(P.map(p=>(p.categoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));if(CAT&&!cats.includes(CAT))CAT='';
+  const q=nrmB(BUSCA).trim();const L2=P.filter(p=>(!CAT||p.categoria===CAT)&&(!q||nrmB(p.nome+' '+p.ref+' '+(p.descricao||'')+' '+(p.categoria||'')).includes(q)));
+  return `${cats.length?`<div class="seg cats" style="margin-top:10px"><button class="${CAT?'':'on'}" onclick="CAT='';LIM=24;render(false)">Todas</button>${cats.map(c=>`<button class="${CAT===c?'on':''}" onclick="CAT=${esc(JSON.stringify(c))};LIM=24;render(false)">${esc(c)}</button>`).join('')}</div>`:''}
+   <h2>${CAT?esc(CAT):q?'Resultado da busca':'Todos os produtos'} <span class="note" style="font-weight:500">· ${L2.length}</span></h2>
+   ${L2.length?`<div class="grid">${L2.slice(0,LIM).map(p=>{const n=1+((p.fotos||[]).length);return `<button class="it" onclick="abrir(${p.id})"><div style="position:relative">${foto(p)}${n>1?`<span style="position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 6px">${n} fotos</span>`:''}</div><div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num pv">${kaMoney(p.valor)}</div>${selo(p)}</button>`}).join('')}</div>${verMais(L2.length)}`:`<div class="empty">${q?'Nenhuma peça com "'+esc(BUSCA)+'".':'Nenhum produto ainda.'}</div>`}
+   ${MIN>1?`<p class="note" style="text-align:center;margin-top:14px">Pedido mínimo: <b>${MIN} peças</b> · pague no cartão, boleto ou cheque</p>`:''}
+   ${L.whatsapp?`<a class="btn wa full" style="margin-top:18px" target="_blank" rel="noopener" href="${esc(kaWa(L.whatsapp,'Olá! Vim pela loja online da '+L.nome+'.'))}">Falar com a loja no WhatsApp</a>`:''}
+   <p class="note" style="text-align:center;margin-top:16px">Loja feita com KAYSE SHOP</p>`}
+function galeria(p){const im=[p.foto,...(p.fotos||[])].filter(Boolean);if(!im.length)return '';
+  return `<div id="gal" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:20px;scrollbar-width:none">${im.map(u=>`<img src="${esc(u)}" alt="${esc(p.nome)}" style="flex:0 0 100%;width:100%;max-height:52vh;object-fit:contain;border-radius:20px;background:#fff;scroll-snap-align:center">`).join('')}</div>
+  ${im.length>1?`<div id="galD" style="display:flex;justify-content:center;gap:6px;margin-top:8px">${im.map((_,i)=>`<i style="width:7px;height:7px;border-radius:50%;background:${i?'#55555E':'#6C4CF1'}"></i>`).join('')}</div>`:''}`}
+function galeriaLigar(){const g=document.getElementById('gal'),d=document.getElementById('galD');if(!g||!d)return;g.onscroll=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);[...d.children].forEach((x,k)=>x.style.background=k===i?'#6C4CF1':'#55555E')}}
+</script>
+</body>
+</html>
