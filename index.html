@@ -241,7 +241,23 @@ html.lvcam #lvq{background:rgba(255,255,255,.14);border-color:transparent;color:
 @media (min-width:900px){.espg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}}
 @media (max-height:760px){.lvfix .stats{padding:8px 12px;margin-top:8px;border-radius:16px}.lvfix .stats span{font-size:11px}.lvfix .stats b{font-size:15px}.lvfix .stage.live{max-height:max(185px,calc(100vh - 500px))}}
 </style>
-</head>
+<style id="nv-design">
+/* Versão 4: vidro, mola e toque (app da fábrica) */
+:root{--mola:cubic-bezier(.32,.72,0,1);--toque:cubic-bezier(.2,.8,.2,1)}
+.tabs{background:rgba(18,18,22,.6)!important;-webkit-backdrop-filter:blur(18px) saturate(170%)!important;backdrop-filter:blur(18px) saturate(170%)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.lbtn:not(.pk){background:rgba(10,10,12,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.18)!important}
+.lbtn.pk{box-shadow:0 6px 18px rgba(234,51,105,.35)}
+.sheet{animation:nvUp .5s var(--mola)!important;will-change:transform}
+@keyframes nvUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet.nv-drag{transition:none!important}.sheet.nv-volta{transition:transform .45s var(--mola)!important}.sheet.nv-sai{transition:transform .26s cubic-bezier(.4,0,1,1)!important}
+.sheet .grab{cursor:grab;touch-action:none}
+.btn,.lbtn,.tabs button{transition:transform .14s var(--toque),filter .14s var(--toque)}
+.btn.nv-press,.lbtn.nv-press,.tabs button.nv-press{transform:scale(.95);filter:brightness(.9)}
+@media (hover:hover){.btn:active,.lbtn:active,.tabs button:active{transform:scale(.95)}}
+.nv-add{animation:nvAdd .7s var(--mola)}
+@keyframes nvAdd{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(140,133,255,.7)}30%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(140,133,255,.25)}100%{transform:scale(1);box-shadow:0 0 0 18px rgba(140,133,255,0)}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none!important}.nv-add{animation:none}}
+</style></head>
 <body>
 <div id="gate"><div class="gtop"><div class="brand">KAYSE SHOP</div><div class="t">Sua loja ao vivo</div><div class="s">Live · Loja · Vídeo Shop</div></div><div class="gbox"><div class="card" id="gbox"><div class="empty">Carregando…</div></div></div></div>
 
@@ -316,17 +332,33 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='3.28',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);(async()=>{try{if(sessionStorage.getItem('kv_up_'+VER))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER){sessionStorage.setItem('kv_up_'+VER,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
+const VER='4.0',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);(async()=>{try{if(sessionStorage.getItem('kv_up_'+VER))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER){sessionStorage.setItem('kv_up_'+VER,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<button class="sheet-x" aria-label="Fechar" onclick="fechar()">✕</button><div class="grab"></div>'+h;$('sheet').style.transform='';$('sheetBg').classList.add('on')}
-/* puxar para baixo fecha a janela */
-(()=>{let y0=null,dy=0;const sh=$('sheet');
-  sh.addEventListener('touchstart',e=>{y0=sh.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
-  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0)sh.style.transform='translateY('+dy+'px)'},{passive:true});
-  sh.addEventListener('touchend',()=>{if(y0!=null&&dy>90)fechar();sh.style.transform='';y0=null})})();
+/* puxar para baixo fecha a janela (com mola) */
+(()=>{const sh=$('sheet');let y0=0,dy=0,t0=0,on=false,pg=false;
+  const ini=(e,y)=>{if(!$('sheetBg').classList.contains('on'))return;const g=e.target.closest&&e.target.closest('.grab');if(!g&&sh.scrollTop>0)return;on=true;pg=!!g;y0=y;dy=0;t0=Date.now();sh.classList.remove('nv-volta','nv-sai')};
+  const mov=(e,y)=>{if(!on)return;dy=Math.max(0,y-y0);if(dy>4&&(pg||sh.scrollTop<=0)){sh.classList.add('nv-drag');sh.style.transform='translateY('+dy+'px)';if(e.cancelable)e.preventDefault()}};
+  const fim=()=>{if(!on)return;on=false;sh.classList.remove('nv-drag');const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>130||(dy>40&&v>.6)){sh.classList.add('nv-sai');sh.style.transform='translateY(110%)';setTimeout(()=>{sh.classList.remove('nv-sai');sh.style.transform='';fechar()},250)}
+    else{sh.classList.add('nv-volta');sh.style.transform='';setTimeout(()=>sh.classList.remove('nv-volta'),460)}};
+  sh.addEventListener('touchstart',e=>ini(e,e.touches[0].clientY),{passive:true});
+  sh.addEventListener('touchmove',e=>mov(e,e.touches[0].clientY),{passive:false});
+  sh.addEventListener('touchend',fim);sh.addEventListener('touchcancel',fim);
+  sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const r=sh.getBoundingClientRect();if(e.target.closest('.grab')||(sh.scrollTop<=0&&e.clientY-r.top<70&&!e.target.closest('button,input,a,select,textarea'))){ini({target:sh.querySelector('.grab')||sh},e.clientY);sh.setPointerCapture&&sh.setPointerCapture(e.pointerId)}});
+  sh.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mov(e,e.clientY)});
+  sh.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')fim()});
+  /* afundar só em toque parado (rolagem livre) */
+  let pb=null,pt=null,px=0,py=0;const solta=()=>{clearTimeout(pt);if(pb){const b=pb;pb=null;setTimeout(()=>b.classList.remove('nv-press'),90)}};
+  document.addEventListener('touchstart',e=>{solta();const b=e.target.closest&&e.target.closest('.btn,.lbtn,.tabs button');if(!b||e.touches.length>1)return;px=e.touches[0].clientX;py=e.touches[0].clientY;pt=setTimeout(()=>{pb=b;b.classList.add('nv-press')},70)},{passive:true});
+  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(!t)return;if(Math.abs(t.clientX-px)>8||Math.abs(t.clientY-py)>8){clearTimeout(pt);if(pb){pb.classList.remove('nv-press');pb=null}}},{passive:true});
+  document.addEventListener('touchend',solta,{passive:true});document.addEventListener('touchcancel',solta,{passive:true});
+  /* confirmação nos botões da live e dos pedidos */
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const t=(b.textContent||'').trim();
+    if(/^(▶ Mostrar|Recebi o pagamento|Entregue|Pago na live|Filmar)$/.test(t)){b.classList.remove('nv-add');void b.offsetWidth;b.classList.add('nv-add');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}},true)})();
 
 /* ---- importar planilha (Excel/CSV): referência, preço, nome, tamanhos e quantidades ---- */
 const SZ=/^(pp|p|m|g|gg|xg|xgg|eg|egg|g1|g2|g3|g4|u|un|unico|único|tu|\d{1,2})$/i;
