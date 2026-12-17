@@ -221,7 +221,7 @@ html.lvb,html.lvb body{overflow:hidden;height:100%;overscroll-behavior:none}
 <style id="nv-design">
 /* Versão 9: vidro, mola e toque */
 :root{--mola:cubic-bezier(.32,.72,0,1);--toque:cubic-bezier(.2,.8,.2,1)}
-#bnav{background:rgba(22,22,26,.58)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 32px rgba(0,0,0,.35)!important}
+#bnav{background:rgba(22,22,26,.58)!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 32px rgba(0,0,0,.35)!important}
 .pin{background:rgba(30,30,36,.62)!important;-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 28px rgba(0,0,0,.3)!important}
 #sheetBg{transition:background-color .35s ease}
 .sheet{animation:nvUp .52s var(--mola)!important;will-change:transform}
@@ -230,13 +230,13 @@ html.lvb,html.lvb body{overflow:hidden;height:100%;overscroll-behavior:none}
 .sheet.nv-volta{transition:transform .45s var(--mola)!important}
 .sheet.nv-sai{transition:transform .26s cubic-bezier(.4,0,1,1)!important}
 .sheet .grab{cursor:grab;touch-action:none}
-.btn,#bnav button,.seg button,.it,.pin,.pin .btn,#reels .rq,.vgrid button{transition:transform .16s var(--toque),filter .16s var(--toque)}
-.btn:active,#bnav button:active,.seg button:active,.it:active,.pin:active,#reels .rq:active,.vgrid button:active,.btn.nv-press,.it.nv-press{transform:scale(.94);filter:brightness(.88)}
+.btn,#bnav button,.seg button,.it,.pin,.pin .btn,#reels .rq,.vgrid button{transition:transform .14s var(--toque),filter .14s var(--toque)}
+.btn.nv-press,#bnav button.nv-press,.seg button.nv-press,.it.nv-press,.pin.nv-press,#reels .rq.nv-press,.vgrid button.nv-press{transform:scale(.95);filter:brightness(.9)}
+@media (hover:hover){.btn:active,#bnav button:active,.seg button:active,.it:active,.vgrid button:active{transform:scale(.95)}}
 .nv-add{animation:nvAdd .7s var(--mola)}
 @keyframes nvAdd{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(140,133,255,.7)}30%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(140,133,255,.25)}100%{transform:scale(1);box-shadow:0 0 0 18px rgba(140,133,255,0)}}
 #sacbar.nv-pop,.nv-pop{animation:nvPop .6s var(--mola)}
 .num,.pv{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.it img,.vgrid img{transition:transform .35s var(--toque)}
 .nv-pop{animation:nvPop .5s var(--mola)}
 @keyframes nvPop{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1)}}
 .nv-ok{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:200;background:rgba(30,30,36,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;pointer-events:none;transition:transform .45s var(--mola),opacity .25s}
@@ -318,7 +318,7 @@ let D=null,L=null,P=[],sel=null,EU={};
 const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
 const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='9.0',PRENDE=()=>false;(async()=>{try{if(sessionStorage.getItem('kv_up_'+KV))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const KV='([\d.]+)'/);if(m&&m[1]!==KV){sessionStorage.setItem('kv_up_'+KV,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
+const KV='9.1',PRENDE=()=>false;(async()=>{try{if(sessionStorage.getItem('kv_up_'+KV))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const KV='([\d.]+)'/);if(m&&m[1]!==KV){sessionStorage.setItem('kv_up_'+KV,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -744,7 +744,11 @@ function galeriaLigar(){const g=document.getElementById('gal'),d=document.getEle
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var t=(b.textContent||'').trim();
   if(/^Adicionar \d/.test(t)||b.id==='addB'&&!/sacola$/.test(t)){b.classList.remove('nv-add');void b.offsetWidth;b.classList.add('nv-add');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
    [250,700].forEach(function(ms){setTimeout(function(){var c=[].slice.call(document.querySelectorAll('#bnav button')).find(function(x){return /Carrinho/.test(x.textContent)});var sb=document.getElementById('sacbar');[c,sb].forEach(function(el){if(el){el.classList.remove('nv-pop');void el.offsetWidth;el.classList.add('nv-pop')}})},ms)})}},true);
- document.addEventListener('touchstart',function(e){var b=e.target.closest&&e.target.closest('.btn,.it,#bnav button,.seg button,.vgrid button');if(b){b.classList.add('nv-press');var off=function(){b.classList.remove('nv-press');document.removeEventListener('touchend',off);document.removeEventListener('touchcancel',off)};document.addEventListener('touchend',off);document.addEventListener('touchcancel',off)}},{passive:true});
+ /* afundar só em toque parado: se o dedo mexer (rolagem), não afunda */
+ var pb=null,pt=null,px=0,py=0;function solta(){clearTimeout(pt);if(pb){var b=pb;pb=null;setTimeout(function(){b.classList.remove('nv-press')},90)}}
+ document.addEventListener('touchstart',function(e){solta();var b=e.target.closest&&e.target.closest('.btn,.it,#bnav button,.seg button,.vgrid button,.pin,#reels .rq');if(!b||e.touches.length>1)return;px=e.touches[0].clientX;py=e.touches[0].clientY;pt=setTimeout(function(){pb=b;b.classList.add('nv-press')},70)},{passive:true});
+ document.addEventListener('touchmove',function(e){if(!e.touches[0])return;if(Math.abs(e.touches[0].clientX-px)>8||Math.abs(e.touches[0].clientY-py)>8){clearTimeout(pt);if(pb){pb.classList.remove('nv-press');pb=null}}},{passive:true});
+ document.addEventListener('touchend',solta,{passive:true});document.addEventListener('touchcancel',solta,{passive:true});
 })();
 </script></body>
 </html>
