@@ -10,6 +10,7 @@
 <style>*{box-sizing:border-box}
 :root{--bg:#000000;--card:#121214;--card2:#1C1C21;--line:#2C2C33;--txt:#F5F5F7;--mut:#9B9BA6;--g:#8C85FF;--g2:#6F67F0;--gl:#1C1C21;--be:#8C85FF;--ac:#000000;--ok:#1E9E5A;--warn:#B7791F;--red:#EB5A50;--sh:0 8px 28px rgba(0,0,0,.08)}
 .pv{color:var(--g)!important}
+.seg.cats button{color:var(--g)!important}.seg.cats button.on{background:var(--g)!important;color:#fff!important;border-color:var(--g)!important}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit}
@@ -293,7 +294,7 @@ let D=null,L=null,P=[],sel=null,EU={};
 const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
 const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='4.9',PRENDE=()=>false;
+const KV='5.0',PRENDE=()=>false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -688,7 +689,7 @@ function bnav(){let n=$('bnav');if(!n){n=document.createElement('nav');n.id='bna
 function modoBar(){return `<div class="seg" style="margin-top:12px"><button class="${MODO==='live'?'on':''}" onclick="modo('live')">${L.ao_vivo?'<span style="color:#EA3369">●</span> Ao vivo agora':'Live'}</button><button class="${MODO==='loja'?'on':''}" onclick="modo('loja')">Loja · ${P.length} peça${P.length===1?'':'s'}</button></div>`}
 function lojaHtml(dica){const cats=[...new Set(P.map(p=>(p.categoria||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));if(CAT&&!cats.includes(CAT))CAT='';
   const q=nrmB(BUSCA).trim();const L2=P.filter(p=>(!CAT||p.categoria===CAT)&&(!q||nrmB(p.nome+' '+p.ref+' '+(p.descricao||'')+' '+(p.categoria||'')).includes(q)));
-  return `${cats.length?`<div class="seg" style="margin-top:10px"><button class="${CAT?'':'on'}" onclick="CAT='';LIM=24;render(false)">Todas</button>${cats.map(c=>`<button class="${CAT===c?'on':''}" onclick="CAT=${esc(JSON.stringify(c))};LIM=24;render(false)">${esc(c)}</button>`).join('')}</div>`:''}
+  return `${cats.length?`<div class="seg cats" style="margin-top:10px"><button class="${CAT?'':'on'}" onclick="CAT='';LIM=24;render(false)">Todas</button>${cats.map(c=>`<button class="${CAT===c?'on':''}" onclick="CAT=${esc(JSON.stringify(c))};LIM=24;render(false)">${esc(c)}</button>`).join('')}</div>`:''}
    <h2>${CAT?esc(CAT):q?'Resultado da busca':'Todos os produtos'} <span class="note" style="font-weight:500">· ${L2.length}</span></h2>
    ${L2.length?`<div class="grid">${L2.slice(0,LIM).map(p=>{const n=1+((p.fotos||[]).length);return `<button class="it" onclick="abrir(${p.id})"><div style="position:relative">${foto(p)}${n>1?`<span style="position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 6px">${n} fotos</span>`:''}</div><div class="note" style="margin-top:6px">${esc(p.ref)}</div><div class="ell" style="font-weight:600;font-size:14px">${esc(p.nome)}</div><div class="num pv">${kaMoney(p.valor)}</div>${selo(p)}</button>`}).join('')}</div>${verMais(L2.length)}`:`<div class="empty">${q?'Nenhuma peça com "'+esc(BUSCA)+'".':'Nenhum produto ainda.'}</div>`}
    ${MIN>1?`<p class="note" style="text-align:center;margin-top:14px">Pedido mínimo: <b>${MIN} peças</b> · pague no cartão, boleto ou cheque</p>`:''}
