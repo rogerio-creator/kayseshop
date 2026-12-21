@@ -35,6 +35,8 @@ window.fetch=async(u,o={})=>{u=String(u);const m=(o.method||'GET').toUpperCase()
   return new Response(JSON.stringify(r),{status:200,headers:{'Content-Type':'application/json'}})};
 window.WebSocket=function(){this.readyState=0;this.send=this.close=()=>{}};
 window.confirm=()=>true;window.alert=()=>{};
+/* o teste guarda tudo separado: nunca mexe no login do app de verdade */
+const _g=Storage.prototype.getItem,_s=Storage.prototype.setItem,_r=Storage.prototype.removeItem,_P=k=>'teste:'+k;Storage.prototype.getItem=function(k){return _g.call(this,_P(k))};Storage.prototype.setItem=function(k,v){return _s.call(this,_P(k),v)};Storage.prototype.removeItem=function(k){return _r.call(this,_P(k))};
 try{localStorage.setItem('kshop_sess',JSON.stringify({access_token:'teste',refresh_token:'teste',expires_at:4e9}));if(!localStorage.getItem('kshop_vdme_1')){localStorage.setItem('kshop_vdme_1','Vendedora');localStorage.setItem('kshop_vds_1','["Vendedora"]')}}catch(e){}
 })();
 </script>
