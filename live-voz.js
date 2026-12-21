@@ -94,8 +94,11 @@ async function cadastra(o,foto){const p=P.find(x=>String(x.ref).toUpperCase()===
   if(foto)foto.then(async bl=>{if(!bl)return;try{const u=await fotoUp(bl);const q=await kaPatch('shop_produtos?id=eq.'+np.id,{foto:u});Object.assign(np,q[0]);if(tab!=='live')render()}catch(_){}});
   return np}
 let ocupado=false;
-const avisa=(t,q)=>{falta=null;T.value='';barra(true);D.textContent='Ouvi: "'+t.trim()+'". Faltou '+q+'. Toque em Falar peça e fale tudo de uma vez: peça, referência, tamanho e preço.'};
-async function usa(t){if(ocupado)return true;const o=falta?{...falta,...(falta.precisa==='preco'?{preco:entende('preço '+t).preco}:{tam:tamanhos('tamanho '+t).tam})}:lerTudo(t);
+let pend=null;
+const avisa=(t,q)=>{pend={t:t.trim(),at:Date.now()};falta=null;T.value='';barra(true);D.textContent='Ouvi: "'+t.trim()+'". Faltou '+q+'. Toque em Falar peça e fale tudo de uma vez: peça, referência, tamanho e preço.'};
+async function usa(t){if(ocupado)return true;
+  /* se a fala anterior ficou incompleta (ex.: faltou o preço), junta com esta */
+  if(!falta&&pend&&Date.now()-pend.at<30000&&!lerTudo(t).ref)t=pend.t+' '+t;pend=null;const o=falta?{...falta,...(falta.precisa==='preco'?{preco:entende('preço '+t).preco}:{tam:tamanhos('tamanho '+t).tam})}:lerTudo(t);
   if(!o.ref&&o.preco==null){toast(t.trim()?'Não entendi. Fale a referência.':'Não ouvi nada. Tente de novo.');return false}
   /* tudo de uma vez: sem perguntar em partes */
   if(!o.cad){if(!o.ref){avisa(t,'a referência');return true}
@@ -122,9 +125,9 @@ function deepgram(){let rec=null,pedacos=[],ctx=null,vigia=0;return{start:async(
           const j=await r.json().catch(()=>({}));if(!r.ok||j.erro){if(/voz_nao_configurada|not found|404/i.test(j.erro||j.message||String(r.status)))semServidor=true;throw new Error(j.erro||j.message||('erro '+r.status))}fim(j.texto||'')}
         catch(e){fim('');D.textContent='Não consegui entender ('+e.message+'). Tente de novo ou use o microfone do teclado.'}};
       rec.start(250);
-      /* para sozinho quando ela termina de falar: 0,8 s de silêncio depois da fala */
+      /* para sozinho quando ela termina de falar: 2 s de silêncio depois da fala */
       try{const C=window.AudioContext||window.webkitAudioContext;ctx=new C();if(ctx.state==='suspended')ctx.resume();const an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(s).connect(an);const buf=new Float32Array(an.fftSize);let falou=false,quieto=0,t0=Date.now();
-        vigia=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;const rms=Math.sqrt(q/buf.length);if(rms>0.035){falou=true;quieto=0}else if(falou){quieto+=100;if(quieto>=800&&Date.now()-t0>1500&&rec.state!=='inactive')rec.stop()}},100)}catch(e){}
+        vigia=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;const rms=Math.sqrt(q/buf.length);if(rms>0.035){falou=true;quieto=0}else if(falou){quieto+=100;if(quieto>=2000&&Date.now()-t0>2500&&rec.state!=='inactive')rec.stop()}},100)}catch(e){}
     },stop:()=>{if(rec&&rec.state!=='inactive')rec.stop()}}}
 function celular(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null,txt='',erro='',vivo=false,tenta=0,t0=0;
   const novo=()=>{r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;
