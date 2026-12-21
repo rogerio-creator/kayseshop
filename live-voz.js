@@ -109,15 +109,15 @@ T.addEventListener('input',()=>{clearTimeout(at);const o=lido();if(o.ref||o.prec
 T.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(at);usa(T.value)}});
 I.querySelector('button').onclick=()=>{clearTimeout(at);falta=null;barra(false);if(ouv&&dit)dit.stop()};
 /* ---------- voz: Deepgram (se a chave estiver no aparelho) ou a voz do próprio celular ---------- */
-let dit=null;const DGK=()=>{try{return localStorage.getItem('kshop_dg_key')||''}catch(e){return ''}};
+let dit=null,semServidor=false;
 const pinta=()=>{const b=document.querySelector('.fpb');if(b){b.classList.toggle('on',ouv);b.lastChild.textContent=ouv?'Ouvindo...':'Falar peça'}};
 const fim=t=>{ouv=false;pinta();clearTimeout(corta);if(!I.classList.contains('on'))return;if(t!=null)T.value=t;if(!T.value.trim()){D.textContent='Não peguei a voz. Toque em Falar peça de novo, ou use o microfone do teclado.';return}usa(T.value).then(ok=>{if(!ok)barra(false)})};
 function deepgram(){let rec=null,pedacos=[];return{start:async()=>{const a=LV.stream&&LV.stream.getAudioTracks()[0];let s;if(a&&a.readyState==='live')s=new MediaStream([a]);else s=await navigator.mediaDevices.getUserMedia({audio:true});
       const tp=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';rec=new MediaRecorder(s,tp?{mimeType:tp}:{});pedacos=[];
       rec.ondataavailable=e=>{if(e.data&&e.data.size)pedacos.push(e.data)};
       rec.onstop=async()=>{if(!a||s.getAudioTracks()[0]!==a)s.getTracks().forEach(x=>x.stop());const bl=new Blob(pedacos,{type:rec.mimeType||'audio/webm'});D.textContent='Entendendo a fala...';
-        try{const r=await fetch('https://api.deepgram.com/v1/listen?model=nova-2&language=pt-BR&smart_format=false&numerals=true',{method:'POST',headers:{Authorization:'Token '+DGK(),'Content-Type':bl.type},body:bl});
-          const j=await r.json();if(!r.ok)throw new Error(j.err_msg||('erro '+r.status));fim(((j.results||{}).channels||[{}])[0].alternatives[0].transcript||'')}
+        try{await kaRefresh();const r=await fetch(KA_URL+'/functions/v1/voz',{method:'POST',headers:{Authorization:'Bearer '+KA.s.access_token,apikey:KA_KEY,'Content-Type':bl.type},body:bl});
+          const j=await r.json().catch(()=>({}));if(!r.ok||j.erro){if(/voz_nao_configurada|not found|404/i.test(j.erro||j.message||String(r.status)))semServidor=true;throw new Error(j.erro||j.message||('erro '+r.status))}fim(j.texto||'')}
         catch(e){fim('');D.textContent='Não consegui entender ('+e.message+'). Tente de novo ou use o microfone do teclado.'}};
       rec.start();},stop:()=>{if(rec&&rec.state!=='inactive')rec.stop()}}}
 function celular(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null,txt='',erro='',vivo=false,tenta=0,t0=0;
@@ -128,10 +128,10 @@ function celular(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   return{start:async()=>{if(!r)novo();txt='';erro='';tenta=0;t0=Date.now();try{r.start()}catch(x){try{r.abort()}catch(y){}novo();r.start()}},stop:()=>{tenta=9;if(r&&vivo)r.stop()}}}
 window.falarPeca=async()=>{if(ouv){dit&&dit.stop();return}
   clearTimeout(at);some();if(!I.classList.contains('on')){falta=null;T.placeholder='Vestido floral referência 2030 uma P preço 89,90'}T.value='';ac='';barra(true);
-  dit=DGK()&&window.MediaRecorder?deepgram():celular();
+  dit=window.MediaRecorder&&!semServidor?deepgram():celular();
   if(!dit){D.textContent='Toque no microfone do teclado e fale a peça.';T.focus();return}
   D.textContent=falta?(falta.precisa==='preco'?'Pode falar o preço.':'Pode falar os tamanhos.'):'Pode falar: peça, referência, tamanhos e preço.';ouv=true;pinta();
-  try{await dit.start();corta=setTimeout(()=>dit&&dit.stop(),DGK()?7000:9000)}catch(e){ouv=false;pinta();dit=null;D.textContent='O microfone não abriu ('+(e.error||e.message||e)+'). Use o microfone do teclado ou digite.';T.focus()}};
+  try{await dit.start();corta=setTimeout(()=>dit&&dit.stop(),7000)}catch(e){ouv=false;pinta();dit=null;D.textContent='O microfone não abriu ('+(e.error||e.message||e)+'). Use o microfone do teclado ou digite.';T.focus()}};
 /* botão na live, em cima da lista de peças */
 const lay0=lvLayout;lvLayout=function(){lay0.apply(this,arguments);const ov=document.querySelector('.lvov');if(!ov){barra(false);some();return}
   const b=document.createElement('button');b.className='lbtn fpb';b.innerHTML=MIC+'<span></span>';b.onclick=falarPeca;ov.appendChild(b);pinta()};
@@ -153,14 +153,11 @@ function faladasAbrir(){const a=faladas().map(x=>({...x,p:P.find(p=>p.id===x.id)
   sheet('<div style="font-weight:800;font-size:19px;margin-bottom:6px">Faladas na live</div><div class="note" style="margin-bottom:8px">Peças cadastradas pela voz. Toque para conferir ou corrigir.</div>'+(a.length?Object.entries(grupos).map(([g,l])=>'<div class="lbl" style="margin-top:12px">'+esc(g)+' · '+l.length+' peças</div>'+l.map(x=>'<div class="fpfal" data-id="'+x.p.id+'">'+(x.p.foto?'<img alt="" src="'+esc(x.p.foto)+'">':'<span class="ph"></span>')+'<div><b>'+esc(x.p.ref)+' · '+esc(x.p.nome)+'</b><small>'+kaMoney(x.p.valor)+' · '+esc(x.p.tamanhos||'sem tamanho')+' · '+new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small></div><button class="btn ghost" style="min-height:40px">Corrigir</button></div>').join('')).join(''):'<p class="note">Nenhuma peça falada ainda.</p>'));
   document.querySelectorAll('.fpfal').forEach(e=>e.querySelector('button').onclick=()=>{fechar();setTimeout(()=>formProd(+e.dataset.id),250)})}
 window.faladasAbrir=faladasAbrir;
-/* chave do Deepgram: fica só neste aparelho */
-window.vozChave=()=>{sheet('<div style="font-weight:800;font-size:19px;margin-bottom:6px">Voz do Falar peça</div><div class="note" style="margin-bottom:10px">Com a chave do Deepgram, a voz funciona em qualquer celular (menos de 1 centavo por peça). Sem ela, usa a voz do próprio celular. A chave fica guardada só neste aparelho.</div><label class="lbl" for="dgk">Chave do Deepgram</label><input class="inp" id="dgk" autocomplete="off" value="'+esc(DGK())+'"><button class="btn full" id="dgok" style="margin-top:10px">Salvar</button>');
-  $('dgok').onclick=()=>{try{const v=$('dgk').value.trim();if(v)localStorage.setItem('kshop_dg_key',v);else localStorage.removeItem('kshop_dg_key')}catch(e){}fechar();render();toast('Voz salva neste aparelho')}};
 /* em Produtos, logo abaixo de "+ Novo produto": Faladas na live e a voz */
 const ren0=render;render=function(){ren0.apply(this,arguments);if(tab!=='prods')return;const v=$('view');if(!v||v.querySelector('#fprow'))return;const n=faladas().filter(x=>P.some(p=>p.id===x.id)).length;
   const row=document.createElement('div');row.id='fprow';row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin:12px 0';
   const b=document.createElement('button');b.id='fpbt';b.className='btn';b.style.flex='1';b.textContent='Faladas na live ('+n+')';b.onclick=faladasAbrir;
-  const a=document.createElement('button');a.id='fpdg';a.className='btn ghost';a.style.flex='1';a.textContent=DGK()?'Voz: Deepgram ligado':'Voz: configurar';a.onclick=vozChave;row.append(b,a);
+  row.append(b);
   const nv=[...v.querySelectorAll('button')].find(x=>/Novo produto/.test(x.textContent));const alvo=nv&&nv.parentElement!==v?nv.parentElement:nv;if(alvo)alvo.after(row);else v.prepend(row)};
 try{if(typeof ME!=='undefined'&&ME)render()}catch(e){}
 })();
