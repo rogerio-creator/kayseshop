@@ -1226,5 +1226,6 @@ const rOrig=render;render=function(){rOrig.apply(this,arguments);const a=documen
   if(tab==='espelho'){const t=document.querySelector('#tabs button[aria-label="Clientes"]');if(t)t.classList.add('on')}};
 })();
 </script>
+<script>/* KAYSE SHOP LIVE: aberto pelo link live.html, liga o cadastro pela voz (arquivo live-voz.js). No KAYSE SHOP normal não faz nada. */(()=>{let on=/[?&]live=1(&|$)/.test(location.search);try{if(on)sessionStorage.setItem('kshop_live','1');else on=sessionStorage.getItem('kshop_live')==='1'}catch(e){}if(!on)return;document.title='KAYSE SHOP LIVE';const s=document.createElement('script');s.src='live-voz.js?v=1';document.body.appendChild(s)})()</script>
 </body>
 </html>
