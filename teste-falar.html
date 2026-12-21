@@ -1396,12 +1396,18 @@ function liga(d){dit=d;
   d.onState(({state})=>{if(state==='idle'&&ouv){clearTimeout(corta);ouv=false;pinta();if(I.classList.contains('on')){if(!T.value.trim()){D.textContent='Não peguei a voz'+(window.__vozErro?' ('+window.__vozErro+')':'')+'. Toque em Falar peça de novo, ou use o microfone do teclado.';T.focus()}else if(!usa(T.value))barra(false)}}})}
 window.claude?.use?.('dictation').then(d=>{if(d&&!dit)liga(d)}).catch(()=>{});
 /* fora do Claude: voz do próprio celular, com um toque só */
-function usaVoz(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(dit||!SR)return;let r,p=()=>{},f=()=>{},e=()=>{},ult='',erro='';
-  liga({onPartial:x=>p=x,onFinal:x=>f=x,onState:x=>e=x,stop:async()=>r&&r.stop(),
-    start:()=>new Promise((ok,no)=>{r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;ult='';
-      r.onstart=ok;r.onerror=x=>{erro=x.error;if(/not-allowed|service|language/.test(x.error))no(x)};
-      r.onresult=x=>{ult=[...x.results].map(a=>a[0].transcript).join(' ');p({text:ult});if(x.results[x.results.length-1].isFinal&&pronto(lido()))r.stop()};
-      r.onend=()=>{window.__vozErro=erro;e({state:'idle'})};try{r.start()}catch(x){no(x)}})})}
+function usaVoz(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(dit||!SR)return;
+  /* um reconhecedor só, reaproveitado: no iPhone criar um novo a cada toque falha da segunda vez em diante */
+  let r=null,p=()=>{},e=()=>{},ult='',erro='',t0=0,tenta=0,ok0=null,no0=null,vivo=false;
+  const novo=()=>{r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onstart=()=>{vivo=true;if(ok0){ok0();ok0=null;no0=null}};
+    r.onerror=x=>{erro=x.error;if(/not-allowed|language/.test(x.error)&&no0){no0(x);no0=null;ok0=null}};
+    r.onresult=x=>{ult=[...x.results].map(a=>a[0].transcript).join(' ');p({text:ult});if(x.results[x.results.length-1].isFinal&&pronto(lido()))r.stop()};
+    /* se acabou sem ouvir nada, tenta de novo sozinho até 2 vezes */
+    r.onend=()=>{vivo=false;if(!ult.trim()&&tenta<2&&Date.now()-t0<7000&&erro!=='not-allowed'){tenta++;erro='';setTimeout(()=>{try{r.start()}catch(x){window.__vozErro=erro;e({state:'idle'})}},300);return}window.__vozErro=erro;e({state:'idle'})}};
+  liga({onPartial:x=>p=x,onFinal:()=>{},onState:x=>e=x,stop:async()=>{tenta=9;if(r&&vivo)r.stop()},
+    start:()=>new Promise((ok,no)=>{if(!r)novo();ult='';erro='';t0=Date.now();tenta=0;ok0=ok;no0=no;
+      try{r.start()}catch(x){try{r.abort()}catch(y){}novo();try{r.start()}catch(y){no(y)}}})})}
 setTimeout(()=>toast('Tela de teste. Nada aqui mexe no app de verdade.'),900);
 })();
 </script>
