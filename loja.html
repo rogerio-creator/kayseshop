@@ -355,7 +355,7 @@ async function lkAssistir(){try{const [LK,t]=await Promise.all([lkLib(),kaFetch(
   const monta=()=>{if(VW.lk!==room)return;const tr=[];room.remoteParticipants.forEach(p=>p.trackPublications.forEach(pb=>{if(pb.track&&pb.track.mediaStreamTrack)tr.push(pb.track.mediaStreamTrack)}));
     if(tr.length){if(!VW.stream||VW.stream.getTracks().map(x=>x.id).join()!==tr.map(x=>x.id).join())VW.stream=new MediaStream(tr);VW.ok=true}else{VW.stream=null;VW.ok=false}vwVideo()};
   room.on(LK.RoomEvent.TrackSubscribed,monta).on(LK.RoomEvent.TrackUnsubscribed,monta).on(LK.RoomEvent.ParticipantDisconnected,monta)
-   .on(LK.RoomEvent.DataReceived,(d,pp)=>{try{const id=(pp&&pp.identity)||'?',ag=Date.now(),T=window.__chT||(window.__chT={});if((T[id]||0)>ag-1500||(d&&d.length>2000))return;T[id]=ag;const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='chat')chatMostra(m)}catch(e){}})
+   .on(LK.RoomEvent.DataReceived,(d,pp)=>{try{if(pp&&pp.identity==='loja'&&d&&d.length<300){const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='destaque'){if(L&&P.some(x=>String(x.id)===String(m.id))){L.destaque=m.id;render(false)}return}}const id=(pp&&pp.identity)||'?',ag=Date.now(),T=window.__chT||(window.__chT={});if((T[id]||0)>ag-1500||(d&&d.length>2000))return;T[id]=ag;const m=JSON.parse(new TextDecoder().decode(d));if(m&&m.t==='chat')chatMostra(m)}catch(e){}})
    .on(LK.RoomEvent.Disconnected,()=>{if(VW.lk!==room)return;VW.lk=null;vwFechar();vwVideo();setTimeout(()=>{if(VW.quer&&!VW.lk&&!VW.canal)assistir(true)},3000)});
   VW.lk=room;await room.connect(t.url,t.token,{autoSubscribe:true});
   if(!VW.quer){VW.lk=null;room.disconnect();return true}
@@ -387,6 +387,7 @@ function assistirP2P(on=true){if(!on||!window.RTCPeerConnection){if(VW.canal){VW
   if(VW.canal)return;
   VW.canal=kaCanal('live-'+SLUG,(ev,p)=>{
     if(ev==='aovivo'){VW.t0=0;if(!VW.ok)vwOi()}
+     else if(ev==='destaque'){if(L&&p&&P.some(x=>String(x.id)===String(p.id))){L.destaque=p.id;render(false)}}
     else if(ev==='fim'){vwFechar();vwVideo()}
     else if(p.to!==VW.id)return;
     else if(ev==='oferta')vwOferta(p.sdp);
@@ -413,7 +414,7 @@ function render0(video){if(MODO===null)MODO=L.ao_vivo?'live':'loja';if(MODO==='v
   const resto=lojaM?lojaHtml(dica):`${cur?`<div class="pin" onclick="abrir(${cur.id})" style="cursor:pointer">${foto(cur,'thumb')}<div class="sp"><div class="note">${esc(cur.ref)} · ${d?'mostrando agora':'primeira peça da live'}</div><div style="font-weight:600">${esc(cur.nome)}</div><div class="num pv" style="font-size:18px">${kaMoney(cur.valor)}</div>${lista(cur.cores).length||lista(cur.tamanhos).length?`<div class="note" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${[lista(cur.tamanhos).join(' · '),lista(cur.cores).join(', ')].filter(Boolean).map(esc).join(' — ')}</div>`:''}${selo(cur)}</div><button class="btn sm">${tot(cur)===0?'Ver':'Quero'}</button></div>`:''}
     ${cur?'':'<div class="note" style="text-align:center;padding:14px 0">A loja vai mostrar as peças aqui durante a live.</div>'}`;
   assistir(app&&!lojaM);
-  if($('resto')&&!video&&RMODO===MODO){$('resto').innerHTML=resto;lvAlto();return}RMODO=MODO;aplicaMarca();
+  if($('resto')&&!video&&RMODO===MODO){if(window.__rs!==resto){window.__rs=resto;$('resto').innerHTML=resto}lvAlto();return}window.__rs=null;RMODO=MODO;aplicaMarca();
   const logoC=L.marca?`<img src="${esc(L.marca)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain;filter:brightness(0) invert(1)">`:L.logo&&LOGOB?`<img src="${esc(LOGOB)}" alt="${esc(L.nome)}" style="height:34px;max-width:60vw;object-fit:contain">`:`<b style="font-size:17px">${esc(L.nome)}</b>`;
   if(!lojaM){$('view').innerHTML=`<div class="lvhead"><span class="lvks">KAYSE SHOP</span>${logoC}<span class="lvbadge">${L.ao_vivo?'● AO VIVO':''}</span></div>${stage}<div id="resto">${resto}</div>`;lvFixo(true);vwVideo();bnav();return}
   $('view').innerHTML=`<div class="hero" style="padding-bottom:18px"><div class="topbar"><span class="brand">KAYSE SHOP</span><span class="sp"></span>${L.ao_vivo?'<span class="live-badge">● AO VIVO</span>':''}</div>${L.marca?`<img id="logoTop" src="${esc(L.marca)}" alt="${esc(L.nome)}" style="display:block;height:120px;max-width:85%;object-fit:contain;object-position:left;margin:14px 0 14px;filter:brightness(0) invert(1)">`:L.logo?`<img id="logoTop" src="${esc(LOGOB||'')}" alt="${esc(L.nome)}" style="display:block;max-height:120px;max-width:85%;margin:14px 0 14px;${LOGOB?'':'visibility:hidden;height:120px'}">`:`<div class="big" style="font-size:28px;margin-top:16px">${esc(L.nome)}</div>`}<div class="sub">${lojaM?'Escolha as peças, monte sua sacola e finalize o pedido':L.ao_vivo?'Ao vivo agora: toque em Quero na peça que gostar':(MIN>1?'Compra no atacado direto pelo app · mínimo '+MIN+' peças':'Peça condicional ou compre direto pelo app')}</div></div>${lojaM?`<input class="inp" id="busca" type="search" placeholder="Buscar por nome ou referência" value="${esc(BUSCA)}" oninput="BUSCA=this.value;LIM=24;render(false)" style="margin-top:12px">`:stage}<div id="resto">${resto}</div>`;lvFixo(!lojaM);if(!lojaM)vwVideo();bnav()}
