@@ -1408,6 +1408,15 @@ function usaVoz(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
   liga({onPartial:x=>p=x,onFinal:()=>{},onState:x=>e=x,stop:async()=>{tenta=9;if(r&&vivo)r.stop()},
     start:()=>new Promise((ok,no)=>{if(!r)novo();ult='';erro='';t0=Date.now();tenta=0;ok0=ok;no0=no;
       try{r.start()}catch(x){try{r.abort()}catch(y){}novo();try{r.start()}catch(y){no(y)}}})})}
+/* controle Bluetooth (passador de slides): com a live no ar, o botão da frente = Falar peça, o de trás = mostra a próxima peça */
+let kp=-1,kt=0;
+addEventListener('keydown',ev=>{if(!document.querySelector('.fpb')||ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  const k=ev.key,el=document.activeElement,digit=el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el&&el.isContentEditable;
+  const fr=/^(PageDown|MediaPlayPause|AudioVolumeUp)$/.test(k)||!digit&&/^(ArrowRight|ArrowDown|Enter| |\.|b|B)$/.test(k);
+  const tr=/^(PageUp|AudioVolumeDown)$/.test(k)||!digit&&/^(ArrowLeft|ArrowUp)$/.test(k);
+  if(!fr&&!tr)return;ev.preventDefault();if(Date.now()-kt<400)return;kt=Date.now();
+  if(fr){falarPeca();return}
+  const l=P.filter(p=>p.ativo);if(!l.length)return;kp=(kp+1)%l.length;lvMostra(l[kp].id)},true);
 setTimeout(()=>toast('Tela de teste. Nada aqui mexe no app de verdade.'),900);
 })();
 </script>
