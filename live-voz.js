@@ -112,14 +112,14 @@ I.querySelector('button').onclick=()=>{clearTimeout(at);falta=null;barra(false);
 let dit=null,semServidor=false;
 const pinta=()=>{const b=document.querySelector('.fpb');if(b){b.classList.toggle('on',ouv);b.lastChild.textContent=ouv?'Ouvindo...':'Falar peça'}};
 const fim=t=>{ouv=false;pinta();clearTimeout(corta);if(!I.classList.contains('on'))return;if(t!=null)T.value=t;if(!T.value.trim()){D.textContent='Não peguei a voz. Toque em Falar peça de novo, ou use o microfone do teclado.';return}usa(T.value).then(ok=>{if(!ok)barra(false)})};
-function deepgram(){let rec=null,pedacos=[];return{start:async()=>{const a=LV.stream&&LV.stream.getAudioTracks()[0];let s;if(a&&a.readyState==='live')s=new MediaStream([a]);else s=await navigator.mediaDevices.getUserMedia({audio:true});
+function deepgram(){let rec=null,pedacos=[];return{start:async()=>{const a=LV.stream&&LV.stream.getAudioTracks()[0];let s,cl=null;if(a&&a.readyState==='live'){cl=a.clone();cl.enabled=true;s=new MediaStream([cl])}else s=await navigator.mediaDevices.getUserMedia({audio:true});
       const tp=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';rec=new MediaRecorder(s,tp?{mimeType:tp}:{});pedacos=[];
       rec.ondataavailable=e=>{if(e.data&&e.data.size)pedacos.push(e.data)};
-      rec.onstop=async()=>{if(!a||s.getAudioTracks()[0]!==a)s.getTracks().forEach(x=>x.stop());const bl=new Blob(pedacos,{type:rec.mimeType||'audio/webm'});D.textContent='Entendendo a fala...';
+      rec.onstop=async()=>{s.getTracks().forEach(x=>x.stop());const bl=new Blob(pedacos,{type:rec.mimeType||'audio/webm'});D.textContent='Entendendo a fala...';
         try{await kaRefresh();const r=await fetch(KA_URL+'/functions/v1/voz',{method:'POST',headers:{Authorization:'Bearer '+KA.s.access_token,apikey:KA_KEY,'Content-Type':bl.type},body:bl});
           const j=await r.json().catch(()=>({}));if(!r.ok||j.erro){if(/voz_nao_configurada|not found|404/i.test(j.erro||j.message||String(r.status)))semServidor=true;throw new Error(j.erro||j.message||('erro '+r.status))}fim(j.texto||'')}
         catch(e){fim('');D.textContent='Não consegui entender ('+e.message+'). Tente de novo ou use o microfone do teclado.'}};
-      rec.start();},stop:()=>{if(rec&&rec.state!=='inactive')rec.stop()}}}
+      rec.start(250);},stop:()=>{if(rec&&rec.state!=='inactive')rec.stop()}}}
 function celular(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null,txt='',erro='',vivo=false,tenta=0,t0=0;
   const novo=()=>{r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;
     r.onstart=()=>{vivo=true};r.onerror=x=>{erro=x.error};
