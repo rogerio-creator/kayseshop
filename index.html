@@ -333,7 +333,7 @@ function kaCanal(nome,onMsg){let ws,ref=1,hb,fechado=false,joinRef='';const topi
     ws.onclose=()=>{c.ok=false;clearInterval(hb);if(!fechado)setTimeout(abrir,2000)};ws.onerror=()=>{}};
   abrir();return c}
 
-const VER='4.0',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);(async()=>{try{if(sessionStorage.getItem('kv_up_'+VER))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER){sessionStorage.setItem('kv_up_'+VER,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
+const VER='4.1',KV=VER,PRENDE=()=>!!(typeof LV!=='undefined'&&LV.stream);(async()=>{try{if(sessionStorage.getItem('kv_up_'+VER))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER){sessionStorage.setItem('kv_up_'+VER,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!/[?&]app=1/.test(location.search)){try{location.href='x-safari-'+KA_BASE}catch(e){}}
 const $=id=>document.getElementById(id), esc=kaEsc;
 let PAG=null,pagSt={},ME=null,CFG=null,ADMIN=false,P=[],PED=[],CLI=[],tab='live',pedFiltro='novos',vistos=new Set(),primeiraCarga=true,sent=new Set();
@@ -843,7 +843,7 @@ function vgVer(id){const p=P.find(x=>x.id===id);if(!p)return;const link=vgLink(p
   $('vgTira').onclick=async e=>{const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para tirar';return}try{const r=await kaPatch('shop_produtos?id=eq.'+p.id,{video:null});Object.assign(p,r[0]);fechar();render();toast('Vídeo tirado do Vídeo Shop')}catch(er){$('vgE').textContent=er.message}}}
 function lvAdd(id){const a=LVL();LVS(a.includes(id)?a.filter(x=>x!==id):[...a,id]);lvAtualiza()}
 function lvTira(id){LVS(LVL().filter(x=>x!==id));lvAtualiza()}
-async function lvMostra(id){const a=LVL();if(!a.includes(id))LVS([...a,id]);if(ME.destaque==id)return;try{await salvarLoja({destaque:String(id)});lvAtualiza();toast('No ar: os clientes já veem a peça com preço e tamanhos')}catch(e){toast(e.message)}}
+async function lvMostra(id){const a=LVL();if(!a.includes(id))LVS([...a,id]);if(ME.destaque==id)return;try{await salvarLoja({destaque:String(id)});lvAtualiza();toast('Peça no ar')}catch(e){toast(e.message)}}
 async function destacar(id){try{await salvarLoja({destaque:ME.destaque==id?'':String(id)});render()}catch(e){toast(e.message)}}
 async function salvarCfg(){const t=document.querySelector('#lTipo button.on');
   try{await salvarLoja({nome:$('lNome').value.trim(),slug:$('lSlug').value.trim()||$('lNome').value.trim(),whatsapp:$('lWa').value.trim(),tipo:t?t.dataset.v:ME.tipo,
