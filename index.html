@@ -1226,6 +1226,11 @@ const rOrig=render;render=function(){rOrig.apply(this,arguments);const a=documen
   if(tab==='espelho'){const t=document.querySelector('#tabs button[aria-label="Clientes"]');if(t)t.classList.add('on')}};
 })();
 </script>
-<script>/* KAYSE SHOP LIVE: aberto pelo link live.html, liga o cadastro pela voz (arquivo live-voz.js). No KAYSE SHOP normal não faz nada. */(()=>{let on=/[?&]live=1(&|$)/.test(location.search);try{if(on)sessionStorage.setItem('kshop_live','1');else on=sessionStorage.getItem('kshop_live')==='1'}catch(e){}if(!on)return;document.title='KAYSE SHOP LIVE';const s=document.createElement('script');s.src='live-voz.js?v=1';document.body.appendChild(s)})()</script>
+<script>/* Controle da live: o botão do controle Bluetooth (ou os botões na tela) passa para a próxima peça de "Peças da live". A peça entra No ar, o letreiro voa no app da cliente e ela fica à venda. */(()=>{const st=document.createElement('style');st.textContent='.lvctl{position:absolute;right:10px;bottom:100%;margin-bottom:8px;display:flex;gap:8px;z-index:5}.lvctl .btn{min-height:46px;padding:0 16px;border-radius:23px;font-size:14px}';document.head.appendChild(st);
+const fila=()=>LVL().filter(id=>P.some(p=>p.id===id));let ocup=false;
+async function passa(d){if(ocup||typeof tab==='undefined'||tab!=='live'||!ME)return;const a=fila();if(!a.length){toast('Monte a lista em Peças da live primeiro');return}let i=a.indexOf(Number(ME.destaque));i=i<0?(d>0?0:a.length-1):i+d;if(i>=a.length){toast('Era a última peça da lista');return}if(i<0){toast('Já está na primeira peça');return}ocup=true;try{await lvMostra(a[i])}finally{ocup=false}}
+window.lvPassa=passa;
+addEventListener('keydown',e=>{if(typeof tab==='undefined'||tab!=='live')return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;const k=e.key;if(['PageDown','ArrowRight','ArrowDown','Enter',' ','.','b'].includes(k)){e.preventDefault();passa(1)}else if(['PageUp','ArrowLeft','ArrowUp'].includes(k)){e.preventDefault();passa(-1)}});
+const l0=lvLayout;lvLayout=function(){l0.apply(this,arguments);const ov=document.querySelector('.lvov');if(!ov||ov.querySelector('.lvctl'))return;const c=document.createElement('div');c.className='lvctl';c.innerHTML='<button class="btn sec" onclick="lvPassa(-1)">◀ Anterior</button><button class="btn" onclick="lvPassa(1)">Próxima peça ▶</button>';ov.appendChild(c)}})()</script>
 </body>
 </html>
