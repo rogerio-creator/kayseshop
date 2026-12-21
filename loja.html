@@ -750,5 +750,22 @@ function galeriaLigar(){const g=document.getElementById('gal'),d=document.getEle
  document.addEventListener('touchmove',function(e){if(!e.touches[0])return;if(Math.abs(e.touches[0].clientX-px)>8||Math.abs(e.touches[0].clientY-py)>8){clearTimeout(pt);if(pb){pb.classList.remove('nv-press');pb=null}}},{passive:true});
  document.addEventListener('touchend',solta,{passive:true});document.addEventListener('touchcancel',solta,{passive:true});
 })();
-</script></body>
+</script><style>/* letreiro da peça em destaque: aparece no meio do vídeo quando a loja mostra uma peça na live */
+#kpl{position:fixed;left:50%;top:40%;width:min(84vw,400px);transform:translate(-50%,-50%);z-index:60;text-align:center;color:#fff;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#kpl.on{opacity:1;visibility:visible}
+#kpl b{display:block;font-size:24px;line-height:1.15;font-weight:800}#kpl span{display:block;font-size:17px;font-weight:600;margin-top:5px;white-space:nowrap}
+#kpl strong{display:block;font-size:50px;font-weight:900;letter-spacing:-1px;line-height:1.1;margin-top:5px;color:#A59EFF;white-space:nowrap}
+#kpl b,#kpl span{text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8)}#kpl strong{text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.75),0 0 26px rgba(140,133,255,.8)}
+#kpl :empty{display:none}#kpl i{display:inline-block;font-style:normal;white-space:pre}
+#kpl.on i{animation:kpvoa .7s calc(var(--n)*38ms) cubic-bezier(.2,.9,.25,1.15) both}#kpl.sai i{animation:kpvai .4s calc(var(--n)*14ms) ease-in both}
+@keyframes kpvoa{0%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(2.4);opacity:0;filter:blur(5px)}45%{opacity:1}100%{transform:none;opacity:1;filter:none}}
+@keyframes kpvai{to{transform:translate(calc(var(--x)*.5),-130px) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){#kpl.on i,#kpl.sai i{animation:none}}</style>
+<script>(()=>{const E=document.createElement('div');E.id='kpl';E.setAttribute('role','status');E.innerHTML='<b></b><span></span><strong></strong>';document.body.appendChild(E);
+let ult,t1,t2,n=0;const voa=(e,t)=>{e.textContent='';e.setAttribute('aria-label',t);for(const c of t){const i=document.createElement('i'),g=Math.random()*6.28,d=170+Math.random()*130;i.textContent=c;i.style.cssText=`--n:${n++};--x:${Math.round(Math.cos(g)*d)}px;--y:${Math.round(Math.sin(g)*d)}px;--r:${Math.round(Math.random()*240-120)}deg`;e.append(i)}};
+function mostra(p){const s=document.querySelector('.stage');if(!s)return;const r=s.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-60)return;E.style.top=(r.top+r.height*.45)+'px';
+  const [b,sp,st]=E.children;b.textContent=p.nome||'';n=0;voa(sp,p.ref?'Ref. '+p.ref:'');voa(st,kaMoney(p.valor));clearTimeout(t1);clearTimeout(t2);E.classList.remove('on','sai');void E.offsetWidth;E.classList.add('on');
+  t1=setTimeout(()=>{E.classList.add('sai');t2=setTimeout(()=>E.classList.remove('on','sai'),480)},5600)}
+setInterval(()=>{try{if(typeof L==='undefined'||!L)return;const d=L.ao_vivo?L.destaque:null;if(ult===undefined){ult=d;return}if(d&&d!=ult&&MODO==='live'&&!document.hidden){const p=P.find(x=>x.id==d);if(p)mostra(p)}ult=d}catch(e){}},400)})()</script>
+</body>
 </html>
