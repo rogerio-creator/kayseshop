@@ -1393,15 +1393,15 @@ L.onclick=()=>{some();const o=ult;sheet(`<div style="font-weight:700;font-size:1
 function liga(d){dit=d;
   d.onPartial(({text})=>{T.value=(ac+' '+text).trim();lido()});
   d.onFinal(({text})=>{ac=(ac+' '+text).trim();T.value=ac;if(pronto(lido()))d.stop().catch(()=>{})});
-  d.onState(({state})=>{if(state==='idle'&&ouv){clearTimeout(corta);ouv=false;pinta();if(I.classList.contains('on')&&!usa(T.value))barra(false)}})}
+  d.onState(({state})=>{if(state==='idle'&&ouv){clearTimeout(corta);ouv=false;pinta();if(I.classList.contains('on')){if(!T.value.trim()){D.textContent='Não peguei a voz'+(window.__vozErro?' ('+window.__vozErro+')':'')+'. Toque em Falar peça de novo, ou use o microfone do teclado.';T.focus()}else if(!usa(T.value))barra(false)}}})}
 window.claude?.use?.('dictation').then(d=>{if(d&&!dit)liga(d)}).catch(()=>{});
 /* fora do Claude: voz do próprio celular, com um toque só */
-function usaVoz(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(dit||!SR)return;let r,p=()=>{},f=()=>{},e=()=>{},ult='';
+function usaVoz(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(dit||!SR)return;let r,p=()=>{},f=()=>{},e=()=>{},ult='',erro='';
   liga({onPartial:x=>p=x,onFinal:x=>f=x,onState:x=>e=x,stop:async()=>r&&r.stop(),
-    start:()=>new Promise((ok,no)=>{r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=true;ult='';
-      r.onstart=ok;r.onerror=x=>{if(/not-allowed|service|language/.test(x.error))no(x)};
+    start:()=>new Promise((ok,no)=>{r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;ult='';
+      r.onstart=ok;r.onerror=x=>{erro=x.error;if(/not-allowed|service|language/.test(x.error))no(x)};
       r.onresult=x=>{ult=[...x.results].map(a=>a[0].transcript).join(' ');p({text:ult});if(x.results[x.results.length-1].isFinal&&pronto(lido()))r.stop()};
-      r.onend=()=>e({state:'idle'});try{r.start()}catch(x){no(x)}})})}
+      r.onend=()=>{window.__vozErro=erro;e({state:'idle'})};try{r.start()}catch(x){no(x)}})})}
 setTimeout(()=>toast('Tela de teste. Nada aqui mexe no app de verdade.'),900);
 })();
 </script>
