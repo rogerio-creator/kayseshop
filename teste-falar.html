@@ -325,6 +325,11 @@ html.lvcam .sheet-bg{z-index:80}html.lvcam .toast{z-index:85}
 @keyframes fpvoa{0%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(2.4);opacity:0;filter:blur(5px)}45%{opacity:1}100%{transform:none;opacity:1;filter:none}}
 @keyframes fpvai{to{transform:translate(calc(var(--x)*.5),-130px) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){#fpl.on i,#fpl.sai i,#fpl.on em::after{animation:none}}
+/* letreiro sem caixa: só as letras soltas sobre o vídeo */
+#fpl{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#fpl em{display:none!important}
+#fpl b,#fpl span{text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8)}
+#fpl strong{text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.75),0 0 26px rgba(140,133,255,.8)}
 </style></head>
 <body>
 <div id="gate"><div class="gtop"><div class="brand">KAYSE SHOP</div><div class="t">Sua loja ao vivo</div><div class="s">Live · Loja · Vídeo Shop</div></div><div class="gbox"><div class="card" id="gbox"><div class="empty">Carregando…</div></div></div></div>
