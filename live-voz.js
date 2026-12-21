@@ -94,11 +94,13 @@ async function cadastra(o,foto){const p=P.find(x=>String(x.ref).toUpperCase()===
   if(foto)foto.then(async bl=>{if(!bl)return;try{const u=await fotoUp(bl);const q=await kaPatch('shop_produtos?id=eq.'+np.id,{foto:u});Object.assign(np,q[0]);if(tab!=='live')render()}catch(_){}});
   return np}
 let ocupado=false;
+const avisa=(t,q)=>{falta=null;T.value='';barra(true);D.textContent='Ouvi: "'+t.trim()+'". Faltou '+q+'. Toque em Falar peça e fale tudo de uma vez: peça, referência, tamanho e preço.'};
 async function usa(t){if(ocupado)return true;const o=falta?{...falta,...(falta.precisa==='preco'?{preco:entende('preço '+t).preco}:{tam:tamanhos('tamanho '+t).tam})}:lerTudo(t);
   if(!o.ref&&o.preco==null){toast(t.trim()?'Não entendi. Fale a referência.':'Não ouvi nada. Tente de novo.');return false}
-  if(!o.cad){if(!o.ref){toast('Faltou a referência. Fale de novo.');return false}
-    if(o.preco==null){pede(o,'preco');return true}
-    if(!Object.keys(o.tam||{}).length){pede(o,'tam');return true}}
+  /* tudo de uma vez: sem perguntar em partes */
+  if(!o.cad){if(!o.ref){avisa(t,'a referência');return true}
+    if(o.preco==null){avisa(t,'o preço');return true}
+    if(!Object.keys(o.tam||{}).length){falta=null;barra(false);letreiro(o);return true}}
   falta=null;barra(false);const foto=o.cad&&!Object.keys(o.tam||{}).length?null:quadro();
   if(o.cad){const p=P.find(x=>String(x.ref).toUpperCase()===o.ref);if(p){o.nome=p.nome;o.preco=+p.valor}}
   letreiro(o);ocupado=true;
@@ -131,7 +133,7 @@ window.falarPeca=async()=>{if(ouv){dit&&dit.stop();return}
   dit=window.MediaRecorder&&!semServidor?deepgram():celular();
   if(!dit){D.textContent='Toque no microfone do teclado e fale a peça.';T.focus();return}
   D.textContent=falta?(falta.precisa==='preco'?'Pode falar o preço.':'Pode falar os tamanhos.'):'Pode falar: peça, referência, tamanhos e preço.';ouv=true;pinta();
-  try{await dit.start();corta=setTimeout(()=>dit&&dit.stop(),7000)}catch(e){ouv=false;pinta();dit=null;D.textContent='O microfone não abriu ('+(e.error||e.message||e)+'). Use o microfone do teclado ou digite.';T.focus()}};
+  try{await dit.start();corta=setTimeout(()=>dit&&dit.stop(),10000)}catch(e){ouv=false;pinta();dit=null;D.textContent='O microfone não abriu ('+(e.error||e.message||e)+'). Use o microfone do teclado ou digite.';T.focus()}};
 /* botão na live, em cima da lista de peças */
 const lay0=lvLayout;lvLayout=function(){lay0.apply(this,arguments);const ov=document.querySelector('.lvov');if(!ov){barra(false);some();return}
   const b=document.createElement('button');b.className='lbtn fpb';b.innerHTML=MIC+'<span></span>';b.onclick=falarPeca;ov.appendChild(b);pinta()};
