@@ -318,7 +318,7 @@ let D=null,L=null,P=[],sel=null,EU={};
 const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
 const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='9.4',PRENDE=()=>false;(async()=>{try{if(sessionStorage.getItem('kv_up_'+KV))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const KV='([\d.]+)'/);if(m&&m[1]!==KV){sessionStorage.setItem('kv_up_'+KV,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
+const KV='9.5',PRENDE=()=>false;(async()=>{try{if(sessionStorage.getItem('kv_up_'+KV))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const KV='([\d.]+)'/);if(m&&m[1]!==KV){sessionStorage.setItem('kv_up_'+KV,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -652,19 +652,16 @@ function reels(i){const r=RL();if(!r.length)return;reelsFechar();const el=docume
     ${lista(p.tamanhos).length?`<div class="rch">${lista(p.tamanhos).map(t=>{const q=qtd(p,t);return `<span${q===0?' style="opacity:.4;text-decoration:line-through"':''}>${esc(t)}</span>`}).join('')}</div>`:''}</div>
    <button class="btn rq" onclick="abrir(${p.id},1)">${tot(p)===0?'Ver':'Quero'}</button></section>`).join('')}</div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';const vids=[...el.querySelectorAll('video')];
-  const carrega=RS.carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')&&!v._vc){v._vc=1;
-      /* 9.4: se o cache demorar ou falhar (iPhone), toca direto da internet */
-      const usa=u=>{v._vc=0;if(!document.body.contains(v)||v.getAttribute('src')){if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.preload='auto';
-        if(u.startsWith('blob:')){clearTimeout(v._wd);v._wd=setTimeout(()=>{if(document.body.contains(v)&&v.readyState<2&&v.getAttribute('src')===u)vcRede(v,j)},4000)}
-        if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}};
-      v.onerror=()=>{if((v.getAttribute('src')||'').startsWith('blob:'))vcRede(v,j)};
-      const t=setTimeout(()=>usa(v.dataset.src),2500);vcUrl(v.dataset.src).then(u=>{clearTimeout(t);usa(u)})}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();vcSolta(v);v.removeAttribute('src');v.load()}};
+  /* 9.5: toca direto da internet na hora (sem esperar baixar o vídeo inteiro) e insiste até começar */
+  const toca=j=>{const v=vids[j];if(!v||j!==RS.k||!v.getAttribute('src'))return;v.muted=!RS.som;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})};
+  const carrega=RS.carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')){v.src=v.dataset.src;v.preload='auto';try{v.load()}catch(e){}}toca(j)}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();v.removeAttribute('src');v.load()}};
+  vids.forEach((v,j)=>{v.oncanplay=v.onloadeddata=()=>{if(j===RS.k&&v.paused&&!$('sheetBg').classList.contains('on'))toca(j)}});
   vids.forEach((v,j)=>{v.onended=()=>{if($('sheetBg').classList.contains('on')){v.currentTime=0;v.play().catch(()=>{});return}const n=el.querySelector(`.rs[data-k="${j+1}"]`);if(n)n.scrollIntoView({behavior:'smooth'});else{v.currentTime=0;v.play().catch(()=>{})}};v.onclick=reelsSom});
   RS.io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=+e.target.dataset.k;RS.k=k;$('rN').textContent=(k+1)+'/'+r.length;
-    vids.forEach((v,j)=>{if(j===k){if(ECO&&!v._ok)return;carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,false)}});
+    vids.forEach((v,j)=>{if(j===k){if(ECO&&!v._ok)return;carrega(j,true)}else{v.pause();carrega(j,false)}});
     /* v3.8: só baixa o próximo vídeo depois de 3 s assistindo o atual (não paga vídeo que ninguém vê) */
-    clearTimeout(RS.pt);if(!ECO)RS.pt=setTimeout(()=>{if(RS.k===k&&document.getElementById('reels'))carrega(k+1,true)},3000)}),{root:$('rList'),threshold:.6});
-  el.querySelectorAll('.rs').forEach(x=>RS.io.observe(x));RS.k=i;const s0=el.querySelector(`.rs[data-k="${i}"]`);if(s0)s0.scrollIntoView();sacBar();bnav();
+    clearTimeout(RS.pt);if(!ECO)RS.pt=setTimeout(()=>{if(RS.k===k&&document.getElementById('reels'))carrega(k+1,true)},1500)}),{root:$('rList'),threshold:.6});
+  el.querySelectorAll('.rs').forEach(x=>RS.io.observe(x));RS.k=i;const s0=el.querySelector(`.rs[data-k="${i}"]`);if(s0)s0.scrollIntoView();if(!ECO){carrega(i,true);setTimeout(()=>{if(RS.k===i)toca(i)},400)}sacBar();bnav();
   try{history.pushState({reels:1},'')}catch(e){}}
 function reelsFechar(){clearTimeout(RS.pt);const el=$('reels');if(!el)return;el.querySelectorAll('video').forEach(v=>{v.pause();vcSolta(v)});if(RS.io)RS.io.disconnect();el.remove();document.body.style.overflow='';bnav()}
 window.addEventListener('popstate',()=>{if($('reels')){fechar();reelsFechar()}});
