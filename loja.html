@@ -318,7 +318,7 @@ let D=null,L=null,P=[],sel=null,EU={};
 const VDK='kshop_vd_'+SLUG;let VD='';try{const q=(new URLSearchParams(location.search).get('vd')||'').trim().slice(0,40);VD=localStorage.getItem(VDK)||'';if(q&&!VD){VD=q;localStorage.setItem(VDK,VD)}}catch(e){}
 const vdTag=e=>VD?[e,'Vend: '+VD].filter(Boolean).join(' · '):(e||'');
 try{EU=JSON.parse(localStorage.getItem('kshop_eu')||'{}')}catch(e){}
-const KV='9.3',PRENDE=()=>false;(async()=>{try{if(sessionStorage.getItem('kv_up_'+KV))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const KV='([\d.]+)'/);if(m&&m[1]!==KV){sessionStorage.setItem('kv_up_'+KV,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
+const KV='9.4',PRENDE=()=>false;(async()=>{try{if(sessionStorage.getItem('kv_up_'+KV))return;const t=await (await fetch(location.pathname+'?kv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const KV='([\d.]+)'/);if(m&&m[1]!==KV){sessionStorage.setItem('kv_up_'+KV,'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}catch(e){}})();
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
 function sheet(h){document.documentElement.classList.add('noscroll');$('sheet').innerHTML='<div class="sxw"><button aria-label="Fechar" onclick="fechar()" style="position:absolute;top:10px;right:-2px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:40px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕</button></div><div class="grab"></div>'+h+'<div class="sfecha"><button onclick="fechar()">✕ Fechar</button></div>';$('sheetBg').classList.remove('mini');$('sheetBg').classList.add('on')}
 function fechar(){document.documentElement.classList.remove('noscroll');$('sheetBg').classList.remove('on','mini');const rl=$('rList');if(rl)rl.style.overflowY='';const v=document.querySelector('#sheet video');if(v)v.pause()}
@@ -621,10 +621,11 @@ async function vcUrl(url){if(!url||!/^https?:/i.test(url))return url;if(VC.pend.
   const p=(async()=>{const rec=await Promise.race([vcGet(url),new Promise(r=>setTimeout(()=>r(null),1500))]);let b=rec&&rec.b;
     if(b){vcPut(url,Object.assign(rec,{t:Date.now()}))}
     else{try{const r=await fetch(url);if(!r.ok)return url;b=await r.blob();vcPut(url,{b,t:Date.now(),n:b.size}).then(vcPrune)}catch(e){return url}}
-    try{return URL.createObjectURL(b)}catch(e){return url}})();
+    try{if(!b||!b.size)return url;const ty=/\.mov(\?|$)/i.test(url)?'video/quicktime':/\.webm(\?|$)/i.test(url)?'video/webm':'video/mp4';if(!b.type||!/^video\//.test(b.type))b=new Blob([b],{type:ty});return URL.createObjectURL(b)}catch(e){return url}})();
   VC.pend.set(url,p);try{return await p}finally{VC.pend.delete(url)}}
 const ECO=(()=>{try{const c=navigator.connection;return !!c&&(!!c.saveData||c.type==='cellular'||/(^|-)(2g|3g)$/.test(c.effectiveType||''))}catch(e){return false}})();
 function reelsTap(b){const s=b.closest('.rs');if(!s)return;const v=s.querySelector('video');v._ok=1;b.remove();if(RS.carrega)RS.carrega(+s.dataset.k,true)}
+function vcRede(v,j){clearTimeout(v._wd);vcSolta(v);v.src=v.dataset.src;v.preload='auto';try{vcDb().then(d=>d.transaction('v','readwrite').objectStore('v').delete(v.dataset.src)).catch(()=>{})}catch(e){}if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}}
 const vcSolta=v=>{const u=v&&v.getAttribute('src');if(u&&u.startsWith('blob:'))try{URL.revokeObjectURL(u)}catch(e){}};
 function verVid(id){const v=VIDS.find(x=>x.id===id);if(!v)return;const ps=vPecas(v);
   sheet(`<video id="vv" playsinline controls preload="auto" style="width:100%;max-height:58vh;background:#000;border-radius:20px;display:block"></video>
@@ -651,7 +652,13 @@ function reels(i){const r=RL();if(!r.length)return;reelsFechar();const el=docume
     ${lista(p.tamanhos).length?`<div class="rch">${lista(p.tamanhos).map(t=>{const q=qtd(p,t);return `<span${q===0?' style="opacity:.4;text-decoration:line-through"':''}>${esc(t)}</span>`}).join('')}</div>`:''}</div>
    <button class="btn rq" onclick="abrir(${p.id},1)">${tot(p)===0?'Ver':'Quero'}</button></section>`).join('')}</div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';const vids=[...el.querySelectorAll('video')];
-  const carrega=RS.carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')&&!v._vc){v._vc=1;vcUrl(v.dataset.src).then(u=>{v._vc=0;if(!document.body.contains(v)){if(u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.preload='auto';if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}})}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();vcSolta(v);v.removeAttribute('src');v.load()}};
+  const carrega=RS.carrega=(j,on)=>{const v=vids[j];if(!v)return;if(on){if(!v.getAttribute('src')&&!v._vc){v._vc=1;
+      /* 9.4: se o cache demorar ou falhar (iPhone), toca direto da internet */
+      const usa=u=>{v._vc=0;if(!document.body.contains(v)||v.getAttribute('src')){if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);return}v.src=u;v.preload='auto';
+        if(u.startsWith('blob:')){clearTimeout(v._wd);v._wd=setTimeout(()=>{if(document.body.contains(v)&&v.readyState<2&&v.getAttribute('src')===u)vcRede(v,j)},4000)}
+        if(j===RS.k){v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}};
+      v.onerror=()=>{if((v.getAttribute('src')||'').startsWith('blob:'))vcRede(v,j)};
+      const t=setTimeout(()=>usa(v.dataset.src),2500);vcUrl(v.dataset.src).then(u=>{clearTimeout(t);usa(u)})}}else if(v.getAttribute('src')&&Math.abs(j-RS.k)>3){v.pause();vcSolta(v);v.removeAttribute('src');v.load()}};
   vids.forEach((v,j)=>{v.onended=()=>{if($('sheetBg').classList.contains('on')){v.currentTime=0;v.play().catch(()=>{});return}const n=el.querySelector(`.rs[data-k="${j+1}"]`);if(n)n.scrollIntoView({behavior:'smooth'});else{v.currentTime=0;v.play().catch(()=>{})}};v.onclick=reelsSom});
   RS.io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=+e.target.dataset.k;RS.k=k;$('rN').textContent=(k+1)+'/'+r.length;
     vids.forEach((v,j)=>{if(j===k){if(ECO&&!v._ok)return;carrega(j,true);v.muted=!RS.som;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else{v.pause();carrega(j,false)}});
